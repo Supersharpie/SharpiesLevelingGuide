@@ -1,0 +1,638 @@
+-- ============================================================================
+-- Sharpie's Leveling Guide — Core.lua
+-- Copyright (c) 2026 SuperSharpie. All Rights Reserved.
+-- ============================================================================
+
+local addonName, SLG = ...
+_G.SharpiesLevelingGuide = SLG
+_G.SLG = SLG
+
+SLG.VERSION = "1.4.0"
+SLG.Guides = {}          -- ordered list of registered guide tables
+SLG.GuidesById = {}      -- id -> guide table
+SLG.GuidesByName = {}    -- name -> guide table
+SLG.Subgroups = {}       -- ordered list of subgroup names (legacy leveling pack)
+SLG.GuidesBySubgroup = {} -- subgroup -> { guide, ... } (legacy leveling pack)
+SLG.PackSubgroups = {}   -- pack -> ordered list of subgroup names
+SLG.PackGuides = {}      -- pack -> subgroup -> { guide, ... }
+SLG.PendingPacks = {}    -- deferred faction/completionist loaders run at PLAYER_LOGIN
+
+-- ============================================================================
+-- WoW Classic / Forever 16001 API Compatibility Wrappers
+-- ============================================================================
+SLG.IsQuestCompleted = (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) or IsQuestFlaggedCompleted or function() return false end
+SLG.GetQuestObjectives = (C_QuestLog and C_QuestLog.GetQuestObjectives) or function() return nil end
+SLG.GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount or function() return 0 end
+SLG.GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+SLG.GetItemIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+SLG.GetSpellInfo = (C_Spell and C_Spell.GetSpellInfo) and function(id)
+    local info = C_Spell.GetSpellInfo(id)
+    if info then return info.name, nil, info.iconID end
+end or GetSpellInfo
+SLG.IsSpellKnown = function(spellId)
+    if not spellId then return false end
+    if IsPlayerSpell and IsPlayerSpell(spellId) then return true end
+    if IsSpellKnown and IsSpellKnown(spellId) then return true end
+    if C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(spellId) then return true end
+    return false
+end
+
+function SLG:IsOnQuest(qid)
+    if not qid then return false end
+    if C_QuestLog and C_QuestLog.IsOnQuest then
+        return C_QuestLog.IsOnQuest(qid) and true or false
+    end
+    if GetQuestLogIndexByID then
+        local idx = GetQuestLogIndexByID(qid)
+        return idx and idx > 0
+    end
+    local num = GetNumQuestLogEntries and select(1, GetNumQuestLogEntries()) or 0
+    for i = 1, num do
+        local _, _, _, isHeader, _, _, _, id = GetQuestLogTitle(i)
+        if not isHeader and id == qid then return true end
+    end
+    return false
+end
+
+function SLG:GetQuestObjectiveState(qid, objIdx)
+    if not qid then return false, 0, 1, "" end
+    -- done: no text, so the line keeps the objective's own name
+    if SLG.IsQuestCompleted(qid) then
+        return true, 1, 1, ""
+    end
+    if C_QuestLog and C_QuestLog.IsComplete and C_QuestLog.IsComplete(qid) then
+        return true, 1, 1, ""
+    end
+    if IsQuestComplete and IsQuestComplete(qid) then
+        return true, 1, 1, ""
+    end
+    local objs = SLG.GetQuestObjectives(qid)
+    if objs and objs[objIdx] then
+        local o = objs[objIdx]
+        return o.finished and true or false, o.numFulfilled or 0, o.numRequired or 1, o.text or ""
+    end
+    -- Fallback for older log API
+    if GetQuestLogIndexByID and GetQuestLogLeaderBoard then
+        local logIdx = GetQuestLogIndexByID(qid)
+        if logIdx and logIdx > 0 then
+            local desc, _, done = GetQuestLogLeaderBoard(objIdx, logIdx)
+            if desc then
+                local cur, req = string.match(desc, "(%d+)%s*/%s*(%d+)")
+                return done and true or false, tonumber(cur) or (done and 1 or 0), tonumber(req) or 1, desc
+            end
+        end
+    end
+    return false, 0, 1, ""
+end
+
+-- ============================================================================
+-- SavedVariables Defaults & Profile System
+-- ============================================================================
+local DEFAULT_PROFILE = {
+    locked = false,
+    showArrow = true,
+    showMapPins = true,
+    showMinimapPins = true,
+    showRoute = true,
+    useGameMarker = true,
+    useNav = true,
+    useTravel = true,
+    showHUD = true,
+    showItemBar = true,
+    itemBarScanBags = false,
+    arrowScale = 1.0,
+    hudScale = 1.0,
+    itemBarScale = 1.0,
+    autoAccept = true,
+    autoTurnIn = true,
+    autoReward = true,
+    autoTrain = true,
+    autoFly = true,
+    autoBind = true,
+    useTomTom = false,
+    proximityAlertYd = 95,
+    hudPoint = { "TOPRIGHT", "UIParent", "TOPRIGHT", -40, -180 },
+    arrowPoint = { "CENTER", "UIParent", "CENTER", 0, 160 },
+    itemBarPoint = { "CENTER", "UIParent", "CENTER", 0, -140 },
+    compOpts = {
+        openworld   = true,
+        dungeon     = true,
+        class       = true,
+        profession  = true,
+        event       = false,
+        repeatable  = false,
+        hideDone    = false,
+        followLevel = true,
+    },
+}
+
+local DEFAULT_CHAR_DB = {
+    activePack = nil,      -- per-character: "leveling" or "completionist"
+    currentGuideId = nil,
+    stepByGuide = {},      -- guideId -> current step index
+    manualDone = {},       -- guideId -> { [stepIdx] = true }
+    manualActions = {},    -- guideId -> { [stepIdx] = { [actIdx] = true } }
+    visitedCamps = {},     -- guideId -> { [stepIdx] = { [wpIdx] = true } }
+    visitedPath = {},      -- guideId -> { [stepIdx] = highestClearedBreadcrumbIdx }
+    fps = {},              -- [nodeNameLower] = true
+}
+
+local function DeepCopy(src)
+    if type(src) ~= "table" then return src end
+    local copy = {}
+    for k, v in pairs(src) do
+        copy[k] = DeepCopy(v)
+    end
+    return copy
+end
+
+local function ApplyDefaults(target, defaults)
+    for k, v in pairs(defaults) do
+        if target[k] == nil then
+            target[k] = DeepCopy(v)
+        elseif type(v) == "table" and type(target[k]) == "table" then
+            ApplyDefaults(target[k], v)
+        end
+    end
+end
+
+function SLG:GetCharKey()
+    local name = (UnitName and UnitName("player")) or "Player"
+    local realm = (GetRealmName and GetRealmName()) or "Forever"
+    return name .. " - " .. realm
+end
+
+local function BindProfileProxy()
+    local root = SLG_DB
+    setmetatable(root, {
+        __index = function(_, k)
+            return SLG.profile and SLG.profile[k]
+        end,
+        __newindex = function(t, k, v)
+            if k == "profiles" or k == "profileKeys" then
+                rawset(t, k, v)
+            elseif SLG.profile then
+                SLG.profile[k] = v
+            end
+        end,
+    })
+end
+
+function SLG:InitProfiles()
+    SLG_DB = SLG_DB or {}
+    local rawProfiles = rawget(SLG_DB, "profiles")
+    if type(rawProfiles) ~= "table" then
+        -- Migrate flat legacy SLG_DB keys into profiles["Default"] cleanly
+        local migrated = {}
+        for k, v in pairs(SLG_DB) do
+            if k ~= "profiles" and k ~= "profileKeys" and k ~= "activePack" then
+                migrated[k] = DeepCopy(v)
+            end
+        end
+        for k in pairs(SLG_DB) do
+            SLG_DB[k] = nil
+        end
+        rawset(SLG_DB, "profiles", { Default = migrated })
+        rawset(SLG_DB, "profileKeys", {})
+    end
+    if type(rawget(SLG_DB, "profileKeys")) ~= "table" then
+        rawset(SLG_DB, "profileKeys", {})
+    end
+    local profiles = rawget(SLG_DB, "profiles")
+    if not profiles["Default"] then
+        profiles["Default"] = DeepCopy(DEFAULT_PROFILE)
+    end
+    local charKey = self:GetCharKey()
+    local pName = rawget(SLG_DB, "profileKeys")[charKey] or "Default"
+    if not profiles[pName] then
+        pName = "Default"
+    end
+    rawget(SLG_DB, "profileKeys")[charKey] = pName
+    self.profileName = pName
+    self.profile = profiles[pName]
+    ApplyDefaults(self.profile, DEFAULT_PROFILE)
+    BindProfileProxy()
+end
+
+function SLG:GetProfileName()
+    return self.profileName or "Default"
+end
+
+function SLG:GetProfileNames()
+    local names = {}
+    local profiles = rawget(SLG_DB, "profiles") or {}
+    for k in pairs(profiles) do
+        table.insert(names, k)
+    end
+    table.sort(names, function(a, b)
+        if a == "Default" then return true end
+        if b == "Default" then return false end
+        return a < b
+    end)
+    return names
+end
+
+function SLG:SetProfile(name)
+    name = (name and string.match(name, "^%s*(.-)%s*$")) or ""
+    if name == "" then return false end
+    local profiles = rawget(SLG_DB, "profiles")
+    if not profiles[name] then
+        profiles[name] = DeepCopy(self.profile or DEFAULT_PROFILE)
+    end
+    ApplyDefaults(profiles[name], DEFAULT_PROFILE)
+    rawget(SLG_DB, "profileKeys")[self:GetCharKey()] = name
+    self.profileName = name
+    self.profile = profiles[name]
+    self:ApplyProfileSettings()
+    self:Print("Profile switched to |cff00ff00" .. name .. "|r")
+    return true
+end
+
+function SLG:CopyProfile(srcName)
+    local profiles = rawget(SLG_DB, "profiles")
+    if not srcName or not profiles[srcName] or srcName == self.profileName then return false end
+    local copy = DeepCopy(profiles[srcName])
+    ApplyDefaults(copy, DEFAULT_PROFILE)
+    profiles[self.profileName] = copy
+    self.profile = copy
+    self:ApplyProfileSettings()
+    self:Print("Copied settings from |cffffff00" .. srcName .. "|r into |cff00ff00" .. self.profileName .. "|r")
+    return true
+end
+
+function SLG:ResetProfile()
+    local profiles = rawget(SLG_DB, "profiles")
+    local fresh = DeepCopy(DEFAULT_PROFILE)
+    profiles[self.profileName] = fresh
+    self.profile = fresh
+    self:ApplyProfileSettings()
+    self:Print("Reset profile |cffffff00" .. self.profileName .. "|r to defaults.")
+    return true
+end
+
+function SLG:DeleteProfile(name)
+    if not name or name == "Default" then return false end
+    local profiles = rawget(SLG_DB, "profiles")
+    if not profiles[name] then return false end
+    profiles[name] = nil
+    local keys = rawget(SLG_DB, "profileKeys")
+    for ck, pn in pairs(keys) do
+        if pn == name then keys[ck] = "Default" end
+    end
+    if self.profileName == name then
+        self:SetProfile("Default")
+    else
+        if self.Options then self.Options:Refresh() end
+    end
+    self:Print("Deleted profile |cffff7777" .. name .. "|r")
+    return true
+end
+
+function SLG:ResetPositions()
+    SLG_DB.hudPoint = DeepCopy(DEFAULT_PROFILE.hudPoint)
+    SLG_DB.arrowPoint = DeepCopy(DEFAULT_PROFILE.arrowPoint)
+    SLG_DB.itemBarPoint = DeepCopy(DEFAULT_PROFILE.itemBarPoint)
+    self:ApplyProfileSettings()
+    self:Print("Reset HUD, Arrow & Quest Item Bar positions.")
+end
+
+function SLG:ApplyProfileSettings()
+    local inCombat = InCombatLockdown and InCombatLockdown()
+    if self.UI and self.UI.frame then
+        local f = self.UI.frame
+        if not inCombat then
+            local pt = SLG_DB.hudPoint or DEFAULT_PROFILE.hudPoint
+            f:ClearAllPoints()
+            f:SetPoint(pt[1], UIParent, pt[3], pt[4], pt[5])
+            f:SetScale(SLG_DB.hudScale or 1.0)
+        end
+        self.UI:RefreshVisibility()
+        self.UI:UpdateHeader()
+        if self.UI.RebuildChapterList then self.UI:RebuildChapterList() end
+    end
+    if self.Arrow and self.Arrow.frame then
+        local af = self.Arrow.frame
+        local pt = SLG_DB.arrowPoint or DEFAULT_PROFILE.arrowPoint
+        af:ClearAllPoints()
+        af:SetPoint(pt[1], UIParent, pt[3], pt[4], pt[5])
+        af:SetScale(SLG_DB.arrowScale or 1.0)
+        self.Arrow:RefreshVisibility()
+    end
+    if self.ItemBar then
+        self.ItemBar:ApplyLayout()
+        self.ItemBar:Refresh()
+    end
+    if self.Pins and self.Pins.RefreshVisibility then
+        self.Pins:RefreshVisibility()
+    end
+    if self.Nav and self.Nav.Plan then
+        self.Nav:Plan(self.Arrow and self.Arrow.currentTarget)
+    end
+    if self.Engine and self.Engine.currentGuide then
+        local cur = self.Engine.currentGuide
+        if cur.pack == "completionist" then
+            cur._dirty = true
+            self.Engine:LoadGuide(cur.id, true)
+        else
+            self.Engine:Evaluate(false)
+        end
+    end
+    if self.Options and self.Options.Refresh then
+        self.Options:Refresh()
+    end
+end
+
+function SLG:GetActivePack()
+    if SLG_CharDB and SLG_CharDB.activePack then
+        return SLG_CharDB.activePack
+    end
+    -- Auto-default per character:
+    --   Alliance Mage      -> AoE Mage 1-60 ("leveling")
+    --   Other Alliance     -> Universal Alliance 1-60 ("alliance")
+    --   Horde              -> Universal Horde 1-60 ("horde")
+    local fac = self:GetPlayerFaction()
+    local def
+    if fac == "Alliance" then
+        def = (self:GetPlayerClassBit() == 128) and "leveling" or "alliance"
+    else
+        def = "horde"
+    end
+    if SLG_CharDB then SLG_CharDB.activePack = def end
+    return def
+end
+
+function SLG:SetActivePack(pack)
+    if SLG_CharDB then
+        SLG_CharDB.activePack = pack
+    end
+end
+
+-- ============================================================================
+-- Player Faction / Class / Race Helpers (Classic + WoW Forever)
+-- ============================================================================
+local CLASS_BITS = {
+    WARRIOR = 1, PALADIN = 2, HUNTER = 4, ROGUE = 8,
+    PRIEST = 16, SHAMAN = 64, MAGE = 128, WARLOCK = 256, DRUID = 1024,
+}
+
+local RACE_BITS = {
+    Human = 1, Orc = 2, Dwarf = 4, NightElf = 8, Scourge = 16,
+    Tauren = 32, Gnome = 64, Troll = 128, BloodElf = 512, Draenei = 1024,
+    -- WoW Forever custom races (bit 32 = 4294967296 High Elf, bit 33 = 8589934592)
+    HighElf = 4294967296,
+}
+
+function SLG:GetPlayerFaction()
+    if UnitFactionGroup then
+        local fac = UnitFactionGroup("player")
+        if fac == "Alliance" or fac == "Horde" then return fac end
+    end
+    return "Alliance"
+end
+
+function SLG:GetPlayerClassBit()
+    if UnitClass then
+        local _, cls = UnitClass("player")
+        return CLASS_BITS[cls] or 0
+    end
+    return 0
+end
+
+function SLG:GetPlayerRaceBit()
+    if UnitRace then
+        local _, raceFile, raceID = UnitRace("player")
+        if raceFile and RACE_BITS[raceFile] then return RACE_BITS[raceFile] end
+        if raceID and raceID >= 1 and raceID <= 40 then
+            return 2 ^ (raceID - 1)
+        end
+    end
+    return 0
+end
+
+-- Safe 53-bit integer bitwise-AND (works in Lua 5.1 without bit32/bit overflow on 34-bit Forever race masks!)
+function SLG.HasBitOverlap(mask, playerBit)
+    if not mask or mask == 0 or not playerBit or playerBit == 0 then return true end
+    return (math.floor(mask / playerBit) % 2) == 1
+end
+
+function SLG:IsGuideEligible(guide)
+    if not guide then return false end
+    if guide.faction and guide.faction ~= self:GetPlayerFaction() then
+        return false
+    end
+    if guide.classMask and guide.classMask ~= 0 then
+        local pBit = self:GetPlayerClassBit()
+        if pBit ~= 0 and not SLG.HasBitOverlap(guide.classMask, pBit) then
+            return false
+        end
+    end
+    return true
+end
+
+-- ============================================================================
+-- Guide Registration API
+-- ============================================================================
+function SLG:RegisterDeferredPack(faction, loaderFn)
+    table.insert(self.PendingPacks, { faction = faction, fn = loaderFn })
+end
+
+function SLG:RegisterGuide(guide)
+    if type(guide) ~= "table" or not guide.name then return end
+    guide.id = guide.id or guide.name
+    guide.pack = guide.pack or "leveling"
+    guide.group = guide.group or "Sharpie's Forever AoE Mage"
+    guide.subgroup = guide.subgroup or "Main"
+    guide.steps = guide.steps or {}
+    if guide.pack == "leveling" and guide.group == "Sharpie's Forever AoE Mage" then
+        guide.faction = guide.faction or "Alliance"
+        guide.classMask = guide.classMask or 128 -- Mage
+    end
+
+    if not SLG.GuidesById[guide.id] then
+        table.insert(SLG.Guides, guide)
+    end
+    SLG.GuidesById[guide.id] = guide
+    SLG.GuidesByName[guide.name] = guide
+
+    if guide.pack ~= "completionist" then
+        local p = guide.pack
+        SLG.PackSubgroups[p] = SLG.PackSubgroups[p] or {}
+        SLG.PackGuides[p] = SLG.PackGuides[p] or {}
+        if not SLG.PackGuides[p][guide.subgroup] then
+            SLG.PackGuides[p][guide.subgroup] = {}
+            table.insert(SLG.PackSubgroups[p], guide.subgroup)
+        end
+        local foundP = false
+        for _, g in ipairs(SLG.PackGuides[p][guide.subgroup]) do
+            if g.id == guide.id then foundP = true; break end
+        end
+        if not foundP then
+            table.insert(SLG.PackGuides[p][guide.subgroup], guide)
+        end
+    end
+
+    if guide.pack == "leveling" then
+        if not SLG.GuidesBySubgroup[guide.subgroup] then
+            SLG.GuidesBySubgroup[guide.subgroup] = {}
+            table.insert(SLG.Subgroups, guide.subgroup)
+        end
+        local found = false
+        for _, g in ipairs(SLG.GuidesBySubgroup[guide.subgroup]) do
+            if g.id == guide.id then found = true; break end
+        end
+        if not found then
+            table.insert(SLG.GuidesBySubgroup[guide.subgroup], guide)
+        end
+    end
+end
+
+-- ============================================================================
+-- Chat Output & Slash Commands
+-- ============================================================================
+function SLG:Print(msg)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff00ccff[SLG]|r " .. tostring(msg))
+end
+
+SLASH_SHARPIESLEVELINGGUIDE1 = "/slg"
+SLASH_SHARPIESLEVELINGGUIDE2 = "/sharpieguide"
+SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
+    local cmd = string.lower(string.match(raw or "", "^%s*(%S*)") or "")
+    if cmd == "" or cmd == "toggle" then
+        SLG_DB.showHUD = not SLG_DB.showHUD
+        if SLG.UI then SLG.UI:RefreshVisibility() end
+    elseif cmd == "show" then
+        SLG_DB.showHUD = true
+        if SLG.UI then SLG.UI:RefreshVisibility() end
+    elseif cmd == "hide" then
+        SLG_DB.showHUD = false
+        if SLG.UI then SLG.UI:RefreshVisibility() end
+    elseif cmd == "arrow" then
+        SLG_DB.showArrow = not SLG_DB.showArrow
+        if SLG.Arrow then SLG.Arrow:RefreshVisibility() end
+        SLG:Print("Arrow: " .. (SLG_DB.showArrow and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "pins" or cmd == "map" then
+        SLG_DB.showMapPins = not SLG_DB.showMapPins
+        if SLG.Pins then SLG.Pins:RefreshVisibility() end
+        SLG:Print("World map pins: " .. (SLG_DB.showMapPins and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "route" then
+        SLG_DB.showRoute = not SLG_DB.showRoute
+        if SLG.Pins then SLG.Pins:RefreshVisibility() end
+        SLG:Print("Route line: " .. (SLG_DB.showRoute and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "navcheck" then
+        if SLG.Nav then SLG.Nav:Check() end
+    elseif cmd == "roads" then
+        -- /slg roads <0.5-1>: how much routes favour roads (lower = stick to roads more, 1 = no preference)
+        local v = tonumber(string.match(raw or "", "^%s*%S+%s+([%d%.]+)"))
+        if v then
+            SLG_DB.roadCost = math.max(0.5, math.min(1.0, v))
+            if SLG.Nav then
+                SLG.Nav:ClearLegs()
+                SLG.Nav:Plan(SLG.Arrow and SLG.Arrow.currentTarget)
+            end
+        end
+        SLG:Print(string.format("Road preference: %.2f (0.5 sticks to roads, 1.0 ignores them; default 0.8). Use |cffffff00/slg roads <0.5-1>|r",
+            SLG_DB.roadCost or 0.8))
+    elseif cmd == "travel" then
+        SLG_DB.useTravel = not SLG_DB.useTravel
+        if SLG.Nav then SLG.Nav:Plan(SLG.Arrow and SLG.Arrow.currentTarget) end
+        SLG:Print("Flights and boats in routes: " .. (SLG_DB.useTravel and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "nav" then
+        SLG_DB.useNav = not SLG_DB.useNav
+        if SLG.Nav then SLG.Nav:Plan(SLG.Arrow and SLG.Arrow.currentTarget) end
+        SLG:Print("Walking routes: " .. (SLG_DB.useNav and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "marker" then
+        SLG_DB.useGameMarker = not SLG_DB.useGameMarker
+        if SLG.Pins then SLG.Pins:RefreshVisibility() end
+        SLG:Print("Game waypoint marker: " .. (SLG_DB.useGameMarker and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "minimap" then
+        SLG_DB.showMinimapPins = not SLG_DB.showMinimapPins
+        if SLG.Pins then SLG.Pins:RefreshVisibility() end
+        SLG:Print("Minimap pins: " .. (SLG_DB.showMinimapPins and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "auto" then
+        local newState = not SLG_DB.autoAccept
+        SLG_DB.autoAccept = newState
+        SLG_DB.autoTurnIn = newState
+        SLG_DB.autoTrain = newState
+        SLG:Print("Automation (accept/turnin/train): " .. (newState and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+        if SLG.UI then SLG.UI:UpdateHeader() end
+    elseif cmd == "lock" then
+        SLG_DB.locked = not SLG_DB.locked
+        SLG:Print("Frames " .. (SLG_DB.locked and "|cffffcc00LOCKED|r" or "|cff00ff00UNLOCKED|r"))
+        if SLG.UI then SLG.UI:UpdateHeader() end
+    elseif cmd == "skip" or cmd == "next" then
+        if SLG.Engine then SLG.Engine:AdvanceStep(true) end
+    elseif cmd == "prev" or cmd == "back" then
+        if SLG.Engine then SLG.Engine:PreviousStep() end
+    elseif cmd == "reset" then
+        if SLG.Engine then SLG.Engine:ResetCurrentGuide() end
+    elseif cmd == "comp" or cmd == "completionist" or cmd == "loremaster" then
+        SLG:SetActivePack("completionist")
+        SLG_DB.showHUD = true
+        if SLG.UI then
+            SLG.UI:RefreshVisibility()
+            if SLG.UI.menu then
+                SLG.UI:RebuildChapterList()
+                SLG.UI.menu:Show()
+            end
+        end
+    elseif cmd == "itembar" or cmd == "items" then
+        local sub = string.lower(string.match(raw or "", "^%s*%S+%s+(%S+)") or "")
+        if sub == "test" or sub == "move" then
+            if SLG.ItemBar then SLG.ItemBar:ToggleTestMode() end
+        else
+            SLG_DB.showItemBar = not (SLG_DB.showItemBar ~= false)
+            if SLG.ItemBar then SLG.ItemBar:Refresh() end
+            SLG:Print("Floating Quest Item Bar: " .. (SLG_DB.showItemBar and "|cff00ff00ON|r" or "|cffff5555OFF|r") .. " (use |cffffff00/slg itembar test|r to position)")
+        end
+    elseif cmd == "opt" or cmd == "options" or cmd == "config" or cmd == "profiles" or cmd == "profile" then
+        if SLG.Options then
+            SLG.Options:Toggle(cmd == "profiles" or cmd == "profile")
+        end
+    else
+        SLG:Print("Commands: |cffffff00/slg|r (toggle), |cffffff00options|r, |cffffff00profiles|r, |cffffff00itembar [test]|r, |cffffff00comp|r, |cffffff00show|r, |cffffff00hide|r, |cffffff00arrow|r, |cffffff00pins|r, |cffffff00route|r, |cffffff00marker|r, |cffffff00nav|r, |cffffff00travel|r, |cffffff00roads|r, |cffffff00minimap|r, |cffffff00auto|r, |cffffff00lock|r, |cffffff00skip|r, |cffffff00prev|r, |cffffff00reset|r")
+    end
+end
+
+-- ============================================================================
+-- Initialization Event Bootstrap
+-- ============================================================================
+local bootFrame = CreateFrame("Frame")
+bootFrame:RegisterEvent("ADDON_LOADED")
+bootFrame:RegisterEvent("PLAYER_LOGIN")
+bootFrame:SetScript("OnEvent", function(self, event, arg1)
+    if event == "ADDON_LOADED" and arg1 == addonName then
+        SLG:InitProfiles()
+        SLG_CharDB = SLG_CharDB or {}
+        ApplyDefaults(SLG_CharDB, DEFAULT_CHAR_DB)
+        -- XP/hr is per login now (Engine); drop the old saved fields
+        SLG_CharDB.sessionStart, SLG_CharDB.sessionXP = nil, nil
+        -- flight paths saved before the known-node check could include undiscovered ones: start over once (they fill
+        -- again the next time a flight map opens)
+        if not SLG_CharDB.fpsKnownOnly then
+            SLG_CharDB.fps = {}
+            SLG_CharDB.fpsKnownOnly = true
+        end
+    elseif event == "PLAYER_LOGIN" then
+        -- Materialize deferred faction-matched packs (saves memory by skipping opposite faction)
+        local pFac = SLG:GetPlayerFaction()
+        for _, entry in ipairs(SLG.PendingPacks) do
+            if not entry.faction or entry.faction == pFac then
+                entry.fn()
+            end
+        end
+        SLG.PendingPacks = {}
+
+        if SLG.MapData then SLG.MapData:Init() end
+        if SLG.Engine then SLG.Engine:Init() end
+        if SLG.Arrow then SLG.Arrow:Init() end
+        if SLG.AutoHelper then SLG.AutoHelper:Init() end
+        if SLG.UI then SLG.UI:Init() end
+        if SLG.ItemBar then SLG.ItemBar:Init() end
+        if SLG.Options then SLG.Options:Init() end
+        if SLG.Pins then SLG.Pins:Init() end   -- after UI: it takes the theme from there
+
+        local sgj = _G.SharpiesGearJudgeAPI
+        local sgjTag = (sgj and sgj.IsReady and sgj.IsReady()) and " |cff00ff00+ SGJ Connected|r" or ""
+        SLG:Print("v" .. SLG.VERSION .. " loaded (" .. #SLG.Guides .. " chapters · Profile: " .. SLG:GetProfileName() .. ")" .. sgjTag .. ". Type |cffffff00/slg|r or |cffffff00/slg options|r.")
+    end
+end)

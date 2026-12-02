@@ -1,0 +1,8 @@
+Copyright (c) 2026 SuperSharpie. All Rights Reserved.
+
+This addon and all included leveling guide routes, scripts, and data files
+("Sharpie's Leveling Guide") are proprietary software.
+
+No permission is granted to copy, redistribute, modify, republish, bundle,
+or create derivative works from this software or its guide data in whole or
+in part without the explicit prior written permission of the copyright holder.
