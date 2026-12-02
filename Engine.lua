@@ -315,7 +315,14 @@ function Engine:EvalActionRaw(act, stepIdx)
         end
         return done, act.text or (t == "hs" and "Use Hearthstone" or "Cast spell")
     elseif t == "deathskip" then
-        return self.deathSeen[stepIdx] and true or false, act.text or "Death-skip to graveyard"
+        local done = self.deathSeen[stepIdx] and true or false
+        if not done and act.dest then
+            local z = string.lower(GetZoneText() or "")
+            local sz = string.lower(GetSubZoneText() or "")
+            local d = string.lower(act.dest)
+            if string.find(z, d, 1, true) or string.find(sz, d, 1, true) then done = true end
+        end
+        return done, act.text or "Death-skip to graveyard"
     end
     return false, act.text or ""
 end

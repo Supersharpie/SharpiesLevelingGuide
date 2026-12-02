@@ -7,7 +7,7 @@ local addonName, SLG = ...
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.4.0"
+SLG.VERSION = "1.0.0"
 SLG.Guides = {}          -- ordered list of registered guide tables
 SLG.GuidesById = {}      -- id -> guide table
 SLG.GuidesByName = {}    -- name -> guide table
