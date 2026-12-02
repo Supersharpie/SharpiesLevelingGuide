@@ -2,13 +2,14 @@
 
 A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 
-**Version 1.0.0** · WoW Forever only · English
+**Version 1.1.0** · WoW Forever only · English
 
 ## What it does
 
 - **Leveling guides from 1 to 60** for both factions: every race's starting zone, then routes through Forever's zones, including the new ones (Zephras Isle, Riverglades, Shen'dralas, Azshara, Mount Hyjal).
 - **AoE Mage route** from 1 to 60.
 - **Completionist**: every quest in a zone in level order, for Loremaster.
+- **Professions (1–300)**: live skill-tracking routes for all 12 WoW Forever professions (First Aid, Cooking, Fishing, Herbalism, Mining, Skinning, Tailoring, Enchanting, Alchemy, Leatherworking, Blacksmithing and Engineering) with live TSM/Auctionator AH-smart recipe picking.
 - **Arrow** to the next step. It names the next unfinished objective, and for a single chest, tool or named mob it leads to the exact spot.
 - **Walking routes** on the world map and the minimap. They follow roads and go around hills, water, buildings and trees, and they work through caves and multi-floor cities (Ironforge, Undercity), with the Undercity, Thunder Bluff and Great Lift lifts.
 - **Flights, boats, zeppelins, the tram and portals** when they beat walking. Only flight paths you know are used, and the guide picks your flight at the flight master.
@@ -31,6 +32,9 @@ Install it with the CurseForge app, or unzip it into `World of Warcraft\_forever
 | `/slg` | Show or hide the guide |
 | `/slg options` | Options and profiles |
 | `/slg comp` | Completionist chapters |
+| `/slg prof` (`refresh`) | Profession guides (re-price live AH routes) |
+| `/slg swap` | Swap between your leveling guide and profession guide |
+| `/slg upcoming` | Toggle the UP NEXT upcoming-steps box |
 | `/slg skip`, `/slg back` | Next or previous step |
 | `/slg arrow`, `/slg pins`, `/slg minimap`, `/slg route` | Arrow and map display |
 | `/slg nav`, `/slg travel`, `/slg marker` | Walking routes, flights and boats, the game's waypoint marker |

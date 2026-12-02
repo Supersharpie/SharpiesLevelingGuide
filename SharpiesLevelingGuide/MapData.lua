@@ -123,13 +123,35 @@ function MapData:GetPlayerWorldPos()
     return nil, nil, nil, mapID, pos.x * 100, pos.y * 100
 end
 
+local worldPosCache = {}
+local worldPosCacheCount = 0
+local scratchVec = nil
+
 function MapData:GetWaypointWorldPos(zoneName, x, y)
     local mapID = self:GetMapID(zoneName)
     if not mapID or not x or not y then return nil end
+    local key = mapID .. ":" .. x .. ":" .. y
+    local cached = worldPosCache[key]
+    if cached then
+        return cached[1], cached[2], cached[3], mapID
+    end
     if C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D then
-        local vec = CreateVector2D(x / 100, y / 100)
-        local contID, worldPos = C_Map.GetWorldPosFromMapPos(mapID, vec)
+        if not scratchVec then
+            scratchVec = CreateVector2D(x / 100, y / 100)
+        elseif scratchVec.SetXY then
+            scratchVec:SetXY(x / 100, y / 100)
+        else
+            scratchVec.x = x / 100
+            scratchVec.y = y / 100
+        end
+        local contID, worldPos = C_Map.GetWorldPosFromMapPos(mapID, scratchVec)
         if contID and worldPos then
+            if worldPosCacheCount > 1500 then
+                worldPosCache = {}
+                worldPosCacheCount = 0
+            end
+            worldPosCache[key] = { contID, worldPos.x, worldPos.y }
+            worldPosCacheCount = worldPosCacheCount + 1
             return contID, worldPos.x, worldPos.y, mapID
         end
     end

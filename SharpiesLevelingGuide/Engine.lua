@@ -41,12 +41,20 @@ function Engine:Init()
         "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "QUEST_ACCEPTED",
         "BAG_UPDATE_DELAYED", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP",
         "LEARNED_SPELL_IN_TAB", "SPELLS_CHANGED",
+        "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_DATA_SOURCE_CHANGED",
+        "AUCTION_HOUSE_CLOSED",
         "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS",
         "HEARTHSTONE_BOUND", "TAXIMAP_OPENED", "UI_INFO_MESSAGE",
-        "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_ALIVE", "PLAYER_UNGHOST",
+        "PLAYER_ALIVE", "PLAYER_UNGHOST",
     }
     for _, ev in ipairs(events) do
         pcall(f.RegisterEvent, f, ev)
+    end
+    -- Only listen to player's own spellcasts (never every nearby player/mob in cities!)
+    if f.RegisterUnitEvent then
+        pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_SUCCEEDED", "player")
+    else
+        pcall(f.RegisterEvent, f, "UNIT_SPELLCAST_SUCCEEDED")
     end
     f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
         self:OnEvent(event, arg1, arg2, arg3)
@@ -174,10 +182,29 @@ end
 function Engine:LoadGuide(guideId, keepStep)
     local guide = SLG.GuidesById[guideId] or SLG.GuidesByName[guideId]
     if not guide then return end
-    if guide.buildSteps and (not guide.steps or #guide.steps == 0 or guide._dirty) then
+
+    -- Remember previous guide & per-pack active guide so swapping between Leveling <-> Professions is 1 click!
+    local prev = self.currentGuide
+    if prev and prev.id ~= guide.id then
+        SLG_CharDB.lastGuideId = prev.id
+        if prev.pack ~= "professions" then
+            SLG_CharDB.lastQuestGuideId = prev.id
+        end
+    end
+    SLG_CharDB.lastGuideByPack = SLG_CharDB.lastGuideByPack or {}
+    if guide.pack then
+        SLG_CharDB.lastGuideByPack[guide.pack] = guide.id
+    end
+    if guide.pack ~= "professions" then
+        SLG_CharDB.lastQuestGuideId = guide.id
+    end
+
+    if guide.buildSteps and (not guide.steps or #guide.steps == 0 or guide._dirty or guide.isDynamicProf) then
         guide.steps = guide:buildSteps() or {}
         guide._dirty = nil
+        guide._labelPos = nil
     end
+    self._lastPinKey = nil
     self.currentGuide = guide
     SLG_CharDB.currentGuideId = guide.id
     if guide.pack then SLG:SetActivePack(guide.pack) end
@@ -194,6 +221,38 @@ function Engine:LoadGuide(guideId, keepStep)
     end
 
     self:Evaluate(true)
+end
+
+function Engine:GetSwapTarget()
+    local cur = self.currentGuide
+    if not cur then return nil end
+    local targetId = nil
+    if cur.pack == "professions" then
+        targetId = SLG_CharDB.lastQuestGuideId or SLG_CharDB.lastGuideId
+    else
+        local lastProf = SLG_CharDB.lastGuideByPack and SLG_CharDB.lastGuideByPack["professions"]
+        if lastProf and lastProf ~= cur.id then
+            targetId = lastProf
+        elseif SLG_CharDB.lastGuideId and SLG_CharDB.lastGuideId ~= cur.id then
+            targetId = SLG_CharDB.lastGuideId
+        end
+    end
+    if not targetId or targetId == cur.id then return nil end
+    local g = SLG.GuidesById[targetId]
+    if not g or not SLG:IsGuideEligible(g) then return nil end
+    return g, (SLG_CharDB.stepByGuide and SLG_CharDB.stepByGuide[g.id]) or 1
+end
+
+function Engine:SwapBackGuide()
+    local target = self:GetSwapTarget()
+    if not target then
+        SLG:Print("No previous guide to swap back to yet.")
+        return
+    end
+    self:LoadGuide(target.id, true)
+    if SLG.UI and SLG.UI.menu and SLG.UI.menu:IsShown() then
+        SLG.UI:RebuildChapterList()
+    end
 end
 
 function Engine:ResetCurrentGuide()
@@ -270,11 +329,35 @@ function Engine:EvalActionRaw(act, stepIdx)
         end
         return done, label
     elseif t == "collect" then
-        local have = SLG.GetItemCount(act.itemId, false) or 0
+        local have = SLG.GetItemCount(act.itemId, act.includeBank and true or false) or 0
         local need = act.count or 1
         local qDone = act.qid and SLG.IsQuestCompleted(act.qid)
-        local done = qDone or (have >= need)
+        local skillPassed = false
+        if act.untilSkill and act.prof then
+            local cur = SLG:GetProfessionSkill(act.prof)
+            if cur >= act.untilSkill then skillPassed = true end
+        end
+        local done = qDone or skillPassed or (have >= need)
         local label = string.format("%s (%d/%d)", act.text or ("Item " .. tostring(act.itemId)), math.min(have, need), need)
+        return done, label
+    elseif t == "skill" then
+        local cur, maxRank = SLG:GetProfessionSkill(act.prof)
+        local done
+        local label
+        if act.maxRank then
+            done = (maxRank >= act.maxRank)
+            label = act.text or string.format("Train %s (cap %d)", act.prof or "Profession", act.maxRank)
+            if not done then
+                label = string.format("%s (%d/%d cap)", label, maxRank, act.maxRank)
+            end
+        else
+            local need = act.level or 1
+            done = (cur >= need)
+            label = act.text or string.format("Reach %s %d", act.prof or "Profession", need)
+            if not done then
+                label = string.format("%s (%d/%d)", label, cur, need)
+            end
+        end
         return done, label
     elseif t == "train" then
         local done = SLG.IsSpellKnown(act.spellId)
@@ -393,6 +476,9 @@ end
 
 function Engine:IsStepEligible(step)
     if not step then return false end
+    if step.faction and step.faction ~= SLG:GetPlayerFaction() then
+        return false
+    end
     if step.classMask and step.classMask ~= 0 then
         local cBit = SLG:GetPlayerClassBit()
         if cBit ~= 0 and not SLG.HasBitOverlap(step.classMask, cBit) then
@@ -493,10 +579,14 @@ function Engine:ComputeStickies()
     local g = self.currentGuide
     if not g then return stickies end
 
-    -- Map labels -> step index
-    local labelPos = {}
-    for i, st in ipairs(g.steps) do
-        if st.label then labelPos[st.label] = i end
+    -- Cache label -> step index once per guide (avoids scanning every step on every event!)
+    local labelPos = g._labelPos
+    if not labelPos then
+        labelPos = {}
+        for i, st in ipairs(g.steps) do
+            if st.label then labelPos[st.label] = i end
+        end
+        g._labelPos = labelPos
     end
 
     for i = 1, self.stepIdx - 1 do
@@ -541,11 +631,12 @@ function Engine:RefreshDynamicWaypoint()
         return
     end
     -- the next objective still open: its name labels the arrow, and its own spot (act.at) leads when it has one
-    local openAct, openLabel
+    local openAct, openLabel, openIdx
     for aIdx, act in ipairs(step.actions or {}) do
         local done, lbl = self:EvalAction(act, self.stepIdx, aIdx)
-        if not done then openAct, openLabel = act, lbl; break end
+        if not done then openAct, openLabel, openIdx = act, lbl, aIdx; break end
     end
+    self._openActIdx = openIdx or 0
     local wp, cIdx, cTotal, _, viaLabel
     local spot = SLG.SpotFor(openAct)
     if spot then
@@ -596,7 +687,13 @@ function Engine:Evaluate(autoAdvance)
 
     self:ComputeStickies()
     self:RefreshDynamicWaypoint()
-    if SLG.Pins then SLG.Pins:Rebuild() end
+    if SLG.Pins then
+        local pinKey = g.id .. ":" .. tostring(self.stepIdx) .. ":" .. tostring(self._openActIdx or 0)
+        if pinKey ~= self._lastPinKey then
+            self._lastPinKey = pinKey
+            SLG.Pins:Rebuild()
+        end
+    end
     if SLG.UI then SLG.UI:Refresh() end
     if SLG.ItemBar then SLG.ItemBar:Refresh() end
     self:NoteStepChange()
@@ -721,6 +818,22 @@ function Engine:ResumeFrontier()
     self:Evaluate(true)
 end
 
+function Engine:JumpToStep(idx)
+    local g = self.currentGuide
+    if not g or not idx or idx < 1 or idx > #g.steps then return end
+    local st = g.steps[idx]
+    if not st or st.stickyUntil or not self:IsStepEligible(st) then return end
+    if SLG_CharDB.manualDone and SLG_CharDB.manualDone[g.id] then
+        SLG_CharDB.manualDone[g.id][idx] = nil
+    end
+    self.stepIdx = idx
+    SLG_CharDB.stepByGuide[g.id] = idx
+    local reallyDone = self:IsStepReallyComplete(g, idx)
+    self.manualBrowse = reallyDone
+    self.browseStepWasDone = reallyDone
+    self:Evaluate(false)
+end
+
 function Engine:GetXPRateText()
     -- just the value: the HUD footer adds the "XP/hr" label and the colours
     local xph
@@ -745,7 +858,53 @@ function Engine:GetXPRateText()
     return tostring(xph)
 end
 
+function Engine:StepNeedsXP()
+    local g = self.currentGuide
+    local step = g and g.steps and g.steps[self.stepIdx]
+    if step and step.actions then
+        for _, act in ipairs(step.actions) do
+            if act.type == "xp" then return true end
+        end
+    end
+    for _, entry in ipairs(self.activeStickies or {}) do
+        for _, act in ipairs(entry.step.actions or {}) do
+            if act.type == "xp" then return true end
+        end
+    end
+    return false
+end
+
+function Engine:FlushEventEvaluate()
+    self._evalPending = nil
+    if self.manualBrowse then
+        local g = self.currentGuide
+        if g and not self.browseStepWasDone and self:IsStepComplete(g, self.stepIdx) then
+            self.manualBrowse = false
+            self:Evaluate(true)
+        else
+            self:Evaluate(false)
+        end
+    else
+        self:Evaluate(true)
+    end
+end
+
+function Engine:ScheduleEventEvaluate()
+    if C_Timer and C_Timer.After then
+        if self._evalPending then return end
+        self._evalPending = true
+        C_Timer.After(0.05, function() self:FlushEventEvaluate() end)
+    else
+        self:FlushEventEvaluate()
+    end
+end
+
 function Engine:OnEvent(event, arg1, arg2, arg3)
+    -- Ignore non-player spellcasts immediately (avoids rebuilding HUD/pins on every nearby city/combat cast!)
+    if event == "UNIT_SPELLCAST_SUCCEEDED" and arg1 ~= "player" then
+        return
+    end
+
     if event == "QUEST_ACCEPTED" then
         -- Classic passes (questLogIndex, questId) or (questId): un-skip any steps for the quest just picked up!
         local qid = tonumber(arg2) or tonumber(arg1)
@@ -767,6 +926,11 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
         self.lastXP = curXP
         self.lastXPMax = UnitXPMax("player") or self.lastXPMax
         self.lastLevel = curLvl
+        -- Fast path: on routine mob-kill XP ticks without an XP step, only refresh XP/hr in the HUD footer!
+        if event == "PLAYER_XP_UPDATE" and not self:StepNeedsXP() then
+            if SLG.UI then SLG.UI:UpdateHeader() end
+            return
+        end
     elseif event == "TAXIMAP_OPENED" then
         -- Record unlocked flight master nodes
         if NumTaxiNodes and TaxiNodeName then
@@ -808,6 +972,15 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
                 end
             end
         end
+    elseif event == "AUCTION_HOUSE_CLOSED" then
+        if self.currentGuide and self.currentGuide.isDynamicProf and SLG.Professions then
+            SLG.Professions:RefreshAll(false)
+            return
+        end
+    elseif event == "SKILL_LINES_CHANGED" or event == "CHAT_MSG_SKILL" then
+        if SLG.UI and SLG.UI.menu and SLG.UI.menu:IsShown() and SLG:GetActivePack() == "professions" then
+            SLG.UI:RebuildChapterList()
+        end
     elseif event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST" then
         if not UnitIsDeadOrGhost("player") then
             local g = self.currentGuide
@@ -822,17 +995,5 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
         end
     end
 
-    if self.manualBrowse then
-        local g = self.currentGuide
-        if g and not self.browseStepWasDone and self:IsStepComplete(g, self.stepIdx) then
-            -- The incomplete step we stepped back to was just completed -> resume auto-advance!
-            self.manualBrowse = false
-            self:Evaluate(true)
-        else
-            -- Stay pinned on the step the player stepped back to while still refreshing live text
-            self:Evaluate(false)
-        end
-    else
-        self:Evaluate(true)
-    end
+    self:ScheduleEventEvaluate()
 end

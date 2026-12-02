@@ -293,10 +293,85 @@ function UI:Init()
     hint:SetPoint("BOTTOMLEFT", PAD, 8)
     hint:SetTextColor(0.4, 0.4, 0.42)
     f.hintFS = hint
+
+    -- 1-click swap-back button (bottom-left footer): jumps right back between Leveling <-> Professions!
+    local swapBtn = CreateFrame("Button", nil, f)
+    swapBtn:SetPoint("BOTTOMLEFT", PAD, 4)
+    swapBtn:SetSize(172, 18)
+    swapBtn:RegisterForClicks("LeftButtonUp")
+    swapBtn:RegisterForDrag("LeftButton")
+    swapBtn:SetScript("OnDragStart", function(b) b._dragged = true; StartDrag() end)
+    swapBtn:SetScript("OnDragStop", function(b) StopDrag(); b._dragged = false end)
+    local swapFS = swapBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    swapFS:SetAllPoints()
+    swapFS:SetJustifyH("LEFT")
+    swapFS:SetWordWrap(false)
+    swapBtn.fs = swapFS
+    swapBtn:SetScript("OnEnter", function(b)
+        b.fs:SetTextColor(unpack(T.Accent))
+        if b.tipText then
+            GameTooltip:SetOwner(b, "ANCHOR_TOPLEFT")
+            GameTooltip:SetText(b.tipText, 1, 1, 1)
+            GameTooltip:AddLine("Click to swap · or type /slg swap", 0.65, 0.65, 0.68)
+            GameTooltip:Show()
+        end
+    end)
+    swapBtn:SetScript("OnLeave", function(b)
+        if b.prominent then
+            b.fs:SetTextColor(unpack(T.Value))
+        else
+            b.fs:SetTextColor(unpack(T.Muted))
+        end
+        GameTooltip:Hide()
+    end)
+    swapBtn:SetScript("OnClick", function(b)
+        if b._dragged then b._dragged = false; return end
+        if SLG.Engine then SLG.Engine:SwapBackGuide() end
+    end)
+    swapBtn:Hide()
+    f.swapBtn = swapBtn
+
     local xpFS = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     xpFS:SetPoint("BOTTOMRIGHT", -PAD, 8)
     xpFS:SetJustifyH("RIGHT")
     f.xpFS = xpFS
+
+    -- 1-click Shopping List button (bottom-right footer when a Profession guide is active!)
+    local shopBtn = CreateFrame("Button", "SLG_ShopButton", f, "BackdropTemplate")
+    shopBtn:SetPoint("BOTTOMRIGHT", -PAD, 4)
+    shopBtn:SetSize(112, 18)
+    shopBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    shopBtn:SetBackdropColor(T.Accent[1] * 0.16, T.Accent[2] * 0.16, T.Accent[3] * 0.16, 0.90)
+    shopBtn:SetBackdropBorderColor(T.Accent[1] * 0.55, T.Accent[2] * 0.55, T.Accent[3] * 0.55, 0.95)
+    shopBtn:RegisterForClicks("LeftButtonUp")
+    shopBtn:RegisterForDrag("LeftButton")
+    shopBtn:SetScript("OnDragStart", function(b) b._dragged = true; StartDrag() end)
+    shopBtn:SetScript("OnDragStop", function(b) StopDrag(); b._dragged = false end)
+    local shopFS = shopBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    shopFS:SetAllPoints()
+    shopFS:SetJustifyH("CENTER")
+    shopFS:SetTextColor(unpack(T.Section.Gold))
+    shopFS:SetText("Shopping List")
+    shopBtn.fs = shopFS
+    shopBtn:SetScript("OnEnter", function(b)
+        b:SetBackdropColor(T.Accent[1] * 0.28, T.Accent[2] * 0.28, T.Accent[3] * 0.28, 0.95)
+        b:SetBackdropBorderColor(unpack(T.Accent))
+        GameTooltip:SetOwner(b, "ANCHOR_TOPRIGHT")
+        GameTooltip:SetText("Profession Shopping List", unpack(T.Section.Gold))
+        GameTooltip:AddLine("Click to view AH & Vendor mats needed (or /slg shop)", 0.78, 0.78, 0.80, true)
+        GameTooltip:Show()
+    end)
+    shopBtn:SetScript("OnLeave", function(b)
+        b:SetBackdropColor(T.Accent[1] * 0.16, T.Accent[2] * 0.16, T.Accent[3] * 0.16, 0.90)
+        b:SetBackdropBorderColor(T.Accent[1] * 0.55, T.Accent[2] * 0.55, T.Accent[3] * 0.55, 0.95)
+        GameTooltip:Hide()
+    end)
+    shopBtn:SetScript("OnClick", function(b)
+        if b._dragged then b._dragged = false; return end
+        self:ToggleShoppingList()
+    end)
+    shopBtn:Hide()
+    f.shopBtn = shopBtn
 
     -- Secure 1-click action button (target NPC / use item / cast / hearth): quiet panel with an accent bar
     local actBtn = CreateFrame("Button", "SLG_ActionButton", f, "SecureActionButtonTemplate,BackdropTemplate")
@@ -345,15 +420,298 @@ function UI:Init()
         end
     end)
 
+    self:BuildUpcomingBox()
     self:BuildChapterMenu()
+    self:BuildShoppingList()
     self:RefreshVisibility()
     self:Refresh()
 end
 
 -- ============================================================================
+-- Upcoming Steps Under-Box (compact preview right below the main HUD!)
+-- ============================================================================
+local function StripColors(s)
+    if not s then return "" end
+    s = FormatProse(s)
+    s = string.gsub(s, "|c%x%x%x%x%x%x%x%x", "")
+    s = string.gsub(s, "|r", "")
+    s = string.gsub(s, "\n", " · ")
+    return s
+end
+
+local function SummarizeStep(step, stepIdx)
+    if not step then return "" end
+    local parts = {}
+    for aIdx, act in ipairs(step.actions or {}) do
+        local _, lbl = SLG.Engine:EvalAction(act, stepIdx, aIdx)
+        local clean = StripColors(lbl)
+        if clean ~= "" then
+            table.insert(parts, clean)
+            if #parts >= 2 then break end
+        end
+    end
+    if #parts > 0 then
+        local txt = table.concat(parts, " · ")
+        if step.actions and #step.actions > 2 then
+            txt = txt .. string.format(" (+%d)", #step.actions - 2)
+        end
+        return txt
+    end
+    if step.notes and step.notes[1] then
+        return StripColors(step.notes[1])
+    end
+    return step.target and ("Talk to " .. step.target) or "Next step"
+end
+
+function UI:BuildUpcomingBox()
+    local f = self.frame
+    if not f then return end
+
+    local box = CreateFrame("Frame", "SLG_UpcomingFrame", f, "BackdropTemplate")
+    box:SetWidth(HUD_W)
+    box:SetHeight(24)
+    box:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -4)
+    box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    box:SetBackdropColor(T.Window[1], T.Window[2], T.Window[3], 0.90)
+    box:SetBackdropBorderColor(unpack(T.Edge))
+    box:EnableMouse(true)
+    box:RegisterForDrag("LeftButton")
+    box:SetScript("OnDragStart", function() if f._startDrag then f._startDrag() end end)
+    box:SetScript("OnDragStop", function() if f._stopDrag then f._stopDrag() end end)
+
+    -- Header button: click to collapse/expand, drag to move HUD
+    local hdr = CreateFrame("Button", nil, box)
+    hdr:SetPoint("TOPLEFT", PAD, -4)
+    hdr:SetPoint("TOPRIGHT", -PAD, -4)
+    hdr:SetHeight(16)
+    hdr:RegisterForClicks("LeftButtonUp")
+    hdr:RegisterForDrag("LeftButton")
+    hdr:SetScript("OnDragStart", function(b) b._dragged = true; if f._startDrag then f._startDrag() end end)
+    hdr:SetScript("OnDragStop", function(b) if f._stopDrag then f._stopDrag() end; b._dragged = false end)
+
+    local hdrFS = hdr:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    hdrFS:SetPoint("LEFT", 0, 0)
+    hdrFS:SetText("UP NEXT")
+    hdrFS:SetTextColor(unpack(T.Section.Gold))
+    box.hdrFS = hdrFS
+
+    local togFS = hdr:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    togFS:SetPoint("RIGHT", 0, 0)
+    togFS:SetText("-")
+    togFS:SetTextColor(unpack(T.Muted))
+    box.togFS = togFS
+
+    local hdrLine = box:CreateTexture(nil, "ARTWORK")
+    hdrLine:SetColorTexture(T.Accent[1], T.Accent[2], T.Accent[3], 0.35)
+    hdrLine:SetHeight(1)
+    hdrLine:SetPoint("TOPLEFT", PAD, -21)
+    hdrLine:SetPoint("TOPRIGHT", -PAD, -21)
+    box.hdrLine = hdrLine
+
+    hdr:SetScript("OnEnter", function()
+        togFS:SetTextColor(unpack(T.Accent))
+        GameTooltip:SetOwner(hdr, "ANCHOR_LEFT")
+        GameTooltip:SetText(SLG_DB.upcomingCollapsed and "Expand upcoming steps" or "Collapse upcoming steps", 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    hdr:SetScript("OnLeave", function()
+        togFS:SetTextColor(unpack(T.Muted))
+        GameTooltip:Hide()
+    end)
+    hdr:SetScript("OnClick", function(b)
+        if b._dragged then b._dragged = false; return end
+        SLG_DB.upcomingCollapsed = not (SLG_DB.upcomingCollapsed and true or false)
+        self:RefreshUpcoming()
+    end)
+
+    box.rows = {}
+    self.upcomingBox = box
+    box:Hide()
+end
+
+function UI:AcquireUpcomingRow(idx)
+    local box = self.upcomingBox
+    local row = box.rows[idx]
+    if row then
+        row:Show()
+        return row
+    end
+    local f = self.frame
+    row = CreateFrame("Button", nil, box)
+    row:SetWidth(HUD_W - PAD * 2)
+    row:SetHeight(18)
+    row:RegisterForClicks("LeftButtonUp")
+    row:RegisterForDrag("LeftButton")
+    row:SetScript("OnDragStart", function(b) b._dragged = true; if f and f._startDrag then f._startDrag() end end)
+    row:SetScript("OnDragStop", function(b) if f and f._stopDrag then f._stopDrag() end; b._dragged = false end)
+
+    local bg = row:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(1, 1, 1, 0.06)
+    bg:Hide()
+    row.bg = bg
+
+    local numFS = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    numFS:SetPoint("TOPLEFT", 0, -2)
+    numFS:SetWidth(22)
+    numFS:SetJustifyH("LEFT")
+    numFS:SetTextColor(unpack(T.Muted))
+    row.numFS = numFS
+
+    local txtFS = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    txtFS:SetPoint("TOPLEFT", 24, -2)
+    txtFS:SetWidth(HUD_W - PAD * 2 - 26)
+    txtFS:SetJustifyH("LEFT")
+    txtFS:SetWordWrap(true)
+    txtFS:SetMaxLines(2)
+    txtFS:SetTextColor(0.76, 0.76, 0.79)
+    row.txtFS = txtFS
+
+    row:SetScript("OnEnter", function(b)
+        b.bg:Show()
+        b.txtFS:SetTextColor(unpack(T.Text))
+        GameTooltip:SetOwner(b, "ANCHOR_LEFT")
+        if b.nextGuideName then
+            GameTooltip:SetText("Next Chapter: " .. b.nextGuideName, unpack(T.Section.Gold))
+            GameTooltip:AddLine("Click to load this chapter now", 0.7, 0.7, 0.72)
+        elseif b.stepRef then
+            GameTooltip:SetText(string.format("Upcoming Step %s", tostring(b.visNum or "")), unpack(T.Accent))
+            for _, note in ipairs(b.stepRef.notes or {}) do
+                GameTooltip:AddLine(StripColors(note), 0.9, 0.9, 0.9, true)
+            end
+            for aIdx, act in ipairs(b.stepRef.actions or {}) do
+                local _, lbl = SLG.Engine:EvalAction(act, b.stepIdx, aIdx)
+                GameTooltip:AddLine("• " .. StripColors(lbl), 0.72, 0.88, 1.0, true)
+            end
+            GameTooltip:AddLine("Click to jump to this step", 0.55, 0.55, 0.58)
+        end
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", function(b)
+        b.bg:Hide()
+        if b.nextGuideName then
+            b.txtFS:SetTextColor(unpack(T.Section.Gold))
+        else
+            b.txtFS:SetTextColor(0.76, 0.76, 0.79)
+        end
+        GameTooltip:Hide()
+    end)
+    row:SetScript("OnClick", function(b)
+        if b._dragged then b._dragged = false; return end
+        if b.nextGuideName and SLG.Engine then
+            SLG.Engine:LoadGuide(b.nextGuideName, true)
+        elseif b.stepIdx and SLG.Engine then
+            SLG.Engine:JumpToStep(b.stepIdx)
+        end
+    end)
+
+    box.rows[idx] = row
+    return row
+end
+
+function UI:RefreshUpcoming()
+    local box = self.upcomingBox
+    if not box then return end
+
+    if SLG_DB.showUpcoming == false then
+        box:Hide()
+        return
+    end
+    local g = SLG.Engine and SLG.Engine.currentGuide
+    if not g or not g.steps or #g.steps == 0 then
+        box:Hide()
+        return
+    end
+
+    local maxShow = math.max(1, math.min(6, math.floor(SLG_DB.upcomingCount or 3)))
+    local curIdx = SLG.Engine.stepIdx or 1
+
+    -- Compute visible step numbers so badge matches the HUD's "Step X of Y" numbering
+    local visMap = {}
+    local v = 0
+    for i, st in ipairs(g.steps) do
+        if not st.stickyUntil and SLG.Engine:IsStepEligible(st) then
+            v = v + 1
+            visMap[i] = v
+        end
+    end
+
+    local upcoming = {}
+    for i = curIdx + 1, #g.steps do
+        local st = g.steps[i]
+        if st and not st.stickyUntil and SLG.Engine:IsStepEligible(st) and not SLG.Engine:IsStepComplete(g, i) then
+            table.insert(upcoming, { idx = i, vis = visMap[i] or i, step = st })
+            if #upcoming >= maxShow then break end
+        end
+    end
+
+    local hasNextGuide = (g.nextGuide and SLG.GuidesByName[g.nextGuide]) and (#upcoming < maxShow)
+    if #upcoming == 0 and not hasNextGuide then
+        box:Hide()
+        return
+    end
+
+    for _, r in ipairs(box.rows) do r:Hide() end
+
+    if SLG_DB.upcomingCollapsed then
+        box.hdrFS:SetText(string.format("UP NEXT (%d)", #upcoming))
+        box.togFS:SetText("+")
+        box.hdrLine:Hide()
+        box:SetHeight(24)
+        box:Show()
+        return
+    end
+
+    box.hdrFS:SetText("UP NEXT")
+    box.togFS:SetText("-")
+    box.hdrLine:Show()
+
+    local y = 26
+    local rIdx = 0
+    for _, item in ipairs(upcoming) do
+        rIdx = rIdx + 1
+        local row = self:AcquireUpcomingRow(rIdx)
+        row.stepIdx = item.idx
+        row.visNum = item.vis
+        row.stepRef = item.step
+        row.nextGuideName = nil
+        row.numFS:SetText(tostring(item.vis))
+        row.numFS:SetTextColor(unpack(T.Muted))
+        row.txtFS:SetText(SummarizeStep(item.step, item.idx))
+        row.txtFS:SetTextColor(0.76, 0.76, 0.79)
+        local h = math.max(18, math.min(34, math.ceil((row.txtFS:GetStringHeight() or 12) + 5)))
+        row:SetHeight(h)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", PAD, -y)
+        y = y + h + 3
+    end
+
+    if hasNextGuide then
+        rIdx = rIdx + 1
+        local row = self:AcquireUpcomingRow(rIdx)
+        row.stepIdx = nil
+        row.visNum = nil
+        row.stepRef = nil
+        row.nextGuideName = g.nextGuide
+        row.numFS:SetText("»")
+        row.numFS:SetTextColor(unpack(T.Section.Gold))
+        row.txtFS:SetText("Next chapter: " .. g.nextGuide)
+        row.txtFS:SetTextColor(unpack(T.Section.Gold))
+        local h = math.max(18, math.ceil((row.txtFS:GetStringHeight() or 12) + 5))
+        row:SetHeight(h)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", PAD, -y)
+        y = y + h + 3
+    end
+
+    box:SetHeight(y + 5)
+    box:Show()
+end
+
+-- ============================================================================
 -- Chapter menu (Pack Switcher + Completionist Category Options + Live Progress)
 -- ============================================================================
-local MENU_W = 332
+local MENU_W = 368
 local MENU_H = 440
 
 local function MakeTabButton(parent, label, w, h)
@@ -428,15 +786,16 @@ function UI:BuildChapterMenu()
     line:SetPoint("TOPLEFT", 1, -HEADER_H)
     line:SetPoint("TOPRIGHT", -1, -HEADER_H)
 
-    -- Pack Switcher tabs (faction-matched leveling packs + Completionist — saved per character!)
+    -- Pack Switcher tabs (faction-matched leveling packs + Completionist + Professions — saved per character!)
     local packDefs = {}
     if SLG:GetPlayerFaction() == "Alliance" then
-        table.insert(packDefs, { id = "alliance",      label = "Alliance 1-60" })
+        table.insert(packDefs, { id = "alliance",      label = "Alliance" })
         table.insert(packDefs, { id = "leveling",      label = "AoE Mage" })
     else
         table.insert(packDefs, { id = "horde",         label = "Horde 1-60" })
     end
-    table.insert(packDefs, { id = "completionist", label = "Completionist" })
+    table.insert(packDefs, { id = "completionist", label = "Comp" })
+    table.insert(packDefs, { id = "professions",   label = "Professions" })
 
     local pGap = 4
     local tabW = math.floor((MENU_W - PAD * 2 - pGap * (#packDefs - 1)) / #packDefs)
@@ -611,6 +970,11 @@ function UI:RebuildChapterList()
             menu.subFS:SetText("Universal Alliance Questing (1-60 · All Classes)")
         elseif pack == "horde" then
             menu.subFS:SetText("Universal Horde Questing (1-60 · All Classes)")
+        elseif pack == "professions" then
+            local src = (_G.TSM_API and _G.TSM_API.GetCustomPriceValue) and "Live AH: TSM"
+                or (_G.Auctionator and _G.Auctionator.API and "Live AH: Auctionator")
+                or "Est. Forever-US Prices"
+            menu.subFS:SetText("WoW Forever 1-300 Professions (" .. src .. ")")
         else
             menu.subFS:SetText("Sharpie's Forever AoE Mage (1-60)")
         end
@@ -631,20 +995,33 @@ function UI:RebuildChapterList()
             y = y - 20
 
             for _, guide in ipairs(bySub[subName] or {}) do
-                rIdx = rIdx + 1
-                local btn = self:AcquireRow(rIdx)
-                btn:ClearAllPoints()
-                btn:SetPoint("TOPLEFT", 0, y)
-                btn.guideId = guide.id
-                btn.fs:SetText(guide.name)
-                btn.lv:SetTextColor(unpack(T.Muted))
-                if guide.minLevel and guide.maxLevel then
-                    btn.lv:SetText(guide.minLevel .. "-" .. guide.maxLevel)
-                else
-                    btn.lv:SetText("")
+                if SLG:IsGuideEligible(guide) then
+                    rIdx = rIdx + 1
+                    local btn = self:AcquireRow(rIdx)
+                    btn:ClearAllPoints()
+                    btn:SetPoint("TOPLEFT", 0, y)
+                    btn.guideId = guide.id
+                    btn.fs:SetText(guide.name)
+                    btn.lv:SetTextColor(unpack(T.Muted))
+                    if pack == "professions" and guide.profName then
+                        local cur, maxR = SLG:GetProfessionSkill(guide.profName)
+                        if cur >= 300 then
+                            btn.lv:SetText(string.format("%d/300", cur))
+                            btn.lv:SetTextColor(unpack(T.Section.Green))
+                        elseif maxR > 0 then
+                            btn.lv:SetText(string.format("%d/%d", cur, maxR))
+                            btn.lv:SetTextColor(unpack(T.Value))
+                        else
+                            btn.lv:SetText("0/300")
+                        end
+                    elseif guide.minLevel and guide.maxLevel then
+                        btn.lv:SetText(guide.minLevel .. "-" .. guide.maxLevel)
+                    else
+                        btn.lv:SetText("")
+                    end
+                    table.insert(menu.rows, btn)
+                    y = y - 22
                 end
-                table.insert(menu.rows, btn)
-                y = y - 22
             end
             y = y - 10
         end
@@ -708,12 +1085,21 @@ function UI:RefreshChapterMenu()
     local menu = self.menu
     if not menu then return end
     local cur = SLG.Engine and SLG.Engine.currentGuide
+    local pack = SLG:GetActivePack()
+    local savedInPack = SLG_CharDB and SLG_CharDB.lastGuideByPack and SLG_CharDB.lastGuideByPack[pack]
     for _, row in ipairs(menu.rows or {}) do
         local on = cur and row.guideId == cur.id
+        local wasLast = (not on) and savedInPack and row.guideId == savedInPack
         row.current = on
-        row.bar:SetShown(on and true or false)
+        row.bar:SetShown((on or wasLast) and true or false)
         row.hl:SetShown(on and true or false)
-        if on then row.fs:SetTextColor(unpack(T.Accent)) else row.fs:SetTextColor(unpack(T.Text)) end
+        if on then
+            row.fs:SetTextColor(unpack(T.Accent))
+        elseif wasLast then
+            row.fs:SetTextColor(unpack(T.Value))
+        else
+            row.fs:SetTextColor(unpack(T.Text))
+        end
     end
     menu:ClearAllPoints()
     local hud = self.frame
@@ -745,13 +1131,39 @@ function UI:UpdateHeader()
     local f = self.frame
     if not f then return end
     local lockTxt = SLG_DB.locked and "Locked" or "Drag anywhere"
+    local g = SLG.Engine and SLG.Engine.currentGuide
+    local swapTarget, swapStep = SLG.Engine and SLG.Engine:GetSwapTarget()
     if SLG.Engine and SLG.Engine.manualBrowse then
         f.hintFS:SetText("Completed step · > next")
+        f.hintFS:Show()
+        if f.swapBtn then f.swapBtn:Hide() end
+    elseif f.swapBtn and swapTarget then
+        local shortName = swapTarget.profName or swapTarget.name or "Previous"
+        local prominent = (g and g.pack == "professions")
+        f.swapBtn.prominent = prominent
+        f.swapBtn.fs:SetText("« " .. shortName)
+        if prominent then
+            f.swapBtn.fs:SetTextColor(unpack(T.Value))
+            f.swapBtn.tipText = string.format("Return to %s (Step %d)", swapTarget.name, swapStep or 1)
+        else
+            f.swapBtn.fs:SetTextColor(unpack(T.Muted))
+            f.swapBtn.tipText = string.format("Swap to %s", swapTarget.name)
+        end
+        f.swapBtn:Show()
+        f.hintFS:Hide()
     else
         f.hintFS:SetText(lockTxt)
+        f.hintFS:Show()
+        if f.swapBtn then f.swapBtn:Hide() end
     end
-    f.xpFS:SetText(Hex(T.Text) .. "XP/hr|r  " .. Hex(T.Value) .. SLG.Engine:GetXPRateText() .. "|r")
-    local g = SLG.Engine and SLG.Engine.currentGuide
+    if g and g.pack == "professions" and f.shopBtn then
+        f.xpFS:Hide()
+        f.shopBtn:Show()
+    else
+        f.xpFS:SetText(Hex(T.Text) .. "XP/hr|r  " .. Hex(T.Value) .. SLG.Engine:GetXPRateText() .. "|r")
+        f.xpFS:Show()
+        if f.shopBtn then f.shopBtn:Hide() end
+    end
     if not g then
         f.titleFS:SetText("Sharpie's Leveling Guide")
         f.subFS:SetText("Pick a chapter with  =")
@@ -764,6 +1176,10 @@ function UI:UpdateHeader()
         local d, t = SLG.Completionist:GetZoneProgress(g)
         local pCol = (t > 0 and d >= t) and Hex(T.Section.Green) or Hex(T.Value)
         f.subFS:SetText(string.format("%s%d/%d|r quests  ·  Step %d/%d  ·  %s", pCol, d, t, curStep, totSteps, auto))
+    elseif g.pack == "professions" and g.profName then
+        local cur, maxR = SLG:GetProfessionSkill(g.profName)
+        local pCol = (cur >= 300) and Hex(T.Section.Green) or Hex(T.Value)
+        f.subFS:SetText(string.format("%s%s %d/%d|r  ·  Step %d/%d  ·  %s", pCol, g.profName, cur, math.max(maxR, 300), curStep, totSteps, auto))
     else
         f.subFS:SetText(string.format("Step %d of %d  ·  %s", curStep, totSteps, auto))
     end
@@ -856,8 +1272,11 @@ function UI:AcquireCheckRow(parent, pool, idx)
     end)
     row:SetScript("OnClick", function(b)
         if b._dragged then b._dragged = false; return end
-        if b.onToggle then
-            b.onToggle()
+        if not b.canToggle or not SLG.Engine then return end
+        if b.isManualStep then
+            SLG.Engine:AdvanceStep(true)
+        elseif b.stepIdx and b.actIdx then
+            SLG.Engine:ToggleActionDone(b.stepIdx, b.actIdx)
         end
     end)
 
@@ -881,28 +1300,21 @@ function UI:ConfigureCheckRow(row, done, realDone, manual, label, stepIdx, actId
     local h = math.max(18, math.ceil((row.fs:GetStringHeight() or 12) + 5))
     row:SetHeight(h)
 
+    row.stepIdx = stepIdx
+    row.actIdx = actIdx
+    row.isManualStep = isManualStep and true or false
     if isManualStep then
         row.canToggle = true
         row.tipText = "Click to mark step done"
-        row.onToggle = function()
-            if SLG.Engine then SLG.Engine:AdvanceStep(true) end
-        end
     elseif manual then
         row.canToggle = true
         row.tipText = "Checked off · Click to uncheck"
-        row.onToggle = function()
-            if SLG.Engine then SLG.Engine:ToggleActionDone(stepIdx, actIdx) end
-        end
     elseif not done then
         row.canToggle = true
         row.tipText = "Click to check off"
-        row.onToggle = function()
-            if SLG.Engine then SLG.Engine:ToggleActionDone(stepIdx, actIdx) end
-        end
     else
         row.canToggle = false
         row.tipText = "Completed in-game"
-        row.onToggle = nil
     end
     return h
 end
@@ -1054,4 +1466,493 @@ function UI:Refresh()
         self.pendingHeight = nil
         f:SetHeight(newH)
     end
+    self:RefreshUpcoming()
+    if self.shopFrame and self.shopFrame:IsShown() then
+        self:RefreshShoppingList()
+    end
+end
+
+-- ============================================================================
+-- Profession Shopping List Window (1-click AH + Vendor mat checklist)
+-- ============================================================================
+local SHOP_W, SHOP_H = 368, 430
+
+local function TrySearchAuctionHouse(itemName)
+    if not itemName or itemName == "" then return false end
+    -- 1. Modern / WoW Forever AuctionHouseFrame
+    local ahf = _G.AuctionHouseFrame
+    if ahf and ahf:IsShown() then
+        -- Auctionator Shopping tab if active
+        local atr = _G.AuctionatorShoppingFrame or _G.AuctionatorShoppingTabFrame
+        if atr and atr:IsShown() and atr.SearchOptions and atr.SearchOptions.SearchString then
+            pcall(function()
+                atr.SearchOptions.SearchString:SetText(itemName)
+                if atr.SearchOptions.SearchButton and atr.SearchOptions.SearchButton.Click then
+                    atr.SearchOptions.SearchButton:Click()
+                end
+            end)
+            return true
+        end
+        -- Native Blizzard AuctionHouseFrame SearchBar
+        if ahf.SearchBar and ahf.SearchBar.SearchBox then
+            pcall(function()
+                ahf.SearchBar.SearchBox:SetText(itemName)
+                if ahf.SearchBar.StartSearch then
+                    ahf.SearchBar:StartSearch()
+                elseif ahf.SearchBar.SearchButton and ahf.SearchBar.SearchButton.Click then
+                    ahf.SearchBar.SearchButton:Click()
+                end
+            end)
+            return true
+        end
+    end
+    -- 2. Classic Era AuctionFrame
+    local af = _G.AuctionFrame
+    if af and af:IsShown() and _G.BrowseName then
+        pcall(function()
+            _G.BrowseName:SetText(itemName)
+            if _G.AuctionFrameBrowse_Search then
+                _G.AuctionFrameBrowse_Search()
+            elseif _G.BrowseSearchButton and _G.BrowseSearchButton.Click then
+                _G.BrowseSearchButton:Click()
+            end
+        end)
+        return true
+    end
+    return false
+end
+
+function UI:GetShoppingGuide()
+    local g = SLG.Engine and SLG.Engine.currentGuide
+    if g and g.pack == "professions" then return g end
+    local lastProfId = SLG_CharDB and SLG_CharDB.lastGuideByPack and SLG_CharDB.lastGuideByPack["professions"]
+    if lastProfId and SLG.GuidesById[lastProfId] then
+        return SLG.GuidesById[lastProfId]
+    end
+    return nil
+end
+
+function UI:BuildShoppingList()
+    if self.shopFrame then return end
+
+    local sf = CreateFrame("Frame", "SLG_ShoppingListFrame", UIParent, "BackdropTemplate")
+    sf:SetSize(SHOP_W, SHOP_H)
+    sf:SetFrameStrata("DIALOG")
+    sf:SetClampedToScreen(true)
+    sf:SetMovable(true)
+    sf:EnableMouse(true)
+    sf:RegisterForDrag("LeftButton")
+    sf:SetScript("OnDragStart", function(b) b:StartMoving() end)
+    sf:SetScript("OnDragStop", function(b)
+        b:StopMovingOrSizing()
+        local p, _, rp, x, y = b:GetPoint()
+        SLG_DB.shopPoint = { p, "UIParent", rp, math.floor(x + 0.5), math.floor(y + 0.5) }
+    end)
+
+    local pt = SLG_DB.shopPoint or { "CENTER", "UIParent", "CENTER", 0, 20 }
+    sf:SetPoint(pt[1], UIParent, pt[3], pt[4], pt[5])
+    sf:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    sf:SetBackdropColor(unpack(T.Window))
+    sf:SetBackdropBorderColor(unpack(T.Edge))
+
+    local topBar = sf:CreateTexture(nil, "ARTWORK")
+    topBar:SetColorTexture(T.Accent[1], T.Accent[2], T.Accent[3], 1)
+    topBar:SetHeight(2)
+    topBar:SetPoint("TOPLEFT", 1, -1)
+    topBar:SetPoint("TOPRIGHT", -1, -1)
+
+    local title = sf:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("TOPLEFT", PAD, -11)
+    title:SetPoint("RIGHT", sf, "RIGHT", -36, 0)
+    title:SetJustifyH("LEFT")
+    title:SetTextColor(unpack(T.Accent))
+    title:SetText("Profession Shopping List")
+    sf.titleFS = title
+
+    local sub = sf:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
+    sub:SetPoint("RIGHT", sf, "RIGHT", -PAD, 0)
+    sub:SetJustifyH("LEFT")
+    sub:SetTextColor(unpack(T.Muted))
+    sf.subFS = sub
+
+    local close = TextButton(sf, "x", "Close")
+    close:SetPoint("TOPRIGHT", -8, -8)
+    close:SetScript("OnClick", function() sf:Hide() end)
+
+    local hdrLine = Hairline(sf)
+    hdrLine:SetPoint("TOPLEFT", 1, -44)
+    hdrLine:SetPoint("TOPRIGHT", -1, -44)
+
+    -- Scope tabs ("Current Bracket" | "All to 300") + "Hide Owned" toggle
+    local tabNext = MakeTabButton(sf, "Current Bracket", 112, 22)
+    tabNext:SetPoint("TOPLEFT", PAD, -52)
+    tabNext:SetScript("OnClick", function()
+        SLG_DB.shopScope = "next"
+        self:RefreshShoppingList()
+    end)
+    sf.tabNext = tabNext
+
+    local tabAll = MakeTabButton(sf, "All to 300", 96, 22)
+    tabAll:SetPoint("LEFT", tabNext, "RIGHT", 6, 0)
+    tabAll:SetScript("OnClick", function()
+        SLG_DB.shopScope = "all"
+        self:RefreshShoppingList()
+    end)
+    sf.tabAll = tabAll
+
+    local hideBtn = MakeTabButton(sf, "Hide Owned", 96, 22)
+    hideBtn:SetPoint("TOPRIGHT", -PAD, -52)
+    hideBtn:SetScript("OnClick", function()
+        SLG_DB.shopHideOwned = not (SLG_DB.shopHideOwned and true or false)
+        self:RefreshShoppingList()
+    end)
+    sf.hideBtn = hideBtn
+
+    -- Scroll area
+    local scroll = CreateFrame("ScrollFrame", nil, sf, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", PAD, -82)
+    scroll:SetPoint("BOTTOMRIGHT", -28, 44)
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(SHOP_W - PAD - 32, 300)
+    scroll:SetScrollChild(content)
+    sf.scroll = scroll
+    sf.content = content
+    sf.headers = {}
+    sf.rows = {}
+
+    local emptyFS = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    emptyFS:SetPoint("TOPLEFT", 4, -14)
+    emptyFS:SetWidth(SHOP_W - PAD - 40)
+    emptyFS:SetJustifyH("CENTER")
+    emptyFS:SetTextColor(unpack(T.Section.Green))
+    emptyFS:Hide()
+    sf.emptyFS = emptyFS
+
+    -- Footer: Refresh Prices | Copy List | Total Cost
+    local footLine = Hairline(sf)
+    footLine:SetPoint("BOTTOMLEFT", PAD, 38)
+    footLine:SetPoint("BOTTOMRIGHT", -PAD, 38)
+
+    local refBtn = MakeTabButton(sf, "Refresh Prices", 96, 22)
+    refBtn:SetPoint("BOTTOMLEFT", PAD, 9)
+    refBtn:SetScript("OnClick", function()
+        if SLG.Professions then SLG.Professions:RefreshAll(true) end
+        self:RefreshShoppingList()
+    end)
+    sf.refBtn = refBtn
+
+    local copyBtn = MakeTabButton(sf, "Copy List", 76, 22)
+    copyBtn:SetPoint("LEFT", refBtn, "RIGHT", 6, 0)
+    copyBtn:SetScript("OnClick", function()
+        if self._lastShopList and SLG.Professions then
+            local txt = SLG.Professions:BuildExportText(self._lastShopList, SLG_DB.shopHideOwned and true or false)
+            self:ShowShoppingExport(txt)
+        end
+    end)
+    sf.copyBtn = copyBtn
+
+    local totalFS = sf:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    totalFS:SetPoint("BOTTOMRIGHT", -PAD, 14)
+    totalFS:SetJustifyH("RIGHT")
+    sf.totalFS = totalFS
+
+    -- Embedded copy-text overlay (Ctrl+C ready)
+    local exp = CreateFrame("Frame", nil, sf, "BackdropTemplate")
+    exp:SetPoint("TOPLEFT", PAD, -82)
+    exp:SetPoint("BOTTOMRIGHT", -PAD, 44)
+    exp:SetFrameLevel((sf:GetFrameLevel() or 10) + 20)
+    exp:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    exp:SetBackdropColor(0.05, 0.05, 0.07, 0.98)
+    exp:SetBackdropBorderColor(unpack(T.Accent))
+    local expLbl = exp:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    expLbl:SetPoint("TOPLEFT", 10, -8)
+    expLbl:SetText("Press Ctrl+C to copy your shopping list:")
+    expLbl:SetTextColor(unpack(T.Section.Gold))
+    local expClose = TextButton(exp, "x", "Close copy box")
+    expClose:SetPoint("TOPRIGHT", -6, -4)
+    expClose:SetScript("OnClick", function() exp:Hide() end)
+    local expScroll = CreateFrame("ScrollFrame", nil, exp, "UIPanelScrollFrameTemplate")
+    expScroll:SetPoint("TOPLEFT", 8, -26)
+    expScroll:SetPoint("BOTTOMRIGHT", -28, 8)
+    local eb = CreateFrame("EditBox", nil, expScroll)
+    eb:SetMultiLine(true)
+    eb:SetFontObject("GameFontHighlightSmall")
+    eb:SetWidth(SHOP_W - PAD * 2 - 42)
+    eb:SetAutoFocus(false)
+    eb:SetScript("OnEscapePressed", function() exp:Hide() end)
+    expScroll:SetScrollChild(eb)
+    exp.eb = eb
+    exp:Hide()
+    sf.exportBox = exp
+
+    sf:Hide()
+    if UISpecialFrames then
+        table.insert(UISpecialFrames, "SLG_ShoppingListFrame")
+    end
+    self.shopFrame = sf
+end
+
+function UI:ShowShoppingExport(text)
+    local sf = self.shopFrame
+    if not sf or not sf.exportBox then return end
+    sf.exportBox:Show()
+    sf.exportBox.eb:SetText(text or "")
+    sf.exportBox.eb:SetFocus()
+    sf.exportBox.eb:HighlightText()
+end
+
+function UI:AcquireShopHeader(idx)
+    local sf = self.shopFrame
+    local h = sf.headers[idx]
+    if h then h:Show(); return h end
+    h = Heading(sf.content, "Gold")
+    sf.headers[idx] = h
+    return h
+end
+
+function UI:AcquireShopRow(idx)
+    local sf = self.shopFrame
+    local row = sf.rows[idx]
+    if row then row:Show(); return row end
+    local w = SHOP_W - PAD - 36
+    row = CreateFrame("Button", nil, sf.content)
+    row:SetSize(w, 26)
+    row:RegisterForClicks("LeftButtonUp")
+
+    local bg = row:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(1, 1, 1, 0.06)
+    bg:Hide()
+    row.bg = bg
+
+    local icon = row:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(18, 18)
+    icon:SetPoint("LEFT", 2, 0)
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    row.icon = icon
+
+    local nameFS = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    nameFS:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+    nameFS:SetPoint("RIGHT", row, "RIGHT", -124, 0)
+    nameFS:SetJustifyH("LEFT")
+    nameFS:SetWordWrap(false)
+    row.nameFS = nameFS
+
+    local qtyFS = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    qtyFS:SetPoint("RIGHT", row, "RIGHT", -60, 0)
+    qtyFS:SetWidth(62)
+    qtyFS:SetJustifyH("RIGHT")
+    row.qtyFS = qtyFS
+
+    local costFS = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    costFS:SetPoint("RIGHT", row, "RIGHT", -2, 0)
+    costFS:SetWidth(56)
+    costFS:SetJustifyH("RIGHT")
+    row.costFS = costFS
+
+    row:SetScript("OnEnter", function(b)
+        b.bg:Show()
+        local it = b.itemData
+        if not it then return end
+        GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+        if GameTooltip.SetItemByID then
+            pcall(GameTooltip.SetItemByID, GameTooltip, it.itemId)
+        else
+            GameTooltip:SetText(it.name, 1, 1, 1)
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine("Need / Have (Bags+Bank):", string.format("%d / %d", it.need, it.have), 0.78, 0.78, 0.80, 1, 1, 1)
+        if it.missing > 0 then
+            GameTooltip:AddDoubleLine("Still to buy:", tostring(it.missing), 1, 0.82, 0, 1, 0.82, 0)
+        else
+            GameTooltip:AddLine("You already have enough in bags/bank!", 0.2, 1, 0.4)
+        end
+        if SLG.Professions and it.unitPrice and it.unitPrice > 0 then
+            GameTooltip:AddDoubleLine(
+                "Unit price (" .. (it.src or "Est.") .. "):",
+                SLG.Professions:FormatCopper(it.unitPrice),
+                0.70, 0.70, 0.74, 0.95, 0.85, 0.35
+            )
+            if it.missing > 0 then
+                GameTooltip:AddDoubleLine(
+                    "Remaining cost:",
+                    SLG.Professions:FormatCopper(it.totalCost),
+                    0.70, 0.70, 0.74, 1, 0.82, 0
+                )
+            end
+        end
+        if it.vendorNpc then
+            GameTooltip:AddLine("Vendor: " .. it.vendorNpc .. (it.vendorZone and (" (" .. it.vendorZone .. ")") or ""), 0.5, 0.85, 1.0)
+        end
+        GameTooltip:AddLine("Click: search AH (when open) · Shift-click: link", 0.55, 0.55, 0.58)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", function(b)
+        b.bg:Hide()
+        GameTooltip:Hide()
+    end)
+    row:SetScript("OnClick", function(b)
+        local it = b.itemData
+        if not it then return end
+        local link = SLG.GetItemInfo and select(2, SLG.GetItemInfo(it.itemId))
+        if IsShiftKeyDown and IsShiftKeyDown() then
+            if link and ChatEdit_InsertLink and ChatEdit_InsertLink(link) then return end
+            SLG:Print(string.format("%s — need %d (have %d)", link or it.name, it.need, it.have))
+            return
+        end
+        if TrySearchAuctionHouse(it.name) then
+            SLG:Print("Searching AH for |cff00ccff" .. it.name .. "|r (need " .. tostring(it.missing > 0 and it.missing or it.need) .. ").")
+        else
+            local costTxt = (SLG.Professions and it.totalCost and it.totalCost > 0)
+                and (" · ~" .. SLG.Professions:FormatCopper(it.totalCost)) or ""
+            SLG:Print(string.format("%s — buy |cffffff00%d|r (have %d/%d)%s", link or it.name, it.missing, it.have, it.need, costTxt))
+        end
+    end)
+
+    sf.rows[idx] = row
+    return row
+end
+
+function UI:RefreshShoppingList()
+    local sf = self.shopFrame
+    if not sf or not SLG.Professions then return end
+
+    local g = self:GetShoppingGuide()
+    local scope = (SLG_DB.shopScope == "next") and "next" or "all"
+    local hideOwned = SLG_DB.shopHideOwned and true or false
+
+    local function styleTab(btn, active)
+        btn.active = active
+        btn.bar:SetShown(active)
+        if active then
+            btn:SetBackdropColor(T.Accent[1] * 0.22, T.Accent[2] * 0.22, T.Accent[3] * 0.22, 0.92)
+            btn:SetBackdropBorderColor(T.Accent[1] * 0.65, T.Accent[2] * 0.65, T.Accent[3] * 0.65, 1)
+            btn.fs:SetTextColor(unpack(T.Accent))
+        else
+            btn:SetBackdropColor(unpack(T.Panel))
+            btn:SetBackdropBorderColor(unpack(T.Edge))
+            btn.fs:SetTextColor(unpack(T.Muted))
+        end
+    end
+    styleTab(sf.tabNext, scope == "next")
+    styleTab(sf.tabAll, scope == "all")
+    styleTab(sf.hideBtn, hideOwned)
+
+    for _, h in ipairs(sf.headers) do h:Hide() end
+    for _, r in ipairs(sf.rows) do r:Hide() end
+    sf.emptyFS:Hide()
+
+    if not g then
+        sf.titleFS:SetText("Profession Shopping List")
+        sf.subFS:SetText("Open any Profession chapter first (/slg prof)")
+        sf.totalFS:SetText("")
+        sf.emptyFS:SetText("Select a profession guide from the Chapters (=) -> Professions tab.")
+        sf.emptyFS:SetTextColor(unpack(T.Muted))
+        sf.emptyFS:Show()
+        self._lastShopList = nil
+        return
+    end
+
+    local list = SLG.Professions:BuildShoppingList(g, scope)
+    self._lastShopList = list
+
+    sf.titleFS:SetText(list.profName .. " Shopping List")
+    local scopeTag = (scope == "next" and list.bracketLabel) and ("Bracket " .. list.bracketLabel) or "To 300"
+    if list.totalNeedCount == 0 then
+        sf.subFS:SetText(string.format("Skill %d/%d · No buyout mats needed", list.curSkill, list.maxRank))
+    elseif list.totalMissingCount == 0 then
+        sf.subFS:SetText(string.format("Skill %d/%d · %s · %sAll mats in bags/bank!|r",
+            list.curSkill, list.maxRank, scopeTag, Hex(T.Section.Green)))
+    else
+        sf.subFS:SetText(string.format("Skill %d/%d · %s · %d to buy · %s",
+            list.curSkill, list.maxRank, scopeTag, list.totalMissingCount, list.priceSource or "Est."))
+    end
+
+    local y = 4
+    local hIdx, rIdx = 0, 0
+
+    local function renderSection(titleText, colorKey, items, sectionCost)
+        local visible = {}
+        for _, it in ipairs(items or {}) do
+            if not hideOwned or it.missing > 0 then
+                table.insert(visible, it)
+            end
+        end
+        if #visible == 0 then return end
+        hIdx = hIdx + 1
+        local hdr = self:AcquireShopHeader(hIdx)
+        local suffix = (sectionCost and sectionCost > 0) and ("  ·  ~" .. SLG.Professions:FormatCopper(sectionCost)) or ""
+        hdr:SetHeading(titleText .. suffix, colorKey)
+        hdr:ClearAllPoints()
+        hdr:SetPoint("TOPLEFT", 2, -y)
+        y = y + 20
+
+        for _, it in ipairs(visible) do
+            rIdx = rIdx + 1
+            local row = self:AcquireShopRow(rIdx)
+            row.itemData = it
+            local tex = SLG.GetItemIcon and SLG.GetItemIcon(it.itemId)
+            row.icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark")
+            row.nameFS:SetText(it.name)
+            if it.missing <= 0 then
+                row.nameFS:SetTextColor(0.55, 0.85, 0.55)
+                row.qtyFS:SetText(string.format("%d/%d", it.have, it.need))
+                row.qtyFS:SetTextColor(unpack(T.Section.Green))
+                row.costFS:SetText("Done")
+                row.costFS:SetTextColor(unpack(T.Section.Green))
+            else
+                row.nameFS:SetTextColor(unpack(T.Text))
+                row.qtyFS:SetText(string.format("%d/%d", it.have, it.need))
+                local qCol = (it.have > 0) and T.Value or T.Section.Gold
+                row.qtyFS:SetTextColor(qCol[1], qCol[2], qCol[3])
+                row.costFS:SetText(SLG.Professions:FormatCopper(it.totalCost))
+                row.costFS:SetTextColor(unpack(T.Muted))
+            end
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -y)
+            y = y + 27
+        end
+        y = y + 8
+    end
+
+    renderSection("Auction House", "Gold", list.ahItems, list.ahCost)
+    renderSection("Vendor / Recipes", "Blue", list.vendorItems, list.vendorCost)
+
+    if rIdx == 0 then
+        if list.totalNeedCount == 0 then
+            sf.emptyFS:SetText("This profession route gathers its own mats — no shopping list needed!")
+            sf.emptyFS:SetTextColor(unpack(T.Muted))
+        else
+            sf.emptyFS:SetText("All required materials are already in your bags/bank!")
+            sf.emptyFS:SetTextColor(unpack(T.Section.Green))
+        end
+        sf.emptyFS:Show()
+        y = 60
+    end
+
+    sf.content:SetHeight(math.max(260, y + 10))
+    if list.totalCost > 0 then
+        sf.totalFS:SetText(Hex(T.Muted) .. "Est. |r" .. Hex(T.Section.Gold) .. SLG.Professions:FormatCopper(list.totalCost) .. "|r")
+    else
+        sf.totalFS:SetText(Hex(T.Section.Green) .. "Ready to craft!|r")
+    end
+end
+
+function UI:ToggleShoppingList()
+    if not self.shopFrame then self:BuildShoppingList() end
+    if self.shopFrame:IsShown() then
+        self.shopFrame:Hide()
+    else
+        if self.shopFrame.exportBox then self.shopFrame.exportBox:Hide() end
+        self:RefreshShoppingList()
+        self.shopFrame:Show()
+    end
+end
+
+function UI:OpenShoppingList()
+    if not self.shopFrame then self:BuildShoppingList() end
+    if self.shopFrame.exportBox then self.shopFrame.exportBox:Hide() end
+    self:RefreshShoppingList()
+    self.shopFrame:Show()
 end

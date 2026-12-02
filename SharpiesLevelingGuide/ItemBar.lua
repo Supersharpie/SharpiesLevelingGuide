@@ -355,15 +355,29 @@ function ItemBar:Refresh()
     self.pendingRefresh = nil
 
     if SLG_DB.showItemBar == false and not self.testMode then
+        self._lastSig = nil
         f:Hide()
         return
     end
 
     local items = self:CollectItems()
     if #items == 0 then
+        self._lastSig = nil
         f:Hide()
         return
     end
+
+    -- Signature-cache rendered slots so unchanged refreshes skip all layout & SetAttribute work!
+    local sigParts = { self.testMode and "T" or "L" }
+    for i = 1, #items do
+        sigParts[#sigParts + 1] = tostring(items[i].itemId) .. ":" .. tostring(items[i].prio or 1)
+    end
+    local sig = table.concat(sigParts, ",")
+    if sig == self._lastSig and f:IsShown() then
+        self:UpdateCooldowns()
+        return
+    end
+    self._lastSig = sig
 
     local T = SLG.GetTheme()
     local count = #items
@@ -574,7 +588,7 @@ function ItemBar:Init()
         end
     end)
 
-    -- Light 1.5s proximity heartbeat so approaching an upcoming useItemId area pops the bar automatically
+    -- Light 1.5s proximity heartbeat ONLY while actually moving (zero idle CPU in town/AH!)
     local accum = 0
     evF:SetScript("OnUpdate", function(_, elapsed)
         accum = accum + (elapsed or 0)
@@ -582,6 +596,7 @@ function ItemBar:Init()
         accum = 0
         if SLG_DB.showItemBar == false and not self.testMode then return end
         if InCombatLockdown and InCombatLockdown() then return end
+        if GetUnitSpeed and (GetUnitSpeed("player") or 0) <= 0 then return end
         self:Refresh()
     end)
     self.eventFrame = evF

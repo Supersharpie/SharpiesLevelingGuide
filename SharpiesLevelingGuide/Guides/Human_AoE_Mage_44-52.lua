@@ -6,6 +6,8 @@
 -- ============================================================================
 local _, SLG = ...
 
+SLG:RegisterDeferredPack("Alliance", function()
+
 -- ============================================================================
 -- Chapter 17: 44-47 Searing Gorge AoE & Forever Gear
 -- ============================================================================
@@ -109,3 +111,4 @@ SLG:RegisterGuide({
         { target = "Bink", notes = { "|cSLG_WARN_HUGE L52 AoE SPIKE!|r Train |cSLG_WARN_Blizzard (Rank 5)|r and |cSLG_WARN_Ice Barrier (Rank 3)|r with |cSLG_NPC_Bink|r — ready for Western Plaguelands Sorrow Hill & Dalson's Tears (100k+ XP/hr!!)!" }, waypoints = { { zone = "Ironforge", x = 27.2, y = 8.3 } }, actions = { { type = "train", spellId = 10186, text = "Train Blizzard (Rank 5)" }, { type = "train", spellId = 13032, text = "Train Ice Barrier (Rank 3)" } } },
     },
 })
+end)

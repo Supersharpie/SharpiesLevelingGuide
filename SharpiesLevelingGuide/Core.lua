@@ -7,7 +7,7 @@ local addonName, SLG = ...
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.0.0"
+SLG.VERSION = "1.1.0"
 SLG.Guides = {}          -- ordered list of registered guide tables
 SLG.GuidesById = {}      -- id -> guide table
 SLG.GuidesByName = {}    -- name -> guide table
@@ -98,6 +98,11 @@ local DEFAULT_PROFILE = {
     useNav = true,
     useTravel = true,
     showHUD = true,
+    showUpcoming = true,
+    upcomingCount = 3,
+    upcomingCollapsed = false,
+    shopScope = "all",
+    shopHideOwned = false,
     showItemBar = true,
     itemBarScanBags = false,
     arrowScale = 1.0,
@@ -114,6 +119,7 @@ local DEFAULT_PROFILE = {
     hudPoint = { "TOPRIGHT", "UIParent", "TOPRIGHT", -40, -180 },
     arrowPoint = { "CENTER", "UIParent", "CENTER", 0, 160 },
     itemBarPoint = { "CENTER", "UIParent", "CENTER", 0, -140 },
+    shopPoint = { "CENTER", "UIParent", "CENTER", 0, 20 },
     compOpts = {
         openworld   = true,
         dungeon     = true,
@@ -129,6 +135,9 @@ local DEFAULT_PROFILE = {
 local DEFAULT_CHAR_DB = {
     activePack = nil,      -- per-character: "leveling" or "completionist"
     currentGuideId = nil,
+    lastQuestGuideId = nil, -- last non-profession guide (for 1-click swap back!)
+    lastGuideId = nil,      -- previous guide before last switch
+    lastGuideByPack = {},   -- packId -> last opened guideId in that pack
     stepByGuide = {},      -- guideId -> current step index
     manualDone = {},       -- guideId -> { [stepIdx] = true }
     manualActions = {},    -- guideId -> { [stepIdx] = { [actIdx] = true } }
@@ -292,8 +301,9 @@ function SLG:ResetPositions()
     SLG_DB.hudPoint = DeepCopy(DEFAULT_PROFILE.hudPoint)
     SLG_DB.arrowPoint = DeepCopy(DEFAULT_PROFILE.arrowPoint)
     SLG_DB.itemBarPoint = DeepCopy(DEFAULT_PROFILE.itemBarPoint)
+    SLG_DB.shopPoint = DeepCopy(DEFAULT_PROFILE.shopPoint)
     self:ApplyProfileSettings()
-    self:Print("Reset HUD, Arrow & Quest Item Bar positions.")
+    self:Print("Reset HUD, Arrow, Quest Item Bar & Shopping List positions.")
 end
 
 function SLG:ApplyProfileSettings()
@@ -308,7 +318,14 @@ function SLG:ApplyProfileSettings()
         end
         self.UI:RefreshVisibility()
         self.UI:UpdateHeader()
+        if self.UI.RefreshUpcoming then self.UI:RefreshUpcoming() end
         if self.UI.RebuildChapterList then self.UI:RebuildChapterList() end
+        if self.UI.shopFrame then
+            local spt = SLG_DB.shopPoint or DEFAULT_PROFILE.shopPoint
+            self.UI.shopFrame:ClearAllPoints()
+            self.UI.shopFrame:SetPoint(spt[1], UIParent, spt[3], spt[4], spt[5])
+            if self.UI.shopFrame:IsShown() then self.UI:RefreshShoppingList() end
+        end
     end
     if self.Arrow and self.Arrow.frame then
         local af = self.Arrow.frame
@@ -413,6 +430,36 @@ end
 function SLG.HasBitOverlap(mask, playerBit)
     if not mask or mask == 0 or not playerBit or playerBit == 0 then return true end
     return (math.floor(mask / playerBit) % 2) == 1
+end
+
+function SLG:GetProfessionSkill(profName)
+    if not profName or profName == "" then return 0, 0 end
+    local target = string.lower(profName)
+    if GetNumSkillLines and GetSkillLineInfo then
+        local n = GetNumSkillLines() or 0
+        for i = 1, n do
+            local name, isHeader, _, rank, _, _, maxRank = GetSkillLineInfo(i)
+            if name and not isHeader and string.lower(name) == target then
+                return rank or 0, maxRank or 0
+            end
+        end
+    end
+    if GetProfessions and GetProfessionInfo then
+        -- GetProfessions() returns (prof1, prof2, firstAid/arch, fishing, cooking) with nil holes for unlearned slots!
+        -- Never use ipairs() here — it stops at the first nil slot!
+        local slots = { GetProfessions() }
+        local n = math.max(5, select("#", GetProfessions()))
+        for i = 1, n do
+            local idx = slots[i]
+            if idx then
+                local ok, name, _, rank, maxRank = pcall(GetProfessionInfo, idx)
+                if ok and name and string.lower(name) == target then
+                    return rank or 0, maxRank or 0
+                end
+            end
+        end
+    end
+    return 0, 0
 end
 
 function SLG:IsGuideEligible(guide)
@@ -565,6 +612,33 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
         if SLG.Engine then SLG.Engine:PreviousStep() end
     elseif cmd == "reset" then
         if SLG.Engine then SLG.Engine:ResetCurrentGuide() end
+    elseif cmd == "upcoming" or cmd == "upnext" then
+        SLG_DB.showUpcoming = not (SLG_DB.showUpcoming ~= false)
+        if SLG.UI then SLG.UI:RefreshUpcoming() end
+        SLG:Print("Upcoming steps box: " .. (SLG_DB.showUpcoming and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "swap" or cmd == "return" then
+        if SLG.Engine then SLG.Engine:SwapBackGuide() end
+    elseif cmd == "shop" or cmd == "shopping" or cmd == "shoppinglist" then
+        if SLG.UI and SLG.UI.ToggleShoppingList then
+            SLG.UI:ToggleShoppingList()
+        end
+    elseif cmd == "prof" or cmd == "profs" or cmd == "profession" or cmd == "professions" then
+        local sub = string.lower(string.match(raw or "", "^%s*%S+%s+(%S+)") or "")
+        if sub == "refresh" or sub == "price" or sub == "prices" then
+            if SLG.Professions then SLG.Professions:RefreshAll(true) end
+        elseif sub == "shop" or sub == "list" or sub == "shopping" then
+            if SLG.UI and SLG.UI.ToggleShoppingList then SLG.UI:ToggleShoppingList() end
+        else
+            SLG:SetActivePack("professions")
+            SLG_DB.showHUD = true
+            if SLG.UI then
+                SLG.UI:RefreshVisibility()
+                if SLG.UI.menu then
+                    SLG.UI:RebuildChapterList()
+                    SLG.UI.menu:Show()
+                end
+            end
+        end
     elseif cmd == "comp" or cmd == "completionist" or cmd == "loremaster" then
         SLG:SetActivePack("completionist")
         SLG_DB.showHUD = true
@@ -589,7 +663,7 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
             SLG.Options:Toggle(cmd == "profiles" or cmd == "profile")
         end
     else
-        SLG:Print("Commands: |cffffff00/slg|r (toggle), |cffffff00options|r, |cffffff00profiles|r, |cffffff00itembar [test]|r, |cffffff00comp|r, |cffffff00show|r, |cffffff00hide|r, |cffffff00arrow|r, |cffffff00pins|r, |cffffff00route|r, |cffffff00marker|r, |cffffff00nav|r, |cffffff00travel|r, |cffffff00roads|r, |cffffff00minimap|r, |cffffff00auto|r, |cffffff00lock|r, |cffffff00skip|r, |cffffff00prev|r, |cffffff00reset|r")
+        SLG:Print("Commands: |cffffff00/slg|r (toggle), |cffffff00options|r, |cffffff00profiles|r, |cffffff00prof [refresh|shop]|r, |cffffff00shop|r, |cffffff00swap|r, |cffffff00upcoming|r, |cffffff00itembar [test]|r, |cffffff00comp|r, |cffffff00show|r, |cffffff00hide|r, |cffffff00arrow|r, |cffffff00pins|r, |cffffff00route|r, |cffffff00marker|r, |cffffff00nav|r, |cffffff00travel|r, |cffffff00roads|r, |cffffff00minimap|r, |cffffff00auto|r, |cffffff00lock|r, |cffffff00skip|r, |cffffff00prev|r, |cffffff00reset|r")
     end
 end
 

@@ -4,6 +4,8 @@
 -- ============================================================================
 local _, SLG = ...
 
+SLG:RegisterDeferredPack("Alliance", function()
+
 SLG:RegisterGuide({
     name = "34-37 Dustwallow Marsh AoE (Mirefin Murlocs)",
     group = "Sharpie's Forever AoE Mage",
@@ -187,3 +189,4 @@ SLG:RegisterGuide({
         { target = "Fleet Master Seahorn", notes = { "Turn in The Bloodsail Buccaneers to |cSLG_NPC_Fleet Master Seahorn|r!", "|cSLG_WARN_HUGE GEAR UPGRADE:|r Equip |cSLG_LOOT_Blackwater Cap|r (+17 Int, +6 SP Head!!)!" }, waypoints = { { zone = "Stranglethorn Vale", x = 27.2, y = 77.0 } }, actions = { { type = "turnin", qid = 608, text = "Turn in The Bloodsail Buccaneers" } } },
     },
 })
+end)

@@ -71,13 +71,24 @@ function Arrow:Init()
     proxText:SetTextColor(unpack(T.Section.Gold))
     f.proxText = proxText
 
+    local T = self.theme
+    local function toHex(c)
+        return string.format("|cff%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
+    end
+    self.hexMuted = toHex(T.Muted)
+    self.hexValue = toHex(T.Value)
+    self.hexGreen = toHex(T.Section.Green)
+    self.hexBlue  = toHex(T.Section.Blue)
+
     self.frame = f
     self.elapsed = 0
+    self.dynElapsed = 0
     f:SetScript("OnUpdate", function(_, dt)
         self.elapsed = self.elapsed + dt
         if self.elapsed >= 0.05 then
+            local stepDt = self.elapsed
             self.elapsed = 0
-            self:OnTick()
+            self:OnTick(stepDt)
         end
     end)
 
@@ -133,15 +144,19 @@ function Arrow:SetTarget(wp, label, campIdx, campTotal, proxHint)
     self:RefreshVisibility()
 end
 
-function Arrow:OnTick()
+function Arrow:OnTick(dt)
     if not SLG_DB.showArrow or not self.currentTarget then
         if self.frame and self.frame:IsShown() then self.frame:Hide() end
         return
     end
 
-    -- Re-evaluate multi-camp proximity dynamically when player is moving!
-    if SLG.Engine and SLG.Engine.RefreshDynamicWaypoint then
-        SLG.Engine:RefreshDynamicWaypoint()
+    -- Re-evaluate multi-camp proximity at 2 Hz (every 0.5s) instead of 20 Hz!
+    self.dynElapsed = (self.dynElapsed or 0) + (dt or 0.05)
+    if self.dynElapsed >= 0.5 then
+        self.dynElapsed = 0
+        if SLG.Engine and SLG.Engine.RefreshDynamicWaypoint then
+            SLG.Engine:RefreshDynamicWaypoint()
+        end
     end
 
     local wp = self.currentTarget
@@ -166,41 +181,71 @@ function Arrow:OnTick()
     local facing = GetPlayerFacing and GetPlayerFacing()
 
     local T = self.theme
-    local function hex(c) return string.format("|cff%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end
-    local muted, value = hex(T.Muted), hex(T.Value)
+    local muted, value = self.hexMuted, self.hexValue
 
     local campTag = (self.campTotal and self.campTotal > 1)
         and string.format("  %sCamp %d of %d|r", muted, self.campIdx, self.campTotal)
         or ""
-    self.frame.title:SetText(self.currentLabel .. campTag)
-    local hint = SLG.Nav and SLG.Nav:JourneyHint(wp)
-    self.frame.proxText:SetText(hint and (hex(T.Section.Blue) .. hint .. "|r") or self.proxHint or "")
+    local newTitle = self.currentLabel .. campTag
+    if newTitle ~= self._lastTitle then
+        self._lastTitle = newTitle
+        self.frame.title:SetText(newTitle)
+    end
+    local newProx = travel and (self.hexBlue .. travel .. "|r") or self.proxHint or ""
+    if newProx ~= self._lastProx then
+        self._lastProx = newProx
+        self.frame.proxText:SetText(newProx)
+    end
 
     if not sameCont or not dist then
-        self.frame.tex:SetRotation(0)
-        self.frame.tex:SetVertexColor(T.Muted[1], T.Muted[2], T.Muted[3])
-        self.frame.distText:SetText(string.format("%s%s %.1f, %.1f|r", muted, wp.zone, wp.x, wp.y))
+        if self._lastRot ~= 0 then
+            self._lastRot = 0
+            self.frame.tex:SetRotation(0)
+        end
+        if self._lastColor ~= T.Muted then
+            self._lastColor = T.Muted
+            self.frame.tex:SetVertexColor(T.Muted[1], T.Muted[2], T.Muted[3])
+        end
+        local newDist = string.format("%s%s %.1f, %.1f|r", muted, wp.zone, wp.x, wp.y)
+        if newDist ~= self._lastDist then
+            self._lastDist = newDist
+            self.frame.distText:SetText(newDist)
+        end
         return
     end
 
+    local distInt = math.floor(dist + 0.5)
     if dist <= 12 then
-        self.frame.tex:SetVertexColor(T.Section.Green[1], T.Section.Green[2], T.Section.Green[3])
-        self.frame.distText:SetText(string.format("%sArrived|r  %s%d yd|r", hex(T.Section.Green), muted, math.floor(dist + 0.5)))
+        if self._lastColor ~= T.Section.Green then
+            self._lastColor = T.Section.Green
+            self.frame.tex:SetVertexColor(T.Section.Green[1], T.Section.Green[2], T.Section.Green[3])
+        end
+        local newDist = string.format("%sArrived|r  %s%d yd|r", self.hexGreen, muted, distInt)
+        if newDist ~= self._lastDist then
+            self._lastDist = newDist
+            self.frame.distText:SetText(newDist)
+        end
     else
         local rel = 0
         if facing and angle then
             rel = angle - facing
-            -- Normalize to [-pi, pi]
             rel = ((rel + math.pi) % TWO_PI) - math.pi
         end
-        -- Texture:SetRotation rotates counter-clockwise; WoW facing delta + = left!
-        self.frame.tex:SetRotation(rel)
+        if not self._lastRot or math.abs(rel - self._lastRot) > 0.005 then
+            self._lastRot = rel
+            self.frame.tex:SetRotation(rel)
+        end
 
         local absRel = math.abs(rel)
-        -- accent when roughly ahead, gold when veering, red when it's behind you
         local c = (absRel < 0.35 and T.Accent) or (absRel < 1.25 and T.Section.Gold) or T.Section.Red
-        self.frame.tex:SetVertexColor(c[1], c[2], c[3])
-        self.frame.distText:SetText(string.format("%s%d yd|r  %s%s %.1f, %.1f|r",
-            value, math.floor(dist + 0.5), muted, wp.zone, wp.x, wp.y))
+        if self._lastColor ~= c then
+            self._lastColor = c
+            self.frame.tex:SetVertexColor(c[1], c[2], c[3])
+        end
+        local newDist = string.format("%s%d yd|r  %s%s %.1f, %.1f|r", value, distInt, muted, wp.zone, wp.x, wp.y)
+        if newDist ~= self._lastDist then
+            self._lastDist = newDist
+            self.frame.distText:SetText(newDist)
+        end
     end
 end

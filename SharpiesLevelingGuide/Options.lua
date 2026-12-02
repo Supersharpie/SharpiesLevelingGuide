@@ -10,7 +10,7 @@ local Options = {}
 SLG.Options = Options
 
 local WIN_W = 420
-local WIN_H = 508
+local WIN_H = 562
 local PAD = 14
 local HEADER_H = 46
 
@@ -253,6 +253,9 @@ function Options:BuildDisplayPanel(p)
     y = self:AddToggle(p, y, "Show Guide HUD", "Show or hide the main leveling HUD window.",
         function() return SLG_DB.showHUD end,
         function(v) SLG_DB.showHUD = v; if SLG.UI then SLG.UI:RefreshVisibility() end end)
+    y = self:AddToggle(p, y, "Show Upcoming Steps Box", "Show a compact under-box below the HUD previewing the next steps in your chapter.",
+        function() return SLG_DB.showUpcoming ~= false end,
+        function(v) SLG_DB.showUpcoming = v; if SLG.UI then SLG.UI:RefreshUpcoming() end end)
     y = self:AddToggle(p, y, "Show Compass Arrow", "Show the floating directional arrow toward your active step.",
         function() return SLG_DB.showArrow end,
         function(v) SLG_DB.showArrow = v; if SLG.Arrow then SLG.Arrow:RefreshVisibility() end end)
@@ -298,6 +301,10 @@ function Options:BuildDisplayPanel(p)
         function(v) return string.format("%d yd", math.floor(v + 0.5)) end,
         function() return SLG_DB.proximityAlertYd or 95 end,
         function(v) SLG_DB.proximityAlertYd = v end)
+    y = self:AddStepper(p, y, "Upcoming Steps Shown", 1, 6, 1,
+        function(v) return string.format("%d steps", math.floor(v + 0.5)) end,
+        function() return SLG_DB.upcomingCount or 3 end,
+        function(v) SLG_DB.upcomingCount = v; if SLG.UI then SLG.UI:RefreshUpcoming() end end)
 
     y = y - 8
     local moveBar = MakeActionBtn(p, "Move Quest Item Bar", 170, 24, function()

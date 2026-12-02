@@ -18,14 +18,14 @@ Travel.TRANSPORTS = {
     { kind = "Zeppelin", fac = "H", len = 2422, a = { 0, -12464, 232, "Grom'gol" }, b = { 1, 1361, -4631, "Orgrimmar" } },
     { kind = "Boat", fac = "A", len = 2441, a = { 0, -3905, -586, "Menethil Harbor" }, b = { 1, -4016, -4741, "Theramore" } },
     { kind = "Boat", fac = "A", len = 2219, a = { 1, 8532, 1024, "Rut'theran Village" }, b = { 1, 6594, 760, "Auberdine" } },
-    { kind = "Boat", fac = "A", len = 2154, a = { 0, -3905, -586, "Menethil Harbor" }, b = { 1, 6594, 760, "Auberdine" } },
+    { kind = "Boat", fac = "A", len = 2154, a = { 0, -3905, -586, "Menethil Harbor" }, b = { "Darkshore", 32.4, 43.8, "Auberdine" } },   -- south pier (user, in game 12-01)
     { kind = "Zeppelin", fac = "H", len = 4000, a = { 0, -12464, 232, "Grom'gol" }, b = { 0, 2063, 235, "Undercity" } },
     { kind = "Zeppelin", fac = "H", len = 3297, a = { 1, 1361, -4631, "Orgrimmar" }, b = { 0, 2063, 235, "Undercity" } },
     { kind = "Boat", fac = "A", len = 899, a = { 1, -4197, 3287, "Feathermoon" }, b = { 1, -4348, 2444, "the Feralas coast" } },
     { kind = "Boat", fac = "A", len = 3336, a = { 0, -3905, -586, "Menethil Harbor" }, b = { 0, -1103, -555, "Southshore" } },
-    { kind = "Boat", fac = "A", len = 1964, a = { 0, -1103, -555, "Southshore" }, b = { 1, 6594, 760, "Auberdine" } },
+    { kind = "Boat", fac = "A", len = 1964, a = { 0, -1103, -555, "Southshore" }, b = { "Darkshore", 32.4, 43.8, "Auberdine" } },   -- same boat and pier as Menethil (user 12-01)
     { kind = "Boat", fac = "N", len = 1561, a = { 1, -6933, -4951, "the Tanaris coast" }, b = { 0, -8232, -5801, "Powderfuse Port" } },
-    { kind = "Boat", fac = "A", len = 1572, a = { 1, 6594, 760, "Auberdine" }, b = { 0, -8654, 1344, "Stormwind" } },
+    { kind = "Boat", fac = "A", len = 1572, a = { "Darkshore", 30.8, 41.0, "Auberdine" }, b = { 0, -8654, 1344, "Stormwind" } },   -- west pier (user, in game 12-01); 6594, 760 is the Teldrassil pier
     { kind = "Tram", fac = "A", t = 150, a = { 0, -8346, 514, "the Stormwind tram" }, b = { 0, -4840, -1330, "the Ironforge tram" } },
     { kind = "Portal", fac = "A", t = 10, a = { 1, 8790, 974, "Rut'theran Village" }, b = { 1, 9947, 2630, "Darnassus" } },
     { kind = "Airship", fac = "A", len = 2690, a = { 0, 545, 424, "Dalaran" }, b = { 2991, 1848, 569, "Zephras Isle" } },

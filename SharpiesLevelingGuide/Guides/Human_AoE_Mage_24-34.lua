@@ -4,6 +4,8 @@
 -- ============================================================================
 local _, SLG = ...
 
+SLG:RegisterDeferredPack("Alliance", function()
+
 SLG:RegisterGuide({
     name = "24-27 Wetlands AoE (Raptors & Cursed Marines)",
     group = "Sharpie's Forever AoE Mage",
@@ -199,3 +201,4 @@ SLG:RegisterGuide({
         { notes = { "Return to |cSLG_OBJ_A Weathered Grave|r at Raven Hill!", "|cSLG_WARN_GEAR UPGRADE:|r Equip |cSLG_LOOT_Ladimore Heirloom Ring|r (+6 Int, +5 SP Ring)!" }, waypoints = { { zone = "Duskwood", x = 17.7, y = 29.1 } }, actions = { { type = "turnin", qid = 231, text = "Turn in A Daughter's Love" } } },
     },
 })
+end)

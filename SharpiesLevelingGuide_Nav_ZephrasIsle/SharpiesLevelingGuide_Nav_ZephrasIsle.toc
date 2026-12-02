@@ -2,7 +2,7 @@
 ## Title: |cff00ccffSharpie's|r |cff3fc7ebLeveling Guide|r Nav: Zephras Isle
 ## Notes: Walking map of Zephras Isle for the Leveling Guide's routes. Loads only when a route there is needed.
 ## Author: SuperSharpie
-## Version: 1.0.0
+## Version: 1.1.0
 ## LoadOnDemand: 1
 ## Dependencies: SharpiesLevelingGuide
 

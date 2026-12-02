@@ -24,6 +24,12 @@ local SIZE = { active = 18, camp = 14, visited = 11, path = 10, sticky = 12, nex
 Pins.entries = {}
 Pins.world = {}
 Pins.mini = {}
+Pins._rev = 0
+Pins._chain = {}
+Pins._wPts = {}
+Pins._mPts = {}
+
+local scratchVec = CreateVector2D and CreateVector2D(0, 0) or nil
 
 local function StepLabel(step)
     return step.target
@@ -115,7 +121,7 @@ function Pins:Rebuild()
     local E = SLG.Engine
     local g = E and E.currentGuide
     local step = g and g.steps[E.stepIdx]
-    if not step then self:Layout(); return end
+    if not step then self._rev = (self._rev or 0) + 1; self:Layout(); return end
     local gid, sIdx = g.id, E.stepIdx
     local label = StepLabel(step)
 
@@ -136,9 +142,9 @@ function Pins:Rebuild()
     end
 
     -- objectives with a spot of their own (act.at or ObjectiveSpots), while still open
-    for _, act in ipairs(step.actions or {}) do
+    for aIdx, act in ipairs(step.actions or {}) do
         local spot = SLG.SpotFor and SLG.SpotFor(act)
-        if spot and E.EvalAction and not E:EvalAction(act, sIdx) then
+        if spot and E.EvalAction and not E:EvalAction(act, sIdx, aIdx) then
             AddEntry(list, spot, "camp", { idx = 1, total = 1, label = act.text or label })
         end
     end
@@ -178,6 +184,7 @@ function Pins:Rebuild()
         SLG.Nav:Preload(conts)
     end
 
+    self._rev = (self._rev or 0) + 1
     self:Layout()
 end
 
@@ -223,13 +230,14 @@ end
 -- ----------------------------------------------------------------------------
 -- Route lines: a solid line in the accent with a dark outline, round at the turns
 -- ----------------------------------------------------------------------------
-local function NewPoly() return { lines = {}, joints = {}, n = 0, j = 0 } end
+local function NewPoly() return { lines = {}, joints = {}, n = 0, j = 0, prevN = 0, prevJ = 0 } end
 
 local function PolyBegin(P) P.n, P.j = 0, 0 end
 
 local function PolyEnd(P)
-    for i = P.n + 1, #P.lines do P.lines[i]:Hide() end
-    for i = P.j + 1, #P.joints do P.joints[i]:Hide() end
+    for i = P.n + 1, P.prevN do P.lines[i]:Hide() end
+    for i = P.j + 1, P.prevJ do P.joints[i]:Hide() end
+    P.prevN, P.prevJ = P.n, P.j
 end
 
 local function PolyLine(P, parent, anchor, ax, ay, bx, by, thick, col, alpha, edge)
@@ -240,17 +248,25 @@ local function PolyLine(P, parent, anchor, ax, ay, bx, by, thick, col, alpha, ed
         if not l then
             l = parent:CreateLine(nil, "OVERLAY")
             l:SetTexture(WHITE)
+            l:SetDrawLayer("OVERLAY", pass == 1 and 1 or 3)
             P.lines[P.n] = l
         end
-        l:SetDrawLayer("OVERLAY", pass == 1 and 1 or 3)
         l:SetStartPoint(anchor, parent, ax, ay)
         l:SetEndPoint(anchor, parent, bx, by)
+        local t = (pass == 1) and (thick + 3) or thick
+        if l._thick ~= t then
+            l._thick = t
+            l:SetThickness(t)
+        end
+        local r, g, b, a
         if pass == 1 then
-            l:SetThickness(thick + 3)
-            l:SetVertexColor(edge[1], edge[2], edge[3], 0.85)
+            r, g, b, a = edge[1], edge[2], edge[3], 0.85
         else
-            l:SetThickness(thick)
-            l:SetVertexColor(col[1], col[2], col[3], alpha)
+            r, g, b, a = col[1], col[2], col[3], alpha
+        end
+        if l._r ~= r or l._g ~= g or l._b ~= b or l._a ~= a then
+            l._r, l._g, l._b, l._a = r, g, b, a
+            l:SetVertexColor(r, g, b, a)
         end
         l:Show()
     end
@@ -263,16 +279,24 @@ local function PolyJoint(P, parent, anchor, x, y, thick, col, alpha, edge)
         if not d then
             d = parent:CreateTexture(nil, "OVERLAY")
             d:SetTexture(WHITE)
+            d:SetDrawLayer("OVERLAY", pass == 1 and 2 or 4)
             Circle(d, parent)
             P.joints[P.j] = d
         end
-        d:SetDrawLayer("OVERLAY", pass == 1 and 2 or 4)
         local sz = (pass == 1) and (thick + 3) or thick
-        d:SetSize(sz, sz)
+        if d._sz ~= sz then
+            d._sz = sz
+            d:SetSize(sz, sz)
+        end
+        local r, g, b, a
         if pass == 1 then
-            d:SetVertexColor(edge[1], edge[2], edge[3], 0.85)
+            r, g, b, a = edge[1], edge[2], edge[3], 0.85
         else
-            d:SetVertexColor(col[1], col[2], col[3], alpha)
+            r, g, b, a = col[1], col[2], col[3], alpha
+        end
+        if d._r ~= r or d._g ~= g or d._b ~= b or d._a ~= a then
+            d._r, d._g, d._b, d._a = r, g, b, a
+            d:SetVertexColor(r, g, b, a)
         end
         d:ClearAllPoints()
         d:SetPoint("CENTER", parent, anchor, x, y)
@@ -280,11 +304,11 @@ local function PolyJoint(P, parent, anchor, x, y, thick, col, alpha, edge)
     end
 end
 
--- draw pts = { {x, y, kind}, ... } (offsets from anchor); clip(ax, ay, bx, by) may shorten or drop a segment
-local function DrawRoute(P, parent, anchor, pts, theme, thick, clip)
+-- draw pts = { {x, y, kind}, ... } of count nPts (offsets from anchor); clip(ax, ay, bx, by) may shorten or drop a segment
+local function DrawRoute(P, parent, anchor, pts, nPts, theme, thick, clip)
     PolyBegin(P)
     local edge = theme.Window
-    for i = 2, #pts do
+    for i = 2, nPts do
         local a, b = pts[i - 1], pts[i]
         local now = b[3] == "now"
         local col = now and theme.Accent or theme.Muted
@@ -294,8 +318,11 @@ local function DrawRoute(P, parent, anchor, pts, theme, thick, clip)
         if clip then ax, ay, bx, by = clip(ax, ay, bx, by) end
         if ax then
             PolyLine(P, parent, anchor, ax, ay, bx, by, t, col, alpha, edge)
-            if i < #pts and bx == b[1] and by == b[2] then
-                PolyJoint(P, parent, anchor, bx, by, t, col, alpha, edge)
+            if i < nPts and bx == b[1] and by == b[2] then
+                local sdx, sdy = bx - ax, by - ay
+                if sdx * sdx + sdy * sdy >= 9 then
+                    PolyJoint(P, parent, anchor, bx, by, t, col, alpha, edge)
+                end
             end
         end
     end
@@ -316,22 +343,40 @@ end
 
 -- The route in order, as world points { cont, wx, wy, kind }: you, then the walking route to the
 -- arrow's target when there is one (straight to the breadcrumbs and target otherwise), then the next steps.
-function Pins:RouteChain()
-    local pCont, px, py = SLG.MapData:GetPlayerWorldPos()
-    local chain = {}
-    if pCont and px then chain[1] = { cont = pCont, wx = px, wy = py, kind = "now" } end
+-- Reuses self._chain subtables and returns (chain, count) to avoid per-tick garbage.
+local function PushChain(chain, n, cont, wx, wy, kind)
+    n = n + 1
+    local q = chain[n]
+    if not q then
+        q = { cont = cont, wx = wx, wy = wy, kind = kind }
+        chain[n] = q
+    else
+        q.cont, q.wx, q.wy, q.kind = cont, wx, wy, kind
+    end
+    return n
+end
+
+function Pins:RouteChain(pCont, px, py)
+    if not pCont then
+        pCont, px, py = SLG.MapData:GetPlayerWorldPos()
+    end
+    local chain = self._chain
+    local n = 0
+    if pCont and px then n = PushChain(chain, n, pCont, px, py, "now") end
     local Nv = SLG.Nav
     local R = Nv and Nv.route
     local arrowWp = SLG.Arrow and SLG.Arrow.currentTarget
     if R and R.wp ~= arrowWp then R = nil end
     local passed = false   -- the walking route already covers everything up to its target
     if R then
-        for i = R.idx, #R.pts do
-            chain[#chain + 1] = { cont = R.cont, wx = R.pts[i][1], wy = R.pts[i][2], kind = "now" }
+        local rpts = R.pts
+        for i = R.idx, #rpts do
+            local rp = rpts[i]
+            n = PushChain(chain, n, R.cont, rp[1], rp[2], "now")
         end
         -- the route only reaches the flight master / dock: no straight line on from there across the sea
         local J = Nv.journey
-        if J and J.wp == R.wp then return chain end
+        if J and J.wp == R.wp then return chain, n end
     end
     local target
     for _, e in ipairs(self.entries) do
@@ -340,42 +385,70 @@ function Pins:RouteChain()
             if R and not passed then
                 if e.wp == R.wp then passed = true end
             elseif e.wx then
-                chain[#chain + 1] = { cont = e.cont, wx = e.wx, wy = e.wy, kind = "now" }
+                n = PushChain(chain, n, e.cont, e.wx, e.wy, "now")
             end
         elseif e.kind == "camp" and st == "active" then
             target = e
         end
     end
     if target and target.wx and not (R and R.wp == target.wp) then
-        chain[#chain + 1] = { cont = target.cont, wx = target.wx, wy = target.wy, kind = "now" }
+        n = PushChain(chain, n, target.cont, target.wx, target.wy, "now")
     end
     -- the next steps, along their walking routes once those are worked out (straight until then)
-    local prev = (target and target.wx) and target or (R and { cont = R.cont, wx = R.pts[#R.pts][1], wy = R.pts[#R.pts][2] })
+    local prevCont, prevX, prevY
+    if target and target.wx then
+        prevCont, prevX, prevY = target.cont, target.wx, target.wy
+    elseif R then
+        local lastP = R.pts[#R.pts]
+        prevCont, prevX, prevY = R.cont, lastP[1], lastP[2]
+    end
     for _, e in ipairs(self.entries) do
         if e.kind == "next" and e.wx then
-            local leg = prev and prev.cont == e.cont and Nv and Nv:Leg(e.cont, prev.wx, prev.wy, e.wx, e.wy)
+            local leg = prevCont and prevCont == e.cont and Nv and Nv:Leg(e.cont, prevX, prevY, e.wx, e.wy)
             if leg then
                 for i = 2, #leg - 1 do
-                    chain[#chain + 1] = { cont = e.cont, wx = leg[i][1], wy = leg[i][2], kind = "later" }
+                    local lp = leg[i]
+                    n = PushChain(chain, n, e.cont, lp[1], lp[2], "later")
                 end
             end
-            chain[#chain + 1] = { cont = e.cont, wx = e.wx, wy = e.wy, kind = "later" }
-            prev = e
+            n = PushChain(chain, n, e.cont, e.wx, e.wy, "later")
+            prevCont, prevX, prevY = e.cont, e.wx, e.wy
         end
     end
-    return chain
+    return chain, n
 end
 
 local function WorldToMap(cont, wx, wy, mapID)
-    if not (C_Map and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return nil end
-    local ok, _, pos = pcall(C_Map.GetMapPosFromWorldPos, cont, CreateVector2D(wx, wy), mapID)
+    if not (C_Map and C_Map.GetMapPosFromWorldPos) then return nil end
+    local v = scratchVec
+    if v and v.SetXY then
+        v:SetXY(wx, wy)
+    elseif CreateVector2D then
+        v = CreateVector2D(wx, wy)
+        scratchVec = v
+    else
+        return nil
+    end
+    local ok, _, pos = pcall(C_Map.GetMapPosFromWorldPos, cont, v, mapID)
     if ok and pos then return pos.x, pos.y end
+end
+
+local function PushPt(pts, n, x, y, kind)
+    n = n + 1
+    local q = pts[n]
+    if not q then
+        q = { x, y, kind }
+        pts[n] = q
+    else
+        q[1], q[2], q[3] = x, y, kind
+    end
+    return n
 end
 
 -- Dotted route: you -> breadcrumbs still ahead -> the arrow's target -> next step -> step after.
 -- The line keeps the same thickness on screen at every zoom.
 
-function Pins:LayoutRoute(mapID, canvas, cs, w, h, level)
+function Pins:LayoutRoute(mapID, canvas, cs, w, h, level, pCont, px, py)
     local rf = self.routeFrame
     if not rf then
         rf = CreateFrame("Frame", nil, canvas)
@@ -390,19 +463,20 @@ function Pins:LayoutRoute(mapID, canvas, cs, w, h, level)
         rf:SetFrameLevel(level)
         rf:Show()
 
-        -- the points, in route order, as offsets in the route frame
-        local pts = {}
+        -- the points, in route order, as offsets in the route frame (y runs down from TOPLEFT)
+        local pts = self._wPts
+        local nPts = 0
         local W, H = w * cs, h * cs
-        for _, q in ipairs(self:RouteChain()) do
+        local chain, cn = self:RouteChain(pCont, px, py)
+        for i = 1, cn do
+            local q = chain[i]
             local mx, my = WorldToMap(q.cont, q.wx, q.wy, mapID)
-            if mx then table.insert(pts, { mx * W, my * H, q.kind }) end
+            if mx then nPts = PushPt(pts, nPts, mx * W, -my * H, q.kind) end
         end
 
-        -- route frame offsets run down from the top-left corner
-        for _, q in ipairs(pts) do q[2] = -q[2] end
         self.routePoly = self.routePoly or NewPoly()
-        DrawRoute(self.routePoly, rf, "TOPLEFT", pts, self.theme, 3)
-        used = #pts
+        DrawRoute(self.routePoly, rf, "TOPLEFT", pts, nPts, self.theme, 3)
+        used = nPts
     end
     if used < 2 then
         if self.routePoly then PolyBegin(self.routePoly); PolyEnd(self.routePoly) end
@@ -410,25 +484,42 @@ function Pins:LayoutRoute(mapID, canvas, cs, w, h, level)
     end
 end
 
-function Pins:LayoutWorld()
+function Pins:LayoutWorld(force)
     local wm = _G.WorldMapFrame
     if not (wm and wm:IsShown() and self.canvas) then return end
-    do
-        local canvas = self.canvas
-        local cs = canvas:GetScale() or 1
-        if cs <= 0 then cs = 1 end
-        local w, h = canvas:GetWidth(), canvas:GetHeight()
-        if w and w > 0 then
-            self:LayoutRoute(SLG_DB.showMapPins and wm.GetMapID and wm:GetMapID(), canvas, cs, w, h, canvas:GetFrameLevel() + 2400)
-        end
+    local canvas = self.canvas
+    local cs = canvas:GetScale() or 1
+    if cs <= 0 then cs = 1 end
+    local w, h = canvas:GetWidth(), canvas:GetHeight()
+    local mapID = wm.GetMapID and wm:GetMapID()
+    local pCont, px, py = SLG.MapData:GetPlayerWorldPos()
+    local navRev = SLG.Nav and SLG.Nav._rev or 0
+    local arrowWp = SLG.Arrow and SLG.Arrow.currentTarget
+    local showPins = SLG_DB.showMapPins and true or false
+    local showRoute = SLG_DB.showRoute and true or false
+
+    -- Skip redundant 10 Hz world map redraws when view, route, and player position are unchanged
+    local lw = self._lastWorld
+    if not force and lw
+        and lw.mapID == mapID and lw.cs == cs and lw.w == w and lw.h == h
+        and lw.rev == self._rev and lw.navRev == navRev and lw.wp == arrowWp
+        and lw.showPins == showPins and lw.showRoute == showRoute
+        and lw.pCont == pCont
+        and ((not px and not lw.px) or (px and lw.px and math.abs(px - lw.px) < 0.5 and math.abs(py - lw.py) < 0.5))
+    then
+        return
+    end
+    if not lw then lw = {}; self._lastWorld = lw end
+    lw.mapID, lw.cs, lw.w, lw.h = mapID, cs, w, h
+    lw.rev, lw.navRev, lw.wp = self._rev, navRev, arrowWp
+    lw.showPins, lw.showRoute = showPins, showRoute
+    lw.pCont, lw.px, lw.py = pCont, px, py
+
+    if w and w > 0 then
+        self:LayoutRoute(showPins and mapID, canvas, cs, w, h, canvas:GetFrameLevel() + 2400, pCont, px, py)
     end
     local used = 0
-    if SLG_DB.showMapPins then
-        local mapID = wm.GetMapID and wm:GetMapID()
-        local canvas = self.canvas
-        local cs = canvas:GetScale() or 1
-        if cs <= 0 then cs = 1 end
-        local w, h = canvas:GetWidth(), canvas:GetHeight()
+    if showPins then
         local base = canvas:GetFrameLevel() + 2500
         if mapID and w and w > 0 then
             -- draw the faint ones first so the arrow's target sits on top
@@ -463,13 +554,11 @@ local function MinimapRotates()
     return v == "1"
 end
 
--- where an entry sits on the minimap, in pixels from its centre
-local function MinimapOffset(e, px, py, scale, facing)
+-- where a world point sits on the minimap, in pixels from its centre (rotation matrix: zero per-point trig!)
+local function MinimapOffsetXY(wx, wy, px, py, scale, sinF, cosF)
     -- world coords: +x north, +y west
-    local north, west = e.wx - px, e.wy - py
-    local dist = math.sqrt(north * north + west * west)
-    local rel = math.atan2(west, north) - facing
-    return -math.sin(rel) * dist * scale, math.cos(rel) * dist * scale
+    local north, west = wx - px, wy - py
+    return (-west * cosF + north * sinF) * scale, (north * cosF + west * sinF) * scale
 end
 
 local function Inside(sx, sy, radius, square)
@@ -483,27 +572,32 @@ local function ToEdge(sx, sy, radius, square)
     return sx / m * (radius - 4), sy / m * (radius - 4)
 end
 
--- the part of segment a-b inside the minimap (circle or square of half-size R), or nil
+-- the part of segment a-b inside the minimap (circle or square of half-size R), or nil (zero allocations!)
+local function ClipEdge(p, q, t0, t1)
+    if p == 0 then
+        if q < 0 then return nil end
+        return t0, t1
+    end
+    local t = q / p
+    if p < 0 then
+        if t > t1 then return nil end
+        if t > t0 then t0 = t end
+    else
+        if t < t0 then return nil end
+        if t < t1 then t1 = t end
+    end
+    return t0, t1
+end
+
 local function ClipSegment(ax, ay, bx, by, R, square)
     local dx, dy = bx - ax, by - ay
     local t0, t1 = 0, 1
     if square then
-        local p = { -dx, dx, -dy, dy }
-        local q = { ax + R, R - ax, ay + R, R - ay }
-        for i = 1, 4 do
-            if p[i] == 0 then
-                if q[i] < 0 then return nil end
-            else
-                local t = q[i] / p[i]
-                if p[i] < 0 then
-                    if t > t1 then return nil end
-                    if t > t0 then t0 = t end
-                else
-                    if t < t0 then return nil end
-                    if t < t1 then t1 = t end
-                end
-            end
-        end
+        t0, t1 = ClipEdge(-dx, ax + R, t0, t1); if not t0 then return nil end
+        t0, t1 = ClipEdge( dx, R - ax, t0, t1); if not t0 then return nil end
+        t0, t1 = ClipEdge(-dy, ay + R, t0, t1); if not t0 then return nil end
+        t0, t1 = ClipEdge( dy, R - ay, t0, t1); if not t0 then return nil end
+        if t0 >= t1 then return nil end
     else
         local A = dx * dx + dy * dy
         if A == 0 then return nil end
@@ -519,62 +613,95 @@ local function ClipSegment(ax, ay, bx, by, R, square)
     return ax + dx * t0, ay + dy * t0, ax + dx * t1, ay + dy * t1
 end
 
+local clipLim, clipSquare = 60, false
+local function MiniClip(ax, ay, bx, by)
+    return ClipSegment(ax, ay, bx, by, clipLim, clipSquare)
+end
 
-function Pins:LayoutMinimap()
+function Pins:LayoutMinimap(force)
     local mm = _G.Minimap
+    if not (mm and mm:IsVisible()) then return end
+
+    local showPins = SLG_DB.showMinimapPins and true or false
+    local showRoute = SLG_DB.showRoute and true or false
+    local hasEntries = #self.entries > 0
+    local pCont, px, py
+    if hasEntries and (showPins or showRoute) then
+        pCont, px, py = SLG.MapData:GetPlayerWorldPos()
+    end
+    local zoom = mm:GetZoom() or 0
+    local indoors = (IsIndoors and IsIndoors()) and true or false
+    local radius = mm:GetWidth() / 2
+    local facing = (MinimapRotates() and GetPlayerFacing and GetPlayerFacing()) or 0
+    local square = GetMinimapShape and GetMinimapShape() == "SQUARE" or false
+    local navRev = SLG.Nav and SLG.Nav._rev or 0
+    local arrowWp = SLG.Arrow and SLG.Arrow.currentTarget
+
+    -- Dirty-check: skip 10 Hz minimap line & pin redraws completely when standing still!
+    local lm = self._lastMini
+    if not force and lm
+        and lm.hasEntries == hasEntries and lm.showPins == showPins and lm.showRoute == showRoute
+        and lm.rev == self._rev and lm.navRev == navRev and lm.wp == arrowWp
+        and lm.pCont == pCont and lm.zoom == zoom and lm.indoors == indoors
+        and lm.radius == radius and lm.square == square
+        and math.abs(facing - (lm.facing or 0)) < 0.005
+        and ((not px and not lm.px) or (px and lm.px and math.abs(px - lm.px) < 0.25 and math.abs(py - lm.py) < 0.25))
+    then
+        return
+    end
+    if not lm then lm = {}; self._lastMini = lm end
+    lm.hasEntries, lm.showPins, lm.showRoute = hasEntries, showPins, showRoute
+    lm.rev, lm.navRev, lm.wp = self._rev, navRev, arrowWp
+    lm.pCont, lm.px, lm.py = pCont, px, py
+    lm.zoom, lm.indoors, lm.radius, lm.square, lm.facing = zoom, indoors, radius, square, facing
+
     local used, routeDrawn = 0, false
-    if mm and mm:IsVisible() and #self.entries > 0 and (SLG_DB.showMinimapPins or SLG_DB.showRoute) then
-        local pCont, px, py = SLG.MapData:GetPlayerWorldPos()
-        if pCont and px then
-            local zoom = mm:GetZoom() or 0
-            local tbl = (IsIndoors and IsIndoors()) and MINIMAP_YARDS.indoor or MINIMAP_YARDS.outdoor
-            local yards = tbl[zoom] or tbl[0]
-            local radius = mm:GetWidth() / 2
-            local scale = radius / (yards / 2)
-            local facing = (MinimapRotates() and GetPlayerFacing and GetPlayerFacing()) or 0
-            local square = GetMinimapShape and GetMinimapShape() == "SQUARE"
-            local base = mm:GetFrameLevel() + 10
+    if hasEntries and (showPins or showRoute) and pCont and px then
+        local tbl = indoors and MINIMAP_YARDS.indoor or MINIMAP_YARDS.outdoor
+        local yards = tbl[zoom] or tbl[0]
+        local scale = radius / (yards / 2)
+        local sinF, cosF = math.sin(facing), math.cos(facing)
+        local base = mm:GetFrameLevel() + 10
 
-            -- route: you (the centre) -> breadcrumbs ahead -> the arrow's target -> the next steps
-            if SLG_DB.showRoute then
-                local pts = {}
-                for _, q in ipairs(self:RouteChain()) do
-                    if q.cont == pCont then
-                        local sx, sy = MinimapOffset(q, px, py, scale, facing)
-                        table.insert(pts, { sx, sy, q.kind })
-                    end
+        -- route: you (the centre) -> breadcrumbs ahead -> the arrow's target -> the next steps
+        if showRoute then
+            local pts = self._mPts
+            local nPts = 0
+            local chain, cn = self:RouteChain(pCont, px, py)
+            for i = 1, cn do
+                local q = chain[i]
+                if q.cont == pCont then
+                    local sx, sy = MinimapOffsetXY(q.wx, q.wy, px, py, scale, sinF, cosF)
+                    nPts = PushPt(pts, nPts, sx, sy, q.kind)
                 end
-                -- minimap y runs up: the offsets are already in that sense
-                local lim = radius - 2
-                local function clip(ax, ay, bx, by)
-                    return ClipSegment(ax, ay, bx, by, lim, square)
-                end
-                self.miniPoly = self.miniPoly or NewPoly()
-                DrawRoute(self.miniPoly, mm, "CENTER", pts, self.theme, 2, clip)
-                routeDrawn = true
             end
+            -- minimap y runs up: the offsets are already in that sense
+            clipLim, clipSquare = radius - 2, square
+            self.miniPoly = self.miniPoly or NewPoly()
+            DrawRoute(self.miniPoly, mm, "CENTER", pts, nPts, self.theme, 2, MiniClip)
+            routeDrawn = true
+        end
 
-            if SLG_DB.showMinimapPins then
-                for pass = 1, 2 do
-                    for _, e in ipairs(self.entries) do
-                        local state = StateOf(e)
-                        if state and e.cont == pCont and e.wx and ((pass == 2) == (state == "active")) then
-                            local sx, sy = MinimapOffset(e, px, py, scale, facing)
-                            local inside = Inside(sx, sy, radius, square)
-                            -- off the minimap only the arrow's target stays, pinned to the edge
-                            if not inside and state == "active" then
-                                sx, sy = ToEdge(sx, sy, radius, square)
-                                inside = true
-                            end
-                            if inside then
-                                used = used + 1
-                                local p = GetPin(self.mini, used, mm)
-                                Style(p, e, state, 0.75)
-                                p:ClearAllPoints()
-                                p:SetPoint("CENTER", mm, "CENTER", sx, sy)
-                                p:SetFrameLevel(base + used)
-                                p:Show()
-                            end
+        if showPins then
+            for pass = 1, 2 do
+                for _, e in ipairs(self.entries) do
+                    local state = StateOf(e)
+                    if state and e.cont == pCont and e.wx and ((pass == 2) == (state == "active")) then
+                        local sx, sy = MinimapOffsetXY(e.wx, e.wy, px, py, scale, sinF, cosF)
+                        local inside = Inside(sx, sy, radius, square)
+                        -- off the minimap only the arrow's target stays, pinned to the edge
+                        if not inside and state == "active" then
+                            sx, sy = ToEdge(sx, sy, radius, square)
+                            inside = true
+                        end
+                        if inside then
+                            used = used + 1
+                            local p = GetPin(self.mini, used, mm)
+                            Style(p, e, state, 0.75)
+                            p:ClearAllPoints()
+                            p:SetPoint("CENTER", mm, "CENTER", sx, sy)
+                            p:SetFrameLevel(base + used)
+                            p:Show()
                         end
                     end
                 end
@@ -690,7 +817,7 @@ function Pins:Init()
                 acc = acc + dt
                 if acc >= 0.1 then acc = 0; self:LayoutWorld() end
             end)
-            wm:HookScript("OnShow", function() self:LayoutWorld() end)
+            wm:HookScript("OnShow", function() self:LayoutWorld(true) end)
             -- a waypoint can't be set while the map is open: set it once it shuts
             wm:HookScript("OnHide", function()
                 if self.wpPending and C_Timer then C_Timer.After(0, function() self:ApplyGameWaypoint() end) end
@@ -714,6 +841,7 @@ function Pins:Init()
 end
 
 function Pins:RefreshVisibility()
+    self._rev = (self._rev or 0) + 1
     self:Layout()
     self:ApplyGameWaypoint()
 end

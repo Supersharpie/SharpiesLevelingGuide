@@ -29,11 +29,58 @@ local function UseRoadCost()
     MIN_COST = rc
 end
 local HW = 1.2                   -- heuristic weight: slightly longer routes, far fewer cells searched
-local PER_FRAME = 3000           -- cells expanded per frame
+local PER_FRAME = 500            -- fallback cells per frame when debugprofilestop is unavailable
+local MAIN_BUDGET_MS = 2.0       -- max ms/frame for the player's active route (keeps 60-120 FPS smooth)
+local LEG_BUDGET_MS = 0.8        -- max ms/frame for background upcoming grey route legs
 local MAX_EXPAND = 400000        -- give up past this (falls back to the straight line)
 local SQ2 = math.sqrt(2)
+local SQ2_M1 = SQ2 - 1
 
 local floor, abs, max, min, byte = math.floor, math.abs, math.max, math.min, string.byte
+local rep, concat = string.rep, table.concat
+local nowMs = _G.debugprofilestop
+local band = _G.bit and _G.bit.band
+
+-- Per-frame wall-clock time budget shared by Search(), Pull(), LineCost(), and DecodeLayers()
+local sliceDeadline = 0
+local sliceOps = 0
+local tileDecodedInSlice = false
+local inSlice = false
+
+local function BeginSlice(budgetMs)
+    sliceOps = 0
+    tileDecodedInSlice = false
+    inSlice = true
+    sliceDeadline = nowMs and (nowMs() + budgetMs) or 0
+end
+
+local function EndSlice()
+    inSlice = false
+end
+
+local function ShouldYield(fallbackLimit)
+    sliceOps = sliceOps + 1
+    if nowMs then
+        if tileDecodedInSlice or (sliceOps % 32 == 0) then
+            tileDecodedInSlice = false
+            if nowMs() >= sliceDeadline then
+                sliceOps = 0
+                return true
+            end
+        end
+        return false
+    end
+    if sliceOps >= fallbackLimit then
+        sliceOps = 0
+        return true
+    end
+    return false
+end
+
+Nav._rev = 0
+local function BumpRev()
+    Nav._rev = (Nav._rev or 0) + 1
+end
 
 -- ----------------------------------------------------------------------------
 -- Data
@@ -43,10 +90,16 @@ do
     local s = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
     for i = 1, #s do B52[byte(s, i)] = i - 1 end
 end
+local DIGIT_CHAR = {
+    [48] = "0", [49] = "1", [50] = "2", [51] = "3",
+    [52] = "4", [53] = "5", [54] = "6", [55] = "7",
+}
 
 local decoded = {}      -- [cont][tileIndex] = 16384-char string of "0".."7"
 local layerCache = {}   -- [cont][tileIndex] = { [cellInTile] = { z1, class1, z2, class2, ... } }
 local EMPTY = {}
+local lastCont, lastTi, lastTile
+local lastLCont, lastLTi, lastLayer
 
 -- Each continent's walking map is its own load-on-demand addon: only the one a route needs is ever loaded.
 local NAV_ADDON = {
@@ -70,30 +123,41 @@ end
 
 local function DecodeTile(s)
     local parts, n = {}, 0
-    for v, len in s:gmatch("([0-7])([A-Za-z]+)") do
-        local count = 0
-        for i = 1, #len do count = count * 52 + B52[byte(len, i)] end
-        n = n + 1
-        parts[n] = string.rep(v, count)
+    local i, slen = 1, #s
+    while i <= slen do
+        local ch = DIGIT_CHAR[byte(s, i)]
+        if ch then
+            i = i + 1
+            local count = 0
+            while i <= slen do
+                local d = B52[byte(s, i)]
+                if not d then break end
+                count = count * 52 + d
+                i = i + 1
+            end
+            if count > 0 then
+                n = n + 1
+                parts[n] = rep(ch, count)
+            end
+        else
+            i = i + 1
+        end
     end
-    return table.concat(parts)
-end
-
-local function Fixed(s, i, w)
-    local v = 0
-    for k = i, i + w - 1 do v = v * 52 + B52[byte(s, k)] end
-    return v
+    tileDecodedInSlice = true
+    return concat(parts)
 end
 
 local function DecodeLayers(s)
     local out, i, n = {}, 1, #s
+    local cells = 0
     while i <= n do
-        local idx = Fixed(s, i, 3)
+        local idx = B52[byte(s, i)] * 2704 + B52[byte(s, i + 1)] * 52 + B52[byte(s, i + 2)]
         local cnt = byte(s, i + 3) - 48
         i = i + 4
-        local S = { m = {} }
+        local S = {}
+        local masks
         for k = 1, cnt do
-            S[2 * k - 1] = (Fixed(s, i, 3) - 60000) / 2
+            S[2 * k - 1] = ((B52[byte(s, i)] * 2704 + B52[byte(s, i + 1)] * 52 + B52[byte(s, i + 2)]) - 60000) / 2
             local b = byte(s, i + 3)
             if b >= 97 then
                 -- a letter: this surface is the open ground (terrain)
@@ -102,15 +166,25 @@ local function DecodeLayers(s)
             else
                 S[2 * k] = b - 48
             end
-            S.m[k] = Fixed(s, i + 4, 2)   -- steps blocked by a wall (bit per direction)
+            local mk = B52[byte(s, i + 4)] * 52 + B52[byte(s, i + 5)]
+            if mk > 0 then
+                if not masks then masks = {}; S.m = masks end
+                masks[k] = mk   -- steps blocked by a wall (bit per direction)
+            end
             i = i + 6
         end
         out[idx] = S
+        cells = cells + 1
+        if inSlice and (cells % 256 == 0) and nowMs and nowMs() >= sliceDeadline then
+            coroutine.yield()
+        end
     end
+    tileDecodedInSlice = true
     return out
 end
 
 local function Tile(cont, ti)
+    if cont == lastCont and ti == lastTi then return lastTile end
     local dc = decoded[cont]
     if not dc then dc = {}; decoded[cont] = dc end
     local t = dc[ti]
@@ -119,55 +193,96 @@ local function Tile(cont, ti)
         t = raw and DecodeTile(raw) or EMPTY
         dc[ti] = t
     end
+    lastCont, lastTi, lastTile = cont, ti, t
     return t
 end
 
 -- cell value at global row, col
 local function Cell(cont, r, c)
     if r < 0 or c < 0 or r >= W or c >= W then return 0 end
-    local t = Tile(cont, floor(r / 128) * 64 + floor(c / 128))
+    local tr = floor(r / 128)
+    local tc = floor(c / 128)
+    local t = Tile(cont, tr * 64 + tc)
     if t == EMPTY then return 0 end
-    return byte(t, (r % 128) * 128 + (c % 128) + 1) - 48
+    return byte(t, (r - tr * 128) * 128 + (c - tc * 128) + 1) - 48
 end
 
 -- the stacked surfaces of a layered cell (class 7): { z1, class1, z2, class2, ... }
 local function Surfaces(cont, r, c)
-    local lc = layerCache[cont]
-    if not lc then lc = {}; layerCache[cont] = lc end
-    local ti = floor(r / 128) * 64 + floor(c / 128)
-    local t = lc[ti]
-    if t == nil then
-        local L = _G.SLG_NAV_DATA and _G.SLG_NAV_DATA.layers and _G.SLG_NAV_DATA.layers[cont]
-        local raw = L and L[ti]
-        t = raw and DecodeLayers(raw) or EMPTY
-        lc[ti] = t
+    local tr = floor(r / 128)
+    local tc = floor(c / 128)
+    local ti = tr * 64 + tc
+    local t
+    if cont == lastLCont and ti == lastLTi then
+        t = lastLayer
+    else
+        local lc = layerCache[cont]
+        if not lc then lc = {}; layerCache[cont] = lc end
+        t = lc[ti]
+        if t == nil then
+            local L = _G.SLG_NAV_DATA and _G.SLG_NAV_DATA.layers and _G.SLG_NAV_DATA.layers[cont]
+            local raw = L and L[ti]
+            t = raw and DecodeLayers(raw) or EMPTY
+            lc[ti] = t
+        end
+        lastLCont, lastLTi, lastLayer = cont, ti, t
     end
-    return t[(r % 128) * 128 + (c % 128)] or EMPTY
+    return t[(r - tr * 128) * 128 + (c - tc * 128)] or EMPTY
 end
 
 -- Load the walking maps for these continents ahead of time (the guide's upcoming steps), so a route is
--- ready the moment you arrive. Loading a continent can take a moment: never in combat, it waits.
+-- ready the moment you arrive. Loading a continent can take a moment: deferred off the turn-in frame and never in combat.
 local pendingPreload = {}
+local preloadTimerPending = false
 local preloadFrame = CreateFrame("Frame")
+local function FlushPreload()
+    preloadTimerPending = false
+    if InCombatLockdown and InCombatLockdown() then
+        preloadFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+        return
+    end
+    local nextCont
+    for cont in pairs(pendingPreload) do
+        nextCont = cont
+        break
+    end
+    if not nextCont then return end
+    pendingPreload[nextCont] = nil
+    Nav:HasContinent(nextCont)
+    -- If another continent is still queued, space its load onto a later tick
+    if next(pendingPreload) then
+        if C_Timer and C_Timer.After then
+            preloadTimerPending = true
+            C_Timer.After(0.5, FlushPreload)
+        else
+            FlushPreload()
+        end
+    end
+end
 preloadFrame:SetScript("OnEvent", function(self)
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-    local list = {}
-    for cont in pairs(pendingPreload) do list[#list + 1] = cont end
-    pendingPreload = {}
-    Nav:Preload(list)
+    FlushPreload()
 end)
 
 function Nav:Preload(conts)
     if not SLG_DB.useNav then return end
+    local added = false
     for _, cont in ipairs(conts) do
-        if NAV_ADDON[cont] and not (_G.SLG_NAV_DATA and _G.SLG_NAV_DATA[cont]) then
-            if InCombatLockdown and InCombatLockdown() then
-                pendingPreload[cont] = true
-                preloadFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-            else
-                self:HasContinent(cont)
-            end
+        if NAV_ADDON[cont] and not (_G.SLG_NAV_DATA and _G.SLG_NAV_DATA[cont]) and not loadTried[NAV_ADDON[cont]] then
+            pendingPreload[cont] = true
+            added = true
         end
+    end
+    if not added then return end
+    if InCombatLockdown and InCombatLockdown() then
+        preloadFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+    elseif C_Timer and C_Timer.After then
+        if not preloadTimerPending then
+            preloadTimerPending = true
+            C_Timer.After(0.5, FlushPreload)
+        end
+    else
+        FlushPreload()
     end
 end
 
@@ -189,14 +304,18 @@ Nav.ToCell, Nav.ToWorld = ToCell, ToWorld
 -- Search. A node is a cell and one of its surfaces: id = cell * 4 + surface (0 on plain ground).
 -- Between stacked surfaces a step is walkable when the height change is at most DZ (stairs, ramps).
 -- ----------------------------------------------------------------------------
-local NB = { { -1, 0, 1 }, { 1, 0, 1 }, { 0, -1, 1 }, { 0, 1, 1 },
-    { -1, -1, SQ2 }, { -1, 1, SQ2 }, { 1, -1, SQ2 }, { 1, 1, SQ2 } }
-local DZ = { [1] = 3.0, [SQ2] = 4.2 }
+local NB_DR   = { -1, 1, 0, 0, -1, -1, 1, 1 }
+local NB_DC   = { 0, 0, -1, 1, -1, 1, -1, 1 }
+local NB_STEP = { 1, 1, 1, 1, SQ2, SQ2, SQ2, SQ2 }
+local NB_DZ   = { 3.0, 3.0, 3.0, 3.0, 4.2, 4.2, 4.2, 4.2 }
 -- on stacked floors a wall across a step costs what crossing a wall costs (never impossible: enclosed NPCs)
 local STEP_WALL = 40
 local REV = { 2, 1, 4, 3, 8, 7, 6, 5 }   -- the opposite of each of the eight steps
+local BIT = { 1, 2, 4, 8, 16, 32, 64, 128 }
 local function Blocked(mask, k)
-    return mask and mask > 0 and floor(mask / 2 ^ (k - 1)) % 2 == 1
+    if not mask or mask <= 0 then return false end
+    if band then return band(mask, BIT[k]) ~= 0 end
+    return floor(mask / BIT[k]) % 2 == 1
 end
 
 -- Lifts join every surface of their shaft (the lift cars are server objects, not in the map files).
@@ -259,6 +378,7 @@ local function LineCost(cont, r1, c1, r2, c2)
     local n = floor(L * 2) + 1
     local tot = 0
     for i = 0, n - 1 do
+        if i > 0 and (i % 64 == 0) and ShouldYield(200) then coroutine.yield() end
         local t = (i + 0.5) / n
         local r, c = r1 + dr * t, c1 + dc * t
         local rf, rc, cf, cc = floor(r), math.ceil(r), floor(c), math.ceil(c)
@@ -276,17 +396,12 @@ local CLOSE_ENOUGH = 20          -- cells (~83 yd): a partial route is only wort
 local function Search(cont, starts, goalCell, goalSurf, goalRadius)
     local tr, tc = floor(goalCell / W), goalCell % W
     local gr2 = (goalRadius or 0) ^ 2
+    local hFactor = HW * MIN_COST
     local bestId, bestD
     local lifts = LiftCells(cont)
     local g, parent, closed = {}, {}, {}
     local heapK, heapF, hn = {}, {}, 0
 
-    local function h(id)
-        local cell = floor(id / MAXS)
-        local r, c = floor(cell / W), cell % W
-        local dr, dc = abs(r - tr), abs(c - tc)
-        return (max(dr, dc) + (SQ2 - 1) * min(dr, dc)) * HW * MIN_COST
-    end
     local function push(id, f)
         hn = hn + 1
         local i = hn
@@ -317,27 +432,34 @@ local function Search(cont, starts, goalCell, goalSurf, goalRadius)
         end
         return topK
     end
-    local function relax(id, gc, nid, cost)
+    local function relax(id, gc, nid, cost, nr, nc)
         if closed[nid] then return end
         local ng = gc + cost
         local og = g[nid]
         if not og or ng < og then
             g[nid] = ng
             parent[nid] = id
-            push(nid, ng + h(nid))
+            local dr = nr - tr; if dr < 0 then dr = -dr end
+            local dc = nc - tc; if dc < 0 then dc = -dc end
+            local h = (dr > dc and (dr + SQ2_M1 * dc) or (dc + SQ2_M1 * dr)) * hFactor
+            push(nid, ng + h)
         end
     end
 
     for _, s in ipairs(starts) do
+        local sc = floor(s / MAXS)
+        local sr, scc = floor(sc / W), sc % W
+        local dr, dc = abs(sr - tr), abs(scc - tc)
         g[s] = 0
-        push(s, h(s))
+        push(s, (max(dr, dc) + SQ2_M1 * min(dr, dc)) * hFactor)
     end
-    local expanded, slice = 0, 0
+    local expanded = 0
     while hn > 0 do
         local id = pop()
         local cell = floor(id / MAXS)
-        local cr, cc = floor(cell / W), cell % W
-        local d2 = (cr - tr) ^ 2 + (cc - tc) ^ 2
+        local r = floor(cell / W)
+        local c = cell - r * W
+        local d2 = (r - tr) * (r - tr) + (c - tc) * (c - tc)
         if (cell == goalCell and (not goalSurf or id % MAXS == goalSurf)) or (gr2 > 0 and d2 <= gr2) then
             local path, n = {}, 0
             while id do
@@ -351,37 +473,39 @@ local function Search(cont, starts, goalCell, goalSurf, goalRadius)
         if not closed[id] then
             closed[id] = true
             expanded = expanded + 1
-            slice = slice + 1
             if expanded > MAX_EXPAND then break end
-            if slice >= PER_FRAME then slice = 0; coroutine.yield() end
-            local r, c = floor(cell / W), cell % W
+            if ShouldYield(PER_FRAME) then coroutine.yield() end
             local gc = g[id]
+            local surfIdx = id % MAXS
             -- height of the surface we stand on (nil on plain ground), and its blocked steps
-            local zf, mf
+            local zf, mf, curS
             if Cell(cont, r, c) == LAYERED then
-                local S = Surfaces(cont, r, c)
-                zf = S[2 * (id % MAXS) + 1]
-                mf = S.m and S.m[id % MAXS + 1]
+                curS = Surfaces(cont, r, c)
+                zf = curS[2 * surfIdx + 1]
+                mf = curS.m and curS.m[surfIdx + 1]
             end
             -- on a lift: up or down to every other surface of the shaft
             if zf and lifts[cell] then
-                local S = Surfaces(cont, r, c)
-                for s = 1, min(#S / 2, MAXS) do
-                    if s - 1 ~= id % MAXS and COST[S[2 * s]] then relax(id, gc, cell * MAXS + s - 1, LIFT_COST) end
+                local ns = #curS / 2
+                for s = 1, min(ns, MAXS) do
+                    if s - 1 ~= surfIdx and COST[curS[2 * s]] then
+                        relax(id, gc, cell * MAXS + s - 1, LIFT_COST, r, c)
+                    end
                 end
             end
             for k = 1, 8 do
-                local d = NB[k]
-                local nr, nc = r + d[1], c + d[2]
-                local dz = DZ[d[3]]
-                local diagOk = d[3] == 1 or (Passable(cont, r + d[1], c, zf, dz) and Passable(cont, r, c + d[2], zf, dz))
+                local drk, dck = NB_DR[k], NB_DC[k]
+                local nr, nc = r + drk, c + dck
+                local step = NB_STEP[k]
+                local dz = NB_DZ[k]
+                local diagOk = k <= 4 or (Passable(cont, nr, c, zf, dz) and Passable(cont, r, nc, zf, dz))
                 if diagOk then
                     local v = Cell(cont, nr, nc)
                     local ncell = nr * W + nc
                     local wallOut = Blocked(mf, k) and STEP_WALL or 0
                     if v ~= LAYERED then
                         local cost = COST[v]
-                        if cost then relax(id, gc, ncell * MAXS, d[3] * cost + wallOut) end
+                        if cost then relax(id, gc, ncell * MAXS, step * cost + wallOut, nr, nc) end
                     else
                         local S = Surfaces(cont, nr, nc)
                         local ns = #S / 2
@@ -390,7 +514,7 @@ local function Search(cont, starts, goalCell, goalSurf, goalRadius)
                             -- from plain ground only onto a single (ground) surface; otherwise by height
                             if cost and ((zf == nil and ns == 1) or (zf and abs(S[2 * s - 1] - zf) <= dz)) then
                                 local wallIn = Blocked(S.m and S.m[s], REV[k]) and STEP_WALL or 0
-                                relax(id, gc, ncell * MAXS + s - 1, d[3] * cost + max(wallOut, wallIn))
+                                relax(id, gc, ncell * MAXS + s - 1, step * cost + max(wallOut, wallIn), nr, nc)
                             end
                         end
                     end
@@ -417,20 +541,19 @@ local function Pull(cont, path, n, g)
     local pts = {}
     local function rc(i)
         local cell = floor(path[i] / MAXS)
-        return floor(cell / W), cell % W
+        local r = floor(cell / W)
+        return r, cell - r * W
     end
     local i = n
     local ar, ac = rc(i)
     pts[1] = { ToWorld(ar, ac) }
     local cells = { { ar, ac } }
-    local checks = 0
     while i > 1 do
         local j = i - 1
         -- go as far as the straight line stays clear
         while j > 1 do
             local br, bc = rc(j - 1)
-            checks = checks + 1
-            if checks % 400 == 0 then coroutine.yield() end
+            if ShouldYield(40) then coroutine.yield() end
             local lc = LineCost(cont, ar, ac, br, bc)
             if not lc or lc > (g[path[j - 1]] - g[path[i]]) * 1.03 + 0.5 then break end
             j = j - 1
@@ -462,7 +585,9 @@ runner:Hide()
 runner:SetScript("OnUpdate", function()
     local job = Nav.job
     if not job then runner:Hide(); return end
+    BeginSlice(MAIN_BUDGET_MS)
     local ok, res = coroutine.resume(job.co)
+    EndSlice()
     if not ok then
         Nav.job = nil
         runner:Hide()
@@ -574,15 +699,19 @@ local legRunner = CreateFrame("Frame")
 legRunner:Hide()
 legRunner:SetScript("OnUpdate", function()
     if Nav.job then return end   -- your own route first
+    if InCombatLockdown and InCombatLockdown() then return end   -- never steal frames in combat
     if not legJob then
         local nxt = table.remove(legQueue, 1)
         if not nxt then legRunner:Hide(); return end
         legJob = { key = nxt.key, co = RouteJob(nxt.cont, nxt.ax, nxt.ay, nxt.bx, nxt.by) }
     end
+    BeginSlice(LEG_BUDGET_MS)
     local ok, res = coroutine.resume(legJob.co)
+    EndSlice()
     if not ok or coroutine.status(legJob.co) == "dead" then
         legs[legJob.key] = (ok and res) or false
         legJob = nil
+        BumpRev()
         if SLG.Pins then SLG.Pins:Layout() end
     end
 end)
@@ -590,6 +719,7 @@ end)
 -- forget the upcoming legs (after the road setting changes)
 function Nav:ClearLegs()
     legs, legCount, legQueue = {}, 0, {}
+    BumpRev()
 end
 
 -- the walking route between two upcoming spots, or nil while it is still being worked out / when there is none
@@ -614,7 +744,7 @@ local STRAY = 45        -- yd off the route before it is planned again
 local REACH = 12        -- yd from a corner counts as reached
 local REPLAN_GAP = 3    -- s between plans
 
-Nav.route = nil         -- { wp, cont, pts, idx }
+Nav.route = nil         -- { wp, cont, pts, rem, idx }
 
 local function SegDist(px, py, ax, ay, bx, by)
     local dx, dy = bx - ax, by - ay
@@ -624,14 +754,39 @@ local function SegDist(px, py, ax, ay, bx, by)
     return math.sqrt(qx * qx + qy * qy)
 end
 
+-- Precompute cumulative remaining yards from each corner so Nav:Remaining() is O(1) at 20 Hz
+local function BuildRemainingTable(pts)
+    local n = #pts
+    local rem = {}
+    rem[n] = 0
+    for i = n - 1, 1, -1 do
+        local dx = pts[i + 1][1] - pts[i][1]
+        local dy = pts[i + 1][2] - pts[i][2]
+        rem[i] = rem[i + 1] + math.sqrt(dx * dx + dy * dy)
+    end
+    return rem
+end
+
 function Nav:Plan(wp)
     self.wantWp = wp
     self.lastPlan = GetTime()
-    if not (wp and SLG_DB.useNav) then self.route, self.journey = nil, nil; return end
+    if not (wp and SLG_DB.useNav) then
+        if self.route or self.journey then BumpRev() end
+        self.route, self.journey = nil, nil
+        return
+    end
     local pCont, px, py = SLG.MapData:GetPlayerWorldPos()
     local tCont, tx, ty = SLG.MapData:GetWaypointWorldPos(wp.zone, wp.x, wp.y)
-    if not (pCont and tCont and px and tx) then self.route, self.journey = nil, nil; return end
-    self.lastPos = { pCont, px, py }
+    if not (pCont and tCont and px and tx) then
+        if self.route or self.journey then BumpRev() end
+        self.route, self.journey = nil, nil
+        return
+    end
+    if self.lastPos then
+        self.lastPos[1], self.lastPos[2], self.lastPos[3] = pCont, px, py
+    else
+        self.lastPos = { pCont, px, py }
+    end
     -- a flight, boat or portal first when that beats walking: walk to where it leaves from
     self:DataLoaded()
     self.journey = nil
@@ -644,9 +799,12 @@ function Nav:Plan(wp)
             gx, gy, gCont = J.first.x, J.first.y, J.first.cont
         end
     end
-    if gCont ~= pCont then self.route = nil; return end
+    if gCont ~= pCont then
+        if self.route then self.route = nil; BumpRev() end
+        return
+    end
     -- keep the old route on screen while the new one is worked out
-    if self.route and self.route.wp ~= wp then self.route = nil end
+    if self.route and self.route.wp ~= wp then self.route = nil; BumpRev() end
     local pz
     if UnitPosition then
         local ok, _, _, z = pcall(UnitPosition, "player")
@@ -655,13 +813,14 @@ function Nav:Plan(wp)
     self:Request(pCont, px, py, gx, gy, function(pts)
         if self.wantWp ~= wp then return end
         if pts then
-            self.route = { wp = wp, cont = pCont, pts = pts, idx = 2 }
+            self.route = { wp = wp, cont = pCont, pts = pts, rem = BuildRemainingTable(pts), idx = 2 }
             self.failed = nil
         else
             -- no walking way there (a portal, a boat, an island): straight line until you move a good way
             self.route = nil
             self.failed = { wp = wp, x = px, y = py }
         end
+        BumpRev()
         if SLG.Pins then SLG.Pins:Layout() end
     end, pz)
 end
@@ -669,7 +828,11 @@ end
 -- called by the arrow ~20 times a second: moves along the route, replans when off it.
 -- Returns the route when it is good to follow.
 function Nav:Update(wp)
-    if not SLG_DB.useNav then self.route, self.journey = nil, nil; return nil end
+    if not SLG_DB.useNav then
+        if self.route or self.journey then BumpRev() end
+        self.route, self.journey = nil, nil
+        return nil
+    end
     if wp ~= self.wantWp then self:Plan(wp); return nil end
     -- on a flight: wait. Landed, through a portal, off a boat on another continent: plan again from here
     if UnitOnTaxi and UnitOnTaxi("player") then
@@ -685,14 +848,20 @@ function Nav:Update(wp)
         self:Plan(wp)
         return nil
     end
+    local pCont, px, py = SLG.MapData:GetPlayerWorldPos()
     do
-        local c, x, y = SLG.MapData:GetPlayerWorldPos()
         local L = self.lastPos
-        if c and L and (c ~= L[1] or (x - L[2]) ^ 2 + (y - L[3]) ^ 2 > 150 * 150) then
+        if pCont and L and (pCont ~= L[1] or (px - L[2]) * (px - L[2]) + (py - L[3]) * (py - L[3]) > 150 * 150) then
             self:Plan(wp)
             return nil
         end
-        if c then self.lastPos = { c, x, y } end
+        if pCont then
+            if L then
+                L[1], L[2], L[3] = pCont, px, py
+            else
+                self.lastPos = { pCont, px, py }
+            end
+        end
     end
     local R = self.route
     if not R or R.wp ~= wp then
@@ -700,16 +869,15 @@ function Nav:Update(wp)
             local F = self.failed
             local moved = true
             if F and F.wp == wp then
-                local _, fx, fy = SLG.MapData:GetPlayerWorldPos()
-                moved = fx and ((fx - F.x) ^ 2 + (fy - F.y) ^ 2) > 80 * 80
+                moved = px and ((px - F.x) * (px - F.x) + (py - F.y) * (py - F.y)) > 80 * 80
             end
             if moved then self:Plan(wp) end
         end
         return nil
     end
-    local pCont, px, py = SLG.MapData:GetPlayerWorldPos()
     if pCont ~= R.cont or not px then return nil end
     local pts = R.pts
+    local oldIdx = R.idx
     -- reached corners drop off
     while R.idx < #pts do
         local c = pts[R.idx]
@@ -717,6 +885,7 @@ function Nav:Update(wp)
         if dx * dx + dy * dy > REACH * REACH then break end
         R.idx = R.idx + 1
     end
+    if R.idx ~= oldIdx then BumpRev() end
     local a, b = pts[R.idx - 1], pts[R.idx]
     if SegDist(px, py, a[1], a[2], b[1], b[2]) > STRAY and GetTime() - (self.lastPlan or 0) > REPLAN_GAP and not self.job then
         self:Plan(wp)
@@ -749,11 +918,15 @@ function Nav:Check()
     if R then SLG:Print(string.format("Nav: route %d corners, at corner %d", #R.pts, R.idx)) end
 end
 
--- yards still to walk along the route from (px, py)
+-- yards still to walk along the route from (px, py) — O(1) using precomputed suffix lengths
 function Nav:Remaining(R, px, py)
     local pts = R.pts
     local c = pts[R.idx]
-    local d = math.sqrt((c[1] - px) ^ 2 + (c[2] - py) ^ 2)
+    local dx, dy = c[1] - px, c[2] - py
+    local d = math.sqrt(dx * dx + dy * dy)
+    if R.rem then
+        return d + (R.rem[R.idx] or 0)
+    end
     for i = R.idx, #pts - 1 do
         d = d + math.sqrt((pts[i + 1][1] - pts[i][1]) ^ 2 + (pts[i + 1][2] - pts[i][2]) ^ 2)
     end

@@ -6,6 +6,8 @@
 -- ============================================================================
 local _, SLG = ...
 
+SLG:RegisterDeferredPack("Alliance", function()
+
 -- ============================================================================
 -- Chapter 20: 52-55 Western Plaguelands AoE (Sorrow Hill & Dalson's Tears)
 -- ============================================================================
@@ -125,3 +127,4 @@ SLG:RegisterGuide({
         { target = "Spraggle Frock", notes = { "Turn in A Little Help From My Friends to |cSLG_NPC_Spraggle Frock|r for |cSLG_LOOT_Treetop Leggings|r (+8 Int, +18 Spi, +8 Sta)!" }, waypoints = { { zone = "Un'Goro Crater", x = 43.6, y = 8.5 } }, actions = { { type = "turnin", qid = 4491, text = "Turn in A Little Help From My Friends" } } },
     },
 })
+end)
