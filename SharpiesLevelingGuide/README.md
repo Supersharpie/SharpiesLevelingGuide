@@ -1,0 +1,43 @@
+# Sharpie's Leveling Guide
+
+A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
+
+**Version 1.0.0** · WoW Forever only · English
+
+## What it does
+
+- **Leveling guides from 1 to 60** for both factions: every race's starting zone, then routes through Forever's zones, including the new ones (Zephras Isle, Riverglades, Shen'dralas, Azshara, Mount Hyjal).
+- **AoE Mage route** from 1 to 60.
+- **Completionist**: every quest in a zone in level order, for Loremaster.
+- **Arrow** to the next step. It names the next unfinished objective, and for a single chest, tool or named mob it leads to the exact spot.
+- **Walking routes** on the world map and the minimap. They follow roads and go around hills, water, buildings and trees, and they work through caves and multi-floor cities (Ironforge, Undercity), with the Undercity, Thunder Bluff and Great Lift lifts.
+- **Flights, boats, zeppelins, the tram and portals** when they beat walking. Only flight paths you know are used, and the guide picks your flight at the flight master.
+- **Map pins** for the current step's camps and the next steps.
+- **Auto accept, turn-in and training**. It trains only the spells the route needs. Hold **Shift** to do it yourself.
+- **Quest Item Bar** for usable quest items.
+- **Works with Sharpie's Gear Judge**: it picks the quest reward that is your best upgrade.
+
+## Install
+
+Install it with the CurseForge app, or unzip it into `World of Warcraft\_forever_\Interface\AddOns`. You need all four folders:
+
+- `SharpiesLevelingGuide`: the guide.
+- `SharpiesLevelingGuide_Nav_EasternKingdoms`, `_Nav_Kalimdor` and `_Nav_ZephrasIsle`: the walking maps. Each one loads only when a route there is needed.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/slg` | Show or hide the guide |
+| `/slg options` | Options and profiles |
+| `/slg comp` | Completionist chapters |
+| `/slg skip`, `/slg back` | Next or previous step |
+| `/slg arrow`, `/slg pins`, `/slg minimap`, `/slg route` | Arrow and map display |
+| `/slg nav`, `/slg travel`, `/slg marker` | Walking routes, flights and boats, the game's waypoint marker |
+| `/slg roads 0.5-1` | How much routes stick to roads (0.8 by default) |
+| `/slg itembar` | Quest Item Bar |
+| `/slg lock` | Lock the windows |
+
+## License
+
+Copyright (c) 2026 SuperSharpie. All Rights Reserved. See `LICENSE.txt`.

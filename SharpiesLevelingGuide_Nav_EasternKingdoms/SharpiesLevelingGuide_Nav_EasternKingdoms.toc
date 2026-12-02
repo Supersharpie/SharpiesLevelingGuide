@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: |cff00ccffSharpie's|r |cff3fc7ebLeveling Guide|r Nav: Eastern Kingdoms
+## Notes: Walking map of Eastern Kingdoms for the Leveling Guide's routes. Loads only when a route there is needed.
+## Author: SuperSharpie
+## Version: 1.0.0
+## LoadOnDemand: 1
+## Dependencies: SharpiesLevelingGuide
+
+Azeroth.lua

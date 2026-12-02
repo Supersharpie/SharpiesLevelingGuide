@@ -1,0 +1,17 @@
+package-as: SharpiesLevelingGuide
+
+# one CurseForge project, four addon folders: the guide and its walking-map packs
+move-folders:
+  SharpiesLevelingGuide/SharpiesLevelingGuide: SharpiesLevelingGuide
+  SharpiesLevelingGuide/SharpiesLevelingGuide_Nav_EasternKingdoms: SharpiesLevelingGuide_Nav_EasternKingdoms
+  SharpiesLevelingGuide/SharpiesLevelingGuide_Nav_Kalimdor: SharpiesLevelingGuide_Nav_Kalimdor
+  SharpiesLevelingGuide/SharpiesLevelingGuide_Nav_ZephrasIsle: SharpiesLevelingGuide_Nav_ZephrasIsle
+
+manual-changelog:
+  filename: RELEASE_NOTES.md
+  markup-type: markdown
+
+ignore:
+  - RELEASE_NOTES.md
+  - README.md
+  - LICENSE
