@@ -1,23 +1,41 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.2.0
+
+### Added
+- **All 12 professions to 300:** Tailoring, Enchanting, Alchemy, Leatherworking, Blacksmithing and Engineering guides (`/slg prof`). Alchemy follows Forever's changes (Healing Potions moved to First Aid).
+- **As You Go or AH Power:** level a profession alongside your character from what you have, or buy everything at the Auction House. One click in the guide's footer switches (`/slg prof mode`). As You Go shows whether you're on pace for your level, what you can craft now from your bags and bank, and the next gear you can make.
+- **Shopping list** (`/slg shop`): the mats you still need for the current bracket or all the way to 300, split into Auction House and vendor, with the parts you already have taken off. At the Auction House, one click searches for a mat in TSM, Auctionator or the game's Auction House.
+- **Auction House prices** are captured while you search the Auction House, and TSM's current prices are used before its older averages.
+- **Closest trainer and vendor:** the guide sends you to the nearest one, and clickable pins in the guide switch city or lead you to a recipe seller.
+- **Recipes from vendors and drops** are listed in each crafting guide, and the guide tells you when one is already in your bags.
+- **Free cloth:** Tailoring and First Aid show camps where you can farm cloth yourself.
+- **Flights, boats, zeppelins, the tram and portals** show as dashed gold lines, and flights follow their real paths. New flights are recorded as you take them.
+
+### Improved
+- **Faster 1-60 routes:** about 6 hours less for Alliance and about 7 hours less for Horde, with less running back and forth between hubs.
+- **AoE Mage route:** every camp checked. Camps with casters, nets or the wrong faction's mobs are replaced, warnings added where needed, and Hearthstone binds at Lakeshire and Menethil Harbor.
+
+### Fixed
+- **Enchanting:** the brackets and recipes now match Forever's trainers, and the recipe names match your spellbook.
+- **Flight paths:** only the flight paths you've actually learned are used.
+- **Stormwind:** routes from small courtyards, lawns and the harbor follow the streets instead of a straight line across canals and buildings.
+- **Auto training** works with Forever's trainer window, including stops with several spells to learn.
+- **Mountains:** routes such as Menethil Harbor to Ironforge take the flight instead of a straight walk through the mountains.
+- The boats from Auberdine to Stormwind, Menethil Harbor and Southshore send you to the right pier.
+
+### Performance
+- No more frame drops at quest turn-ins or while the map lines update, and less work while you stand still.
+
 ## v1.1.0
 
 ### Added
-- **Professions (1–300)** (`/slg prof`): dedicated Chapters tab with live skill-tracking routes (`GetProfessions` / `SKILL_LINES_CHANGED`) for all 12 WoW Forever professions — **Secondary** (First Aid, Cooking, Fishing), **Gathering** (Herbalism, Mining, Skinning), and **Primary Crafting** (Tailoring, Enchanting, Alchemy, Leatherworking, Blacksmithing, Engineering) — including faction-filtered trainers, book vendors, Artisan unlock quests, and gathering zone loops.
-  - **Live AH-Smart Pricing:** dynamically evaluates candidate recipes per bracket across Cooking and all 6 Primary Crafting professions against your live **TSM** or **Auctionator** AH prices (crediting mats already in bags/bank as `0c` and scaling craft counts to your exact current skill), auto-refreshing after AH visits or via `/slg prof refresh`. Built for WoW Forever (including Alchemy without Healing Potions, which moved to First Aid).
-  - **1-Click Profession Shopping List** (`Shopping List` button in the HUD footer on any profession guide, or `/slg shop`): aggregates remaining mats across **Current Bracket** or **All to 300**, splits **Auction House** vs **Vendor / Recipes**, tracks live bags+bank inventory with a **Hide Owned** toggle, clicks directly into the Auction House search bar when open (Blizzard AH / Auctionator), and includes **Refresh Prices** + **Copy List**.
+- **Professions (1–300)** (`/slg prof`): dedicated Chapters tab with live skill-tracking routes (`GetProfessions` / `SKILL_LINES_CHANGED`) for **First Aid**, **Cooking**, **Fishing**, **Herbalism**, **Mining** (hybrid smelting + ore loops), and **Skinning**, with faction-filtered trainers, book vendors, Artisan unlock quests, and gathering zone loops.
+  - **Live AH-Smart Pricing:** **Cooking (1–300)** dynamically evaluates Fish, Meat, and Clam options per bracket against your live **TSM** or **Auctionator** AH prices (crediting mats already in bags/bank as `0c` and scaling craft counts to your exact current skill), auto-refreshing after AH visits or via `/slg prof refresh`.
 - **UP NEXT Under-Box** (`/slg upcoming`): collapsible panel tucked below the main HUD previewing the next 1–6 upcoming steps (plus next-chapter preview), with hover tooltips, click-to-jump, and Display options.
 - **1-Click Leveling ↔ Professions Swap** (`/slg swap`): clickable quick-swap link in the HUD footer left (plus per-pack last-chapter memory in Chapters) to bounce back and forth between your exact leveling step and your profession guide without losing your place.
 
-### Fixed
-- **Loch Modan Timed Quests (AoE Mage):** separated *A Hunter's Boast* (`257`) and *A Hunter's Challenge* (`258`) from *Crocolisk Hunting* / *Twisting the Knife* so you never carry a 15-minute timer while hunting Crocolisks & Daggerfang.
-- The boats from Auberdine to Stormwind, Menethil Harbor and Southshore now send you to the right pier, not the Teldrassil one.
-- Stormwind: routes from the harbor follow the streets, instead of a straight line under the city.
-
 ### Performance & Memory
-- **Eliminated quest turn-in & map-line FPS spikes (`Nav.lua` & `Pins.lua`):**
-  - Replaced fixed `3,000`-cell A* slices and `400`-check string-pulling bursts with wall-clock time-budgeted slicing (`debugprofilestop`, capped at `2.0 ms/frame` for active routes and `0.8 ms/frame` for background upcoming grey legs), including mid-tile yields while decoding dense city layers, combat-pausing for background legs, deferred continent preloads, 1-slot tile/layer caching, `bit.band` wall checks, O(1) remaining-distance tracking, and reusable position tables.
-  - Added full state dirty-checking to `Pins:LayoutMinimap()` and `Pins:LayoutWorld()` (0 widget calls while standing still), replaced per-point `atan2`/`sin`/`cos` minimap projection with a single-frame rotation matrix, pooled route-chain/point tables and reusable `Vector2D`, removed per-tick clip closures and table allocations, and cached polyline layer/thickness/color attributes.
 - Restricted `UNIT_SPELLCAST_SUCCEEDED` to `"player"` only (eliminating full HUD/pin rebuilds triggered by nearby city and combat spellcasts).
 - Decoupled dynamic waypoint/camp checks in `Arrow.lua` from 20 Hz to 2 Hz while keeping smooth 20 Hz rotation, pre-computed hex colors, dirty-checked arrow text/rotation updates, and cached static waypoint world coordinates in `MapData.lua`.
 - Coalesced burst events (`C_Timer.After(0.05)`), added a mob-kill `PLAYER_XP_UPDATE` fast path, cached sticky label lookups, skipped redundant `Pins:Rebuild()` calls when on the same step/objective, removed per-refresh UI row closures, gated `ItemBar`'s proximity heartbeat on player movement (with slot signature caching), and deferred the 5 AoE Mage guide files to Alliance-only.

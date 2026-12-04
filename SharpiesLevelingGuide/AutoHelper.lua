@@ -10,7 +10,7 @@ local _, SLG = ...
 local AutoHelper = {}
 SLG.AutoHelper = AutoHelper
 
--- Collect all quest IDs relevant to the active step + active stickies + next 2 steps
+-- Collect all quest IDs & train actions relevant to the active step + active stickies + next 2 steps
 local function GetRelevantQuests()
     local accepts, turnins, spells = {}, {}, {}
     local g = SLG.Engine and SLG.Engine.currentGuide
@@ -21,7 +21,7 @@ local function GetRelevantQuests()
         for _, act in ipairs(step.actions) do
             if act.type == "accept" and act.qid then accepts[act.qid] = true end
             if act.type == "turnin" and act.qid then turnins[act.qid] = true end
-            if act.type == "train" and act.spellId then spells[act.spellId] = true end
+            if act.type == "train" and act.spellId then spells[act.spellId] = act.text or true end
         end
     end
 
@@ -29,6 +29,38 @@ local function GetRelevantQuests()
     for i = idx, math.min(#g.steps, idx + 2) do scan(g.steps[i]) end
     for _, st in ipairs(SLG.Engine.activeStickies or {}) do scan(st.step) end
     return accepts, turnins, spells
+end
+
+-- Unpack GetTrainerServiceInfo(i) across both WoW Forever 16001 (name, status, _, _, subText)
+-- and Classic Era 1.15 (name, subText, category).
+local function ParseTrainerService(i)
+    local r1, r2, r3, r4, r5 = GetTrainerServiceInfo(i)
+    if r2 == "available" or r2 == "unavailable" or r2 == "used" or r2 == "header" then
+        return r1, r5, r2
+    end
+    return r1, r2, r3
+end
+
+-- Extract (spellName, rankText) from guide action text like "Train Conjure Water (Rank 3)"
+local function ParseTrainActionText(text)
+    if type(text) ~= "string" then return nil, nil end
+    local body = text:match("^[Tt]rain%s+(.+)$") or text
+    body = body:match("^%s*(.-)%s*$")
+    local base, rank = body:match("^(.-)%s*%((Rank%s+%d+)%)%s*$")
+    if base then
+        return base:match("^%s*(.-)%s*$"), rank
+    end
+    return body, nil
+end
+
+local function IsRealNpcTrainer()
+    if C_Trainer and C_Trainer.GetTrainerType and C_Trainer.GetTrainerType() == 3 then
+        return false -- Pet trainer (training points, not class spells)
+    end
+    if UnitExists and not UnitExists("npc") then
+        return false -- Beast Training frame (no NPC)
+    end
+    return true
 end
 
 -- Score quest reward choices using Sharpie's Gear Judge Public API!
@@ -93,7 +125,8 @@ function AutoHelper:Init()
     local events = {
         "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL",
         "QUEST_PROGRESS", "QUEST_COMPLETE",
-        "TRAINER_SHOW", "TAXIMAP_OPENED", "CONFIRM_BINDER",
+        "TRAINER_SHOW", "TRAINER_UPDATE", "TRAINER_CLOSED",
+        "TAXIMAP_OPENED", "CONFIRM_BINDER",
     }
     for _, ev in ipairs(events) do
         pcall(f.RegisterEvent, f, ev)
@@ -104,7 +137,133 @@ function AutoHelper:Init()
     self.frame = f
 end
 
+-- Build exact wanted spell-name -> { rankLower or false, ... } table from current guide train actions
+local function BuildWantedSpells(trainSpells)
+    local getSubtext = (C_Spell and C_Spell.GetSpellSubtext) or GetSpellSubtext
+    local wanted = {}
+    local function addWanted(name, rank)
+        if not name or name == "" then return end
+        local key = string.lower(name)
+        local list = wanted[key]
+        if not list then list = {}; wanted[key] = list end
+        local r = (rank and rank ~= "") and string.lower(rank) or false
+        for _, existing in ipairs(list) do
+            if existing == r then return end
+        end
+        list[#list + 1] = r
+    end
+    for wantedId, actText in pairs(trainSpells) do
+        local wName = SLG.GetSpellInfo and SLG.GetSpellInfo(wantedId)
+        local apiRank = getSubtext and getSubtext(wantedId)
+        local txtName, txtRank = ParseTrainActionText(actText)
+        local rank = (apiRank and apiRank ~= "") and apiRank or txtRank
+        if wName then addWanted(wName, rank) end
+        if txtName then addWanted(txtName, txtRank or apiRank) end
+    end
+    return wanted
+end
+
+-- Paced exact-spell auto-trainer (1 purchase per 0.16s so server list refreshes cleanly)
+function AutoHelper:StepAutoTrain()
+    if not self._trainOpen or not SLG_DB.autoTrain or (IsShiftKeyDown and IsShiftKeyDown()) then
+        self._trainBusy = false
+        return
+    end
+    if not (GetNumTrainerServices and GetTrainerServiceInfo and BuyTrainerService) or not IsRealNpcTrainer() then
+        self._trainBusy = false
+        return
+    end
+    local _, _, trainSpells = GetRelevantQuests()
+    local num = GetNumTrainerServices() or 0
+    if not next(trainSpells) or num <= 0 then
+        self._trainBusy = false
+        if (self._trainedCount or 0) > 0 then
+            SLG:Print("Auto-trained |cff00ff00" .. self._trainedCount .. "|r exact guide spell(s) — zero wasted silver!")
+            self._trainedCount = 0
+        end
+        return
+    end
+
+    local wanted = BuildWantedSpells(trainSpells)
+    local nameCount = {}
+    for i = 1, num do
+        local name, _, category = ParseTrainerService(i)
+        if category == "available" and name then
+            local lname = string.lower(name)
+            nameCount[lname] = (nameCount[lname] or 0) + 1
+        end
+    end
+
+    local money = GetMoney and GetMoney() or math.huge
+    local asked = self._trainAsked or {}
+    self._trainAsked = asked
+
+    local pickIdx, pickKey = nil, nil
+    for i = num, 1, -1 do
+        local name, subText, category = ParseTrainerService(i)
+        if category == "available" and name then
+            local sKey = string.lower(name) .. "|" .. string.lower(subText or "")
+            if not asked[sKey] then
+                local spellId = GetTrainerServiceSpellID and GetTrainerServiceSpellID(i)
+                local match = spellId and trainSpells[spellId] and true or false
+                if not match then
+                    local lname = string.lower(name)
+                    local ranks = wanted[lname]
+                    if ranks then
+                        local lsub = string.lower(subText or "")
+                        for _, rank in ipairs(ranks) do
+                            if rank then
+                                if lsub == rank then match = true; break end
+                            else
+                                if lsub == "" or lsub == "rank 1" or nameCount[lname] == 1 then
+                                    match = true; break
+                                end
+                            end
+                        end
+                    end
+                end
+                if match then
+                    local cost, isProf
+                    if GetTrainerServiceCost then cost, isProf = GetTrainerServiceCost(i) end
+                    if isProf ~= true and (type(cost) ~= "number" or cost <= money) then
+                        pickIdx, pickKey = i, sKey
+                        break
+                    end
+                end
+            end
+        end
+    end
+
+    if not pickIdx then
+        self._trainBusy = false
+        if (self._trainedCount or 0) > 0 then
+            SLG:Print("Auto-trained |cff00ff00" .. self._trainedCount .. "|r exact guide spell(s) — zero wasted silver!")
+            self._trainedCount = 0
+        end
+        return
+    end
+
+    asked[pickKey] = true
+    self._trainedCount = (self._trainedCount or 0) + 1
+    BuyTrainerService(pickIdx)
+
+    if C_Timer and C_Timer.After then
+        C_Timer.After(0.16, function()
+            self:StepAutoTrain()
+        end)
+    else
+        self:StepAutoTrain()
+    end
+end
+
 function AutoHelper:OnEvent(event)
+    if event == "TRAINER_CLOSED" then
+        self._trainOpen = false
+        self._trainBusy = false
+        self._trainAsked = nil
+        self._trainedCount = 0
+        return
+    end
     if IsShiftKeyDown and IsShiftKeyDown() then return end
 
     local accepts, turnins, trainSpells = GetRelevantQuests()
@@ -141,7 +300,11 @@ function AutoHelper:OnEvent(event)
             end
             for _, opt in ipairs(C_GossipInfo.GetOptions() or {}) do
                 local t = opt.type or ""
-                if (wantHome and t == "binder") or (wantTrain and t == "trainer") or (wantFly and t == "taxi") then
+                local ic = opt.icon
+                local isBinder  = (t == "binder")  or (ic == 136458)
+                local isTrainer = (t == "trainer") or (ic == 132058)
+                local isTaxi    = (t == "taxi")    or (ic == 132057)
+                if (wantHome and isBinder) or (wantTrain and isTrainer) or (wantFly and isTaxi) then
                     C_GossipInfo.SelectOption(opt.gossipOptionID)
                     return
                 end
@@ -198,46 +361,20 @@ function AutoHelper:OnEvent(event)
         end
 
     elseif event == "TRAINER_SHOW" then
+        self._trainOpen = true
+        self._trainAsked = {}
+        self._trainedCount = 0
         if not SLG_DB.autoTrain or not next(trainSpells) then return end
-        if not (GetNumTrainerServices and GetTrainerServiceInfo and BuyTrainerService) then return end
-        -- Fallback when the trainer gives no spell ID: match the name AND the rank ("Frostbolt" alone matches every
-        -- rank on offer). Without a rank for the wanted spell, buy only when exactly one service has that name.
-        local getSubtext = (C_Spell and C_Spell.GetSpellSubtext) or GetSpellSubtext
-        local wanted = {}   -- [name] = { rank or false, ... }
-        for wantedId in pairs(trainSpells) do
-            local wName = SLG.GetSpellInfo(wantedId)
-            if wName then
-                wanted[wName] = wanted[wName] or {}
-                local rank = getSubtext and getSubtext(wantedId)
-                table.insert(wanted[wName], (rank and rank ~= "") and rank or false)
-            end
+        if not self._trainBusy then
+            self._trainBusy = true
+            self:StepAutoTrain()
         end
-        local nameCount = {}
-        local num = GetNumTrainerServices()
-        for i = 1, num do
-            local name, _, category = GetTrainerServiceInfo(i)
-            if category == "available" and name then nameCount[name] = (nameCount[name] or 0) + 1 end
-        end
-        -- Buy from the bottom up so a purchase that reshuffles the list can't shift services not yet checked.
-        local trained = 0
-        for i = num, 1, -1 do
-            local name, subText, category = GetTrainerServiceInfo(i)
-            if category == "available" then
-                local spellId = GetTrainerServiceSpellID and GetTrainerServiceSpellID(i)
-                local match = spellId and trainSpells[spellId]
-                if not match and not spellId and name and wanted[name] then
-                    for _, rank in ipairs(wanted[name]) do
-                        if (rank and rank == subText) or (not rank and nameCount[name] == 1) then match = true; break end
-                    end
-                end
-                if match then
-                    BuyTrainerService(i)
-                    trained = trained + 1
-                end
-            end
-        end
-        if trained > 0 then
-            SLG:Print("Auto-trained |cff00ff00" .. trained .. "|r exact guide spell(s) — zero wasted silver!")
+
+    elseif event == "TRAINER_UPDATE" then
+        if not self._trainOpen or not SLG_DB.autoTrain or not next(trainSpells) then return end
+        if not self._trainBusy then
+            self._trainBusy = true
+            self:StepAutoTrain()
         end
 
     elseif event == "CONFIRM_BINDER" then

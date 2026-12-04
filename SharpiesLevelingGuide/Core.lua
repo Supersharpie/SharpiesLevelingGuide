@@ -7,7 +7,7 @@ local addonName, SLG = ...
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.1.0"
+SLG.VERSION = "1.2.0"
 SLG.Guides = {}          -- ordered list of registered guide tables
 SLG.GuidesById = {}      -- id -> guide table
 SLG.GuidesByName = {}    -- name -> guide table
@@ -103,6 +103,8 @@ local DEFAULT_PROFILE = {
     upcomingCollapsed = false,
     shopScope = "all",
     shopHideOwned = false,
+    profMode = "leveling", -- "leveling" (As You Go) | "power" (Power-Level AH)
+    flightPaths = {},
     showItemBar = true,
     itemBarScanBags = false,
     arrowScale = 1.0,
@@ -626,6 +628,11 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
         local sub = string.lower(string.match(raw or "", "^%s*%S+%s+(%S+)") or "")
         if sub == "refresh" or sub == "price" or sub == "prices" then
             if SLG.Professions then SLG.Professions:RefreshAll(true) end
+        elseif sub == "mode" or sub == "leveling" or sub == "power" or sub == "ah" then
+            if SLG.Professions then
+                local want = (sub == "power" or sub == "ah") and "power" or ((sub == "leveling") and "leveling" or nil)
+                SLG.Professions:ToggleMode(want)
+            end
         elseif sub == "shop" or sub == "list" or sub == "shopping" then
             if SLG.UI and SLG.UI.ToggleShoppingList then SLG.UI:ToggleShoppingList() end
         else
@@ -680,11 +687,12 @@ bootFrame:SetScript("OnEvent", function(self, event, arg1)
         ApplyDefaults(SLG_CharDB, DEFAULT_CHAR_DB)
         -- XP/hr is per login now (Engine); drop the old saved fields
         SLG_CharDB.sessionStart, SLG_CharDB.sessionXP = nil, nil
-        -- flight paths saved before the known-node check could include undiscovered ones: start over once (they fill
-        -- again the next time a flight map opens)
-        if not SLG_CharDB.fpsKnownOnly then
+        -- flight paths saved before the strict CURRENT/REACHABLE check could include undiscovered "DISTANT"/"UNREACHABLE"
+        -- nodes: clear once (they cleanly repopulate the next time you open any flight master)
+        if not SLG_CharDB.fpsKnownV2 then
             SLG_CharDB.fps = {}
             SLG_CharDB.fpsKnownOnly = true
+            SLG_CharDB.fpsKnownV2 = true
         end
     elseif event == "PLAYER_LOGIN" then
         -- Materialize deferred faction-matched packs (saves memory by skipping opposite faction)
@@ -704,6 +712,19 @@ bootFrame:SetScript("OnEvent", function(self, event, arg1)
         if SLG.ItemBar then SLG.ItemBar:Init() end
         if SLG.Options then SLG.Options:Init() end
         if SLG.Pins then SLG.Pins:Init() end   -- after UI: it takes the theme from there
+
+        -- TSM / Auctionator price DBs often finish loading 1-2s after PLAYER_LOGIN; sync live prices silently once ready.
+        if C_Timer and C_Timer.After and SLG.Professions then
+            C_Timer.After(2.5, function()
+                local cur = SLG.Engine and SLG.Engine.currentGuide
+                if cur and cur.isDynamicProf and (cur._lastPriceSource or "Est.") == "Est." then
+                    local _, probeSrc = SLG.Professions:GetItemPrice(2592)
+                    if probeSrc == "AH Live" or probeSrc == "TSM" or probeSrc == "Auctionator" then
+                        SLG.Professions:RefreshAll(false)
+                    end
+                end
+            end)
+        end
 
         local sgj = _G.SharpiesGearJudgeAPI
         local sgjTag = (sgj and sgj.IsReady and sgj.IsReady()) and " |cff00ff00+ SGJ Connected|r" or ""

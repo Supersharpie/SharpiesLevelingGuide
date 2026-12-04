@@ -2,7 +2,7 @@
 
 A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 
-**Version 1.1.0** · WoW Forever only · English
+**Version 1.2.0** · WoW Forever only · English
 
 ## What it does
 
@@ -32,7 +32,8 @@ Install it with the CurseForge app, or unzip it into `World of Warcraft\_forever
 | `/slg` | Show or hide the guide |
 | `/slg options` | Options and profiles |
 | `/slg comp` | Completionist chapters |
-| `/slg prof` (`refresh`) | Profession guides (re-price live AH routes) |
+| `/slg prof` (`refresh`, `mode`) | Profession guides (re-price AH routes / toggle As You Go vs AH Power) |
+| `/slg shop` | Toggle the 1-click Profession Shopping List |
 | `/slg swap` | Swap between your leveling guide and profession guide |
 | `/slg upcoming` | Toggle the UP NEXT upcoming-steps box |
 | `/slg skip`, `/slg back` | Next or previous step |

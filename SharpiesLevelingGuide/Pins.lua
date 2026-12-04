@@ -304,26 +304,85 @@ local function PolyJoint(P, parent, anchor, x, y, thick, col, alpha, edge)
     end
 end
 
+-- Draw a dashed/dotted line segment (for flights, boats, zeppelins, trams, portals)
+-- Carries `phase` (0 .. dashLen+gapLen) across consecutive curve segments for seamless dashes.
+local function DrawDashedSegment(P, parent, anchor, ax, ay, bx, by, thick, col, alpha, edge, dashLen, gapLen, phase)
+    local dx, dy = bx - ax, by - ay
+    local dist = math.sqrt(dx * dx + dy * dy)
+    local step = dashLen + gapLen
+    phase = phase or 0
+    if dist < 2 then return (phase + dist) % step end
+    local scaled = false
+    if dist / step > 40 then
+        step = dist / 40
+        dashLen = step * (dashLen / (dashLen + gapLen))
+        phase = 0
+        scaled = true
+    end
+    local ux, uy = dx / dist, dy / dist
+    local pos
+    if phase < dashLen then
+        local dEnd = math.min(dist, dashLen - phase)
+        if dEnd >= 1.5 then
+            PolyLine(P, parent, anchor,
+                ax, ay,
+                ax + ux * dEnd, ay + uy * dEnd,
+                thick, col, alpha, edge)
+        end
+        pos = step - phase
+    else
+        pos = step - phase
+    end
+    while pos < dist do
+        local dEnd = math.min(dist, pos + dashLen)
+        if dEnd - pos >= 1.5 then
+            PolyLine(P, parent, anchor,
+                ax + ux * pos, ay + uy * pos,
+                ax + ux * dEnd, ay + uy * dEnd,
+                thick, col, alpha, edge)
+        end
+        pos = pos + step
+    end
+    return scaled and 0 or ((phase + dist) % step)
+end
+
 -- draw pts = { {x, y, kind}, ... } of count nPts (offsets from anchor); clip(ax, ay, bx, by) may shorten or drop a segment
 local function DrawRoute(P, parent, anchor, pts, nPts, theme, thick, clip)
     PolyBegin(P)
     local edge = theme.Window
+    local travelCol = (theme.Section and theme.Section.Gold) or theme.Value or theme.Accent
+    local dashLen = (thick >= 3) and 7 or 5
+    local gapLen = (thick >= 3) and 6 or 5
+    local dashPhase = 0
     for i = 2, nPts do
         local a, b = pts[i - 1], pts[i]
-        local now = b[3] == "now"
-        local col = now and theme.Accent or theme.Muted
-        local alpha = now and 1 or 0.8
-        local t = now and thick or math.max(1, thick - 1)
-        local ax, ay, bx, by = a[1], a[2], b[1], b[2]
-        if clip then ax, ay, bx, by = clip(ax, ay, bx, by) end
-        if ax then
-            PolyLine(P, parent, anchor, ax, ay, bx, by, t, col, alpha, edge)
-            if i < nPts and bx == b[1] and by == b[2] then
-                local sdx, sdy = bx - ax, by - ay
-                if sdx * sdx + sdy * sdy >= 9 then
-                    PolyJoint(P, parent, anchor, bx, by, t, col, alpha, edge)
+        local kind = b[3]
+        if kind ~= "break" then
+            local ax, ay, bx, by = a[1], a[2], b[1], b[2]
+            if clip then ax, ay, bx, by = clip(ax, ay, bx, by) end
+            if ax then
+                if kind == "travel" then
+                    if ax ~= a[1] or ay ~= a[2] then dashPhase = 0 end
+                    dashPhase = DrawDashedSegment(P, parent, anchor, ax, ay, bx, by, math.max(2, thick), travelCol, 0.95, edge, dashLen, gapLen, dashPhase)
+                else
+                    dashPhase = 0
+                    local now = (kind == "now")
+                    local col = now and theme.Accent or theme.Muted
+                    local alpha = now and 1 or 0.8
+                    local t = now and thick or math.max(1, thick - 1)
+                    PolyLine(P, parent, anchor, ax, ay, bx, by, t, col, alpha, edge)
+                    if i < nPts and pts[i + 1][3] ~= "travel" and pts[i + 1][3] ~= "break" and bx == b[1] and by == b[2] then
+                        local sdx, sdy = bx - ax, by - ay
+                        if sdx * sdx + sdy * sdy >= 9 then
+                            PolyJoint(P, parent, anchor, bx, by, t, col, alpha, edge)
+                        end
+                    end
                 end
+            else
+                dashPhase = 0
             end
+        else
+            dashPhase = 0
         end
     end
     PolyEnd(P)
@@ -368,15 +427,59 @@ function Pins:RouteChain(pCont, px, py)
     local arrowWp = SLG.Arrow and SLG.Arrow.currentTarget
     if R and R.wp ~= arrowWp then R = nil end
     local passed = false   -- the walking route already covers everything up to its target
+    local J = Nv and Nv.journey
+    if J and J.wp ~= arrowWp then J = nil end
+
+    local function PushJourneyStops()
+        if not (J and J.stops) then return end
+        local lastCont = n > 0 and chain[n].cont or pCont
+        for _, s in ipairs(J.stops) do
+            -- Ensure the departure anchor is on the chain (break cleanly across continent jumps)
+            if n == 0 or chain[n].cont ~= s.ac or math.abs(chain[n].wx - s.ax) > 2 or math.abs(chain[n].wy - s.ay) > 2 then
+                n = PushChain(chain, n, s.ac, s.ax, s.ay, (lastCont == s.ac) and "later" or "break")
+            end
+            if s.kind == "walk" then
+                local leg = (s.ac == s.bc) and Nv and Nv:Leg(s.ac, s.ax, s.ay, s.bx, s.by)
+                if leg then
+                    for i = 2, #leg - 1 do
+                        local lp = leg[i]
+                        n = PushChain(chain, n, s.bc, lp[1], lp[2], "later")
+                    end
+                end
+                n = PushChain(chain, n, s.bc, s.bx, s.by, "later")
+            else
+                -- Flight, Boat, Zeppelin, Tram, Airship, Portal -> gold dashed/dotted line!
+                -- Use recorded curved waypoints for flights when available
+                local curve = (s.kind == "Fly") and s.pts
+                if curve and #curve >= 6 then
+                    for i = 3, #curve - 2, 2 do
+                        n = PushChain(chain, n, s.bc, curve[i], curve[i + 1], "travel")
+                    end
+                end
+                n = PushChain(chain, n, s.bc, s.bx, s.by, "travel")
+            end
+            lastCont = s.bc
+        end
+    end
+
     if R then
         local rpts = R.pts
         for i = R.idx, #rpts do
             local rp = rpts[i]
             n = PushChain(chain, n, R.cont, rp[1], rp[2], "now")
         end
-        -- the route only reaches the flight master / dock: no straight line on from there across the sea
-        local J = Nv.journey
-        if J and J.wp == R.wp then return chain, n end
+        if J then
+            PushJourneyStops()
+            return chain, n
+        end
+    elseif J then
+        -- while the short walk to the flight master / dock is still computing, point there + draw dashed travel legs!
+        local first = J.first
+        if first and first.cont == pCont then
+            n = PushChain(chain, n, first.cont, first.x, first.y, "now")
+        end
+        PushJourneyStops()
+        return chain, n
     end
     local target
     for _, e in ipairs(self.entries) do
@@ -468,10 +571,16 @@ function Pins:LayoutRoute(mapID, canvas, cs, w, h, level, pCont, px, py)
         local nPts = 0
         local W, H = w * cs, h * cs
         local chain, cn = self:RouteChain(pCont, px, py)
+        local skipped = false
         for i = 1, cn do
             local q = chain[i]
             local mx, my = WorldToMap(q.cont, q.wx, q.wy, mapID)
-            if mx then nPts = PushPt(pts, nPts, mx * W, -my * H, q.kind) end
+            if mx then
+                nPts = PushPt(pts, nPts, mx * W, -my * H, skipped and "break" or q.kind)
+                skipped = false
+            else
+                skipped = true
+            end
         end
 
         self.routePoly = self.routePoly or NewPoly()
@@ -668,11 +777,15 @@ function Pins:LayoutMinimap(force)
             local pts = self._mPts
             local nPts = 0
             local chain, cn = self:RouteChain(pCont, px, py)
+            local skipped = false
             for i = 1, cn do
                 local q = chain[i]
                 if q.cont == pCont then
                     local sx, sy = MinimapOffsetXY(q.wx, q.wy, px, py, scale, sinF, cosF)
-                    nPts = PushPt(pts, nPts, sx, sy, q.kind)
+                    nPts = PushPt(pts, nPts, sx, sy, skipped and "break" or q.kind)
+                    skipped = false
+                else
+                    skipped = true
                 end
             end
             -- minimap y runs up: the offsets are already in that sense

@@ -42,7 +42,8 @@ function Engine:Init()
         "BAG_UPDATE_DELAYED", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP",
         "LEARNED_SPELL_IN_TAB", "SPELLS_CHANGED",
         "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_DATA_SOURCE_CHANGED",
-        "AUCTION_HOUSE_CLOSED",
+        "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
+        "COMMODITY_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_UPDATED", "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED",
         "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS",
         "HEARTHSTONE_BOUND", "TAXIMAP_OPENED", "UI_INFO_MESSAGE",
         "PLAYER_ALIVE", "PLAYER_UNGHOST",
@@ -818,6 +819,22 @@ function Engine:ResumeFrontier()
     self:Evaluate(true)
 end
 
+function Engine:SelectStepLocation(stepIdx, loc)
+    local g = self.currentGuide
+    if not g or not stepIdx or not loc or not loc.zone then return end
+    local st = g.steps and g.steps[stepIdx]
+    if not st then return end
+    st.target = loc.npc
+    st.waypoints = { { zone = loc.zone, x = loc.x, y = loc.y, radius = loc.radius } }
+    st._selectedLocKey = (loc.npc or "farm") .. ":" .. loc.zone
+    self._lastPinKey = nil
+    self:RefreshDynamicWaypoint()
+    if SLG.Pins then SLG.Pins:Rebuild() end
+    if SLG.UI then SLG.UI:Refresh() end
+    local who = loc.npc and (loc.npc .. " in " .. loc.zone) or loc.zone
+    SLG:Print(string.format("Pinned route to |cff00ccff%s|r (%.1f, %.1f).", who, loc.x or 0, loc.y or 0))
+end
+
 function Engine:JumpToStep(idx)
     local g = self.currentGuide
     if not g or not idx or idx < 1 or idx > #g.steps then return end
@@ -932,17 +949,30 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
             return
         end
     elseif event == "TAXIMAP_OPENED" then
-        -- Record unlocked flight master nodes
-        if NumTaxiNodes and TaxiNodeName then
+        -- Record ONLY genuinely unlocked & usable flight master nodes ("CURRENT" or "REACHABLE").
+        -- Undiscovered nodes return "NONE", "DISTANT", or "UNREACHABLE" and must NEVER be counted!
+        if NumTaxiNodes and TaxiNodeName and TaxiNodeGetType then
+            SLG_CharDB.fps = SLG_CharDB.fps or {}
+            local changed = false
             for i = 1, NumTaxiNodes() do
                 local name = TaxiNodeName(i)
-                -- the map also lists nodes you haven't discovered (type "NONE"): only count known ones
-                local known = not TaxiNodeGetType or TaxiNodeGetType(i) ~= "NONE"
-                if name and known then
+                local nt = TaxiNodeGetType(i)
+                if name then
                     local short = string.lower(string.match(name, "^([^,]+)") or name)
-                    SLG_CharDB.fps[short] = true
-                    SLG_CharDB.fps[string.lower(name)] = true
+                    local full = string.lower(name)
+                    if nt == "CURRENT" or nt == "REACHABLE" then
+                        if not SLG_CharDB.fps[short] or not SLG_CharDB.fps[full] then changed = true end
+                        SLG_CharDB.fps[short] = true
+                        SLG_CharDB.fps[full] = true
+                    elseif nt == "NONE" or nt == "UNREACHABLE" then
+                        if SLG_CharDB.fps[short] or SLG_CharDB.fps[full] then changed = true end
+                        SLG_CharDB.fps[short] = nil
+                        SLG_CharDB.fps[full] = nil
+                    end
                 end
+            end
+            if changed and SLG.Nav and SLG.Arrow and SLG.Arrow.currentTarget then
+                SLG.Nav:Plan(SLG.Arrow.currentTarget)
             end
         end
     elseif event == "UI_INFO_MESSAGE" then
@@ -972,14 +1002,45 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
                 end
             end
         end
+    elseif event == "AUCTION_HOUSE_SHOW" then
+        SLG._ahOpen = true
+        return
+    elseif event == "COMMODITY_SEARCH_RESULTS_UPDATED" or event == "ITEM_SEARCH_RESULTS_UPDATED" or event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then
+        if SLG.Professions and SLG.Professions.CaptureLiveAHResults then
+            SLG.Professions:CaptureLiveAHResults(event, arg1)
+        end
+        return
     elseif event == "AUCTION_HOUSE_CLOSED" then
+        SLG._ahOpen = false
         if self.currentGuide and self.currentGuide.isDynamicProf and SLG.Professions then
             SLG.Professions:RefreshAll(false)
             return
         end
+    elseif event == "BAG_UPDATE_DELAYED" then
+        if self.currentGuide and self.currentGuide.isDynamicProf and SLG.Professions
+            and SLG.Professions:IsLevelingMode()
+            and SLG.Professions:CheckBagCraftableChanged(self.currentGuide, self.stepIdx) then
+            SLG.Professions:RefreshAll(false)
+            return
+        end
     elseif event == "SKILL_LINES_CHANGED" or event == "CHAT_MSG_SKILL" then
+        if self.currentGuide and self.currentGuide.isDynamicProf and SLG.Professions then
+            local liveSkill = SLG:GetProfessionSkill(self.currentGuide.profName)
+            if liveSkill ~= self.currentGuide._compiledSkill then
+                SLG.Professions:RefreshAll(false)
+                return
+            end
+        end
         if SLG.UI and SLG.UI.menu and SLG.UI.menu:IsShown() and SLG:GetActivePack() == "professions" then
             SLG.UI:RebuildChapterList()
+        end
+    elseif event == "ZONE_CHANGED_NEW_AREA" then
+        if self.currentGuide and self.currentGuide.isDynamicProf and SLG.Professions and SLG.MapData then
+            local _, _, _, pMapID = SLG.MapData:GetPlayerWorldPos()
+            if pMapID and pMapID ~= self.currentGuide._compiledMapId then
+                SLG.Professions:RefreshAll(false)
+                return
+            end
         end
     elseif event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST" then
         if not UnitIsDeadOrGhost("player") then

@@ -339,7 +339,7 @@ function UI:Init()
     -- 1-click Shopping List button (bottom-right footer when a Profession guide is active!)
     local shopBtn = CreateFrame("Button", "SLG_ShopButton", f, "BackdropTemplate")
     shopBtn:SetPoint("BOTTOMRIGHT", -PAD, 4)
-    shopBtn:SetSize(112, 18)
+    shopBtn:SetSize(82, 18)
     shopBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
     shopBtn:SetBackdropColor(T.Accent[1] * 0.16, T.Accent[2] * 0.16, T.Accent[3] * 0.16, 0.90)
     shopBtn:SetBackdropBorderColor(T.Accent[1] * 0.55, T.Accent[2] * 0.55, T.Accent[3] * 0.55, 0.95)
@@ -351,7 +351,7 @@ function UI:Init()
     shopFS:SetAllPoints()
     shopFS:SetJustifyH("CENTER")
     shopFS:SetTextColor(unpack(T.Section.Gold))
-    shopFS:SetText("Shopping List")
+    shopFS:SetText("Shop List")
     shopBtn.fs = shopFS
     shopBtn:SetScript("OnEnter", function(b)
         b:SetBackdropColor(T.Accent[1] * 0.28, T.Accent[2] * 0.28, T.Accent[3] * 0.28, 0.95)
@@ -372,6 +372,41 @@ function UI:Init()
     end)
     shopBtn:Hide()
     f.shopBtn = shopBtn
+
+    -- 1-click Profession Mode toggle ("As You Go" vs "AH Power") right beside Shop List on dynamic crafting guides!
+    local profModeBtn = CreateFrame("Button", "SLG_ProfModeButton", f, "BackdropTemplate")
+    profModeBtn:SetPoint("RIGHT", shopBtn, "LEFT", -4, 0)
+    profModeBtn:SetSize(74, 18)
+    profModeBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    profModeBtn:SetBackdropColor(0.08, 0.14, 0.10, 0.92)
+    profModeBtn:SetBackdropBorderColor(0.35, 0.75, 0.45, 0.75)
+    profModeBtn:RegisterForClicks("LeftButtonUp")
+    profModeBtn:RegisterForDrag("LeftButton")
+    profModeBtn:SetScript("OnDragStart", function(b) b._dragged = true; StartDrag() end)
+    profModeBtn:SetScript("OnDragStop", function(b) StopDrag(); b._dragged = false end)
+    local pmFS = profModeBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    pmFS:SetAllPoints()
+    pmFS:SetJustifyH("CENTER")
+    pmFS:SetText("As You Go")
+    profModeBtn.fs = pmFS
+    profModeBtn:SetScript("OnEnter", function(b)
+        local isLvl = SLG.Professions and SLG.Professions:IsLevelingMode()
+        GameTooltip:SetOwner(b, "ANCHOR_TOPRIGHT")
+        GameTooltip:SetText("Profession Guide Mode", unpack(T.Section.Gold))
+        GameTooltip:AddLine("Current: " .. (isLvl and "As You Go (Leveling)" or "Power-Level (AH)"), 1, 1, 1)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("As You Go: level-paced brackets, shows what you can craft right now from bags & next wearable gear — no giant mat wall.", 0.45, 0.88, 0.45, true)
+        GameTooltip:AddLine("Power-Level (AH): full AH-optimized buyout checklist for powering 1-300 in town.", 1.0, 0.80, 0.30, true)
+        GameTooltip:AddLine("Click to switch · or type /slg prof mode", 0.60, 0.60, 0.64)
+        GameTooltip:Show()
+    end)
+    profModeBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    profModeBtn:SetScript("OnClick", function(b)
+        if b._dragged then b._dragged = false; return end
+        if SLG.Professions then SLG.Professions:ToggleMode() end
+    end)
+    profModeBtn:Hide()
+    f.profModeBtn = profModeBtn
 
     -- Secure 1-click action button (target NPC / use item / cast / hearth): quiet panel with an accent bar
     local actBtn = CreateFrame("Button", "SLG_ActionButton", f, "SecureActionButtonTemplate,BackdropTemplate")
@@ -1159,10 +1194,31 @@ function UI:UpdateHeader()
     if g and g.pack == "professions" and f.shopBtn then
         f.xpFS:Hide()
         f.shopBtn:Show()
+        if f.profModeBtn and g.isDynamicProf and SLG.Professions then
+            local isLvl = SLG.Professions:IsLevelingMode()
+            if isLvl then
+                f.profModeBtn.fs:SetText("As You Go")
+                f.profModeBtn.fs:SetTextColor(unpack(T.Section.Green))
+                f.profModeBtn:SetBackdropColor(0.08, 0.15, 0.10, 0.92)
+                f.profModeBtn:SetBackdropBorderColor(0.35, 0.75, 0.45, 0.78)
+            else
+                f.profModeBtn.fs:SetText("AH Power")
+                f.profModeBtn.fs:SetTextColor(unpack(T.Section.Gold))
+                f.profModeBtn:SetBackdropColor(0.16, 0.13, 0.06, 0.92)
+                f.profModeBtn:SetBackdropBorderColor(0.85, 0.68, 0.25, 0.80)
+            end
+            f.profModeBtn:Show()
+            if f.swapBtn then f.swapBtn:SetWidth(118) end
+        else
+            if f.profModeBtn then f.profModeBtn:Hide() end
+            if f.swapBtn then f.swapBtn:SetWidth(172) end
+        end
     else
         f.xpFS:SetText(Hex(T.Text) .. "XP/hr|r  " .. Hex(T.Value) .. SLG.Engine:GetXPRateText() .. "|r")
         f.xpFS:Show()
         if f.shopBtn then f.shopBtn:Hide() end
+        if f.profModeBtn then f.profModeBtn:Hide() end
+        if f.swapBtn then f.swapBtn:SetWidth(172) end
     end
     if not g then
         f.titleFS:SetText("Sharpie's Leveling Guide")
@@ -1179,7 +1235,10 @@ function UI:UpdateHeader()
     elseif g.pack == "professions" and g.profName then
         local cur, maxR = SLG:GetProfessionSkill(g.profName)
         local pCol = (cur >= 300) and Hex(T.Section.Green) or Hex(T.Value)
-        f.subFS:SetText(string.format("%s%s %d/%d|r  ·  Step %d/%d  ·  %s", pCol, g.profName, cur, math.max(maxR, 300), curStep, totSteps, auto))
+        local modeTag = (g.isDynamicProf and SLG.Professions)
+            and (SLG.Professions:IsLevelingMode() and (Hex(T.Section.Green) .. "As You Go|r") or (Hex(T.Section.Gold) .. "AH Power|r"))
+            or auto
+        f.subFS:SetText(string.format("%s%s %d/%d|r  ·  Step %d/%d  ·  %s", pCol, g.profName, cur, math.max(maxR, 300), curStep, totSteps, modeTag))
     else
         f.subFS:SetText(string.format("Step %d of %d  ·  %s", curStep, totSteps, auto))
     end
@@ -1319,6 +1378,68 @@ function UI:ConfigureCheckRow(row, done, realDone, manual, label, stepIdx, actId
     return h
 end
 
+-- Clickable vendor/trainer/recipe location pin row (routes arrow, map line & Target button in 1 click!)
+function UI:AcquireLocRow(parent, pool, idx)
+    local row = pool[idx]
+    if row then
+        row:Show()
+        return row
+    end
+    row = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    row:SetSize(HUD_W - PAD * 2, 18)
+    row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    row:SetBackdropColor(0.08, 0.12, 0.16, 0.85)
+    row:SetBackdropBorderColor(0.28, 0.56, 0.80, 0.45)
+    row:RegisterForClicks("LeftButtonUp")
+    row:RegisterForDrag("LeftButton")
+    row:SetScript("OnDragStart", function(b)
+        b._dragged = true
+        if SLG_DB.locked or not self.frame then return end
+        self.frame:StartMoving()
+    end)
+    row:SetScript("OnDragStop", function(b)
+        if self.frame then
+            self.frame:StopMovingOrSizing()
+            local p, _, rp, x, y = self.frame:GetPoint()
+            SLG_DB.hudPoint = { p, "UIParent", rp, math.floor(x + 0.5), math.floor(y + 0.5) }
+        end
+        b._dragged = false
+    end)
+    local fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("LEFT", 6, 0)
+    fs:SetPoint("RIGHT", -6, 0)
+    fs:SetJustifyH("LEFT")
+    fs:SetWordWrap(false)
+    row.fs = fs
+    row:SetScript("OnEnter", function(b)
+        b:SetBackdropBorderColor(unpack(T.Accent))
+        local loc = b.locData
+        if loc then
+            GameTooltip:SetOwner(b, "ANCHOR_LEFT")
+            GameTooltip:SetText(loc.label or loc.zone, unpack(T.Section.Gold))
+            GameTooltip:AddLine(string.format("%s (%.1f, %.1f)", loc.zone or "", loc.x or 0, loc.y or 0), 0.78, 0.88, 1.0)
+            GameTooltip:AddLine("Click to route arrow, World Map & Target button here", 0.65, 0.65, 0.68)
+            GameTooltip:Show()
+        end
+    end)
+    row:SetScript("OnLeave", function(b)
+        if b.isActiveLoc then
+            b:SetBackdropBorderColor(0.35, 0.80, 0.48, 0.78)
+        else
+            b:SetBackdropBorderColor(0.28, 0.56, 0.80, 0.45)
+        end
+        GameTooltip:Hide()
+    end)
+    row:SetScript("OnClick", function(b)
+        if b._dragged then b._dragged = false; return end
+        if b.locData and b.stepIdx and SLG.Engine then
+            SLG.Engine:SelectStepLocation(b.stepIdx, b.locData)
+        end
+    end)
+    pool[idx] = row
+    return row
+end
+
 function UI:Refresh()
     local f = self.frame
     if not f then return end
@@ -1442,6 +1563,34 @@ function UI:Refresh()
         row:SetPoint("TOPLEFT", 0, 0)
         objH = self:ConfigureCheckRow(row, false, false, false, "Mark step done", SLG.Engine.stepIdx, 1, true) + 2
     end
+
+    -- Clickable alternate vendor/trainer & vendor-recipe pin pills
+    f.locRows = f.locRows or {}
+    for _, lr in ipairs(f.locRows) do lr:Hide() end
+    if step.altLocations and #step.altLocations > 0 then
+        objH = objH + 3
+        local selKey = step._selectedLocKey
+        for lIdx, loc in ipairs(step.altLocations) do
+            local lr = self:AcquireLocRow(f.objBox, f.locRows, lIdx)
+            local lKey = (loc.npc or "farm") .. ":" .. (loc.zone or "")
+            local isAct = (selKey and selKey == lKey) or false
+            lr.locData = loc
+            lr.stepIdx = SLG.Engine.stepIdx
+            lr.isActiveLoc = isAct
+            if isAct then
+                lr:SetBackdropColor(0.08, 0.16, 0.11, 0.90)
+                lr:SetBackdropBorderColor(0.35, 0.80, 0.48, 0.78)
+                lr.fs:SetText(Hex(T.Section.Green) .. "• Active:|r " .. (loc.label or loc.zone))
+            else
+                lr:SetBackdropColor(0.08, 0.12, 0.16, 0.85)
+                lr:SetBackdropBorderColor(0.28, 0.56, 0.80, 0.45)
+                lr.fs:SetText(Hex(T.Section.Blue) .. "» Pin:|r " .. (loc.label or loc.zone))
+            end
+            lr:ClearAllPoints()
+            lr:SetPoint("TOPLEFT", 0, -objH)
+            objH = objH + 20
+        end
+    end
     f.objBox:SetHeight(math.max(1, objH))
 
     if not actionSpec and step.useItemId then
@@ -1477,23 +1626,51 @@ end
 -- ============================================================================
 local SHOP_W, SHOP_H = 368, 430
 
-local function TrySearchAuctionHouse(itemName)
+local function TrySearchAuctionHouse(itemName, itemId, itemLink)
     if not itemName or itemName == "" then return false end
-    -- 1. Modern / WoW Forever AuctionHouseFrame
     local ahf = _G.AuctionHouseFrame
-    if ahf and ahf:IsShown() then
-        -- Auctionator Shopping tab if active
-        local atr = _G.AuctionatorShoppingFrame or _G.AuctionatorShoppingTabFrame
-        if atr and atr:IsShown() and atr.SearchOptions and atr.SearchOptions.SearchString then
-            pcall(function()
-                atr.SearchOptions.SearchString:SetText(itemName)
-                if atr.SearchOptions.SearchButton and atr.SearchOptions.SearchButton.Click then
-                    atr.SearchOptions.SearchButton:Click()
+    local af = _G.AuctionFrame
+    local ahOpen = (SLG._ahOpen == true) or (ahf and ahf:IsShown()) or (af and af:IsShown())
+
+    -- 1. Auctionator Shopping tab (when visibly active)
+    local atr = _G.AuctionatorShoppingFrame or _G.AuctionatorShoppingTabFrame
+    if atr and atr:IsShown() and atr.SearchOptions and atr.SearchOptions.SearchString then
+        pcall(function()
+            atr.SearchOptions.SearchString:SetText(itemName)
+            if atr.SearchOptions.SearchButton and atr.SearchOptions.SearchButton.Click then
+                atr.SearchOptions.SearchButton:Click()
+            end
+        end)
+        return true, "Auctionator"
+    end
+
+    -- 2. TradeSkillMaster (TSM) Auction UI — hooks ChatEdit_InsertLink via ItemLinked when AH is open
+    if ahOpen and (_G.TSM_API or _G.TradeSkillMaster) and _G.ChatEdit_InsertLink then
+        local chatActive = _G.ChatEdit_GetActiveWindow and _G.ChatEdit_GetActiveWindow()
+        if not chatActive then
+            -- Ensure Blizzard's own SearchBox isn't focused so it doesn't swallow the link without searching
+            if ahf and ahf.SearchBar and ahf.SearchBar.SearchBox and ahf.SearchBar.SearchBox.HasFocus
+                and ahf.SearchBar.SearchBox:HasFocus() and ahf.SearchBar.SearchBox.ClearFocus then
+                pcall(ahf.SearchBar.SearchBox.ClearFocus, ahf.SearchBar.SearchBox)
+            end
+            local link = itemLink
+            if (not link or link == "") and itemId and SLG.GetItemInfo then
+                link = select(2, SLG.GetItemInfo(itemId))
+            end
+            if (not link or link == "") and itemId then
+                link = "|cffffffff|Hitem:" .. tostring(itemId) .. "::::::::::::|h[" .. itemName .. "]|h|r"
+            end
+            if link then
+                local ok, handled = pcall(_G.ChatEdit_InsertLink, link)
+                if ok and handled then
+                    return true, "TSM"
                 end
-            end)
-            return true
+            end
         end
-        -- Native Blizzard AuctionHouseFrame SearchBar
+    end
+
+    -- 3. Modern / WoW Forever Blizzard AuctionHouseFrame
+    if ahf and ahf:IsShown() then
         if ahf.SearchBar and ahf.SearchBar.SearchBox then
             pcall(function()
                 ahf.SearchBar.SearchBox:SetText(itemName)
@@ -1503,11 +1680,11 @@ local function TrySearchAuctionHouse(itemName)
                     ahf.SearchBar.SearchButton:Click()
                 end
             end)
-            return true
+            return true, "AH"
         end
     end
-    -- 2. Classic Era AuctionFrame
-    local af = _G.AuctionFrame
+
+    -- 4. Classic Era AuctionFrame
     if af and af:IsShown() and _G.BrowseName then
         pcall(function()
             _G.BrowseName:SetText(itemName)
@@ -1517,9 +1694,12 @@ local function TrySearchAuctionHouse(itemName)
                 _G.BrowseSearchButton:Click()
             end
         end)
-        return true
+        return true, "AH"
     end
     return false
+end
+UI.TrySearchAuctionHouse = function(_, itemName, itemId, itemLink)
+    return TrySearchAuctionHouse(itemName, itemId, itemLink)
 end
 
 function UI:GetShoppingGuide()
@@ -1782,10 +1962,17 @@ function UI:AcquireShopRow(idx)
                 )
             end
         end
+        if it.breakdown and #it.breakdown > 1 then
+            GameTooltip:AddLine("Breakdown across brackets:", 0.55, 0.78, 1.0)
+            for _, part in ipairs(it.breakdown) do
+                GameTooltip:AddDoubleLine("  " .. part.label, tostring(part.qty), 0.75, 0.75, 0.78, 0.95, 0.95, 0.95)
+            end
+            GameTooltip:AddLine("Tip: Use 'Current Bracket' tab to match only the NOW step.", 0.55, 0.55, 0.58)
+        end
         if it.vendorNpc then
             GameTooltip:AddLine("Vendor: " .. it.vendorNpc .. (it.vendorZone and (" (" .. it.vendorZone .. ")") or ""), 0.5, 0.85, 1.0)
         end
-        GameTooltip:AddLine("Click: search AH (when open) · Shift-click: link", 0.55, 0.55, 0.58)
+        GameTooltip:AddLine("Click: search AH / TSM (when open) · Shift-click: link", 0.55, 0.55, 0.58)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function(b)
@@ -1801,8 +1988,9 @@ function UI:AcquireShopRow(idx)
             SLG:Print(string.format("%s — need %d (have %d)", link or it.name, it.need, it.have))
             return
         end
-        if TrySearchAuctionHouse(it.name) then
-            SLG:Print("Searching AH for |cff00ccff" .. it.name .. "|r (need " .. tostring(it.missing > 0 and it.missing or it.need) .. ").")
+        local searched, via = TrySearchAuctionHouse(it.name, it.itemId, link)
+        if searched then
+            SLG:Print("Searching " .. (via or "AH") .. " for |cff00ccff" .. it.name .. "|r (need " .. tostring(it.missing > 0 and it.missing or it.need) .. ").")
         else
             local costTxt = (SLG.Professions and it.totalCost and it.totalCost > 0)
                 and (" · ~" .. SLG.Professions:FormatCopper(it.totalCost)) or ""

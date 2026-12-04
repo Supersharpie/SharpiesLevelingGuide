@@ -300,6 +300,34 @@ local function ToCell(X, Y) return floor((ORIGIN - X) / UNIT), floor((ORIGIN - Y
 local function ToWorld(r, c) return ORIGIN - (r + 0.5) * UNIT, ORIGIN - (c + 0.5) * UNIT end
 Nav.ToCell, Nav.ToWorld = ToCell, ToWorld
 
+-- Fast straight-line terrain probe for Travel.lua (~0.05ms): detects solid mountain barriers
+-- (e.g., Menethil Harbor -> Ironforge, Ironforge -> Thorium Point, Lakeshire -> Morgan's Vigil)
+-- so Travel:Plan() doesn't underestimate walking time using a straight line through a mountain!
+function Nav:LineDetourFactor(cont, x1, y1, x2, y2)
+    if not (_G.SLG_NAV_DATA and _G.SLG_NAV_DATA[cont]) then return 1.3 end
+    local r1, c1 = ToCell(x1, y1)
+    local r2, c2 = ToCell(x2, y2)
+    local samples = 40
+    local blocked, maxRun, curRun = 0, 0, 0
+    for i = 1, samples - 1 do
+        local t = i / samples
+        local r = floor(r1 + (r2 - r1) * t + 0.5)
+        local c = floor(c1 + (c2 - c1) * t + 0.5)
+        local v = Cell(cont, r, c)
+        if v == 0 or v == 5 then
+            blocked = blocked + 1
+            curRun = curRun + 1
+            if curRun > maxRun then maxRun = curRun end
+        else
+            curRun = 0
+        end
+    end
+    local frac = blocked / (samples - 1)
+    if frac >= 0.45 and maxRun >= 6 then return 4.0 end
+    if frac >= 0.35 and maxRun >= 5 then return 2.2 end
+    return 1.3
+end
+
 -- ----------------------------------------------------------------------------
 -- Search. A node is a cell and one of its surfaces: id = cell * 4 + surface (0 on plain ground).
 -- Between stacked surfaces a step is walkable when the height change is at most DZ (stairs, ramps).
@@ -467,7 +495,7 @@ local function Search(cont, starts, goalCell, goalSurf, goalRadius)
                 path[n] = id
                 id = parent[id]
             end
-            return path, n, g
+            return path, n, g, false, expanded
         end
         if not bestD or d2 < bestD then bestId, bestD = id, d2 end
         if not closed[id] then
@@ -529,9 +557,9 @@ local function Search(cont, starts, goalCell, goalSurf, goalRadius)
             path[n] = id
             id = parent[id]
         end
-        return path, n, g, true
+        return path, n, g, true, expanded
     end
-    return nil
+    return nil, nil, nil, nil, expanded
 end
 
 -- path is goal -> start; returns world points start -> goal at the corners only. A shortcut is
@@ -601,6 +629,29 @@ runner:SetScript("OnUpdate", function()
     end
 end)
 
+-- Collect all passable cells (and all their passable surfaces) within radius `rad` of (cr, cc)
+local function CollectNearStarts(cont, cr, cc, rad)
+    local out = {}
+    local r2 = rad * rad
+    for dr = -rad, rad do
+        for dc = -rad, rad do
+            if dr * dr + dc * dc <= r2 and Passable(cont, cr + dr, cc + dc) then
+                local r, c = cr + dr, cc + dc
+                local cl = r * W + c
+                if Cell(cont, r, c) == LAYERED then
+                    local S = Surfaces(cont, r, c)
+                    for k = 1, min(#S / 2, MAXS) do
+                        if COST[S[2 * k]] then out[#out + 1] = cl * MAXS + k - 1 end
+                    end
+                else
+                    out[#out + 1] = cl * MAXS
+                end
+            end
+        end
+    end
+    return out
+end
+
 -- the work of one route, as a coroutine: points { {X, Y}, ... } from start to goal, or nil
 local function RouteJob(cont, sx, sy, tx, ty, sz)
     UseRoadCost()
@@ -608,16 +659,11 @@ local function RouteJob(cont, sx, sy, tx, ty, sz)
         local r1, c1 = ToCell(sx, sy)
         local r2, c2 = ToCell(tx, ty)
         -- a start on ground you can't stand on (a leg from a cliffside camp): every walkable cell around it is a start
-        local nearStarts
+        local usedNear = false
+        local starts = {}
         if not Passable(cont, r1, c1) then
-            nearStarts = {}
-            for dr = -8, 8 do
-                for dc = -8, 8 do
-                    if dr * dr + dc * dc <= 64 and Passable(cont, r1 + dr, c1 + dc) then
-                        nearStarts[#nearStarts + 1] = { r1 + dr, c1 + dc }
-                    end
-                end
-            end
+            starts = CollectNearStarts(cont, r1, c1, 8)
+            usedNear = true
         end
         r1, c1 = Snap(cont, r1, c1)
         -- a target on ground you can't stand on (a cliff, rock): aim for the closest walkable spot around it instead
@@ -626,33 +672,20 @@ local function RouteJob(cont, sx, sy, tx, ty, sz)
         if not Passable(cont, r2, c2) then goalRadius = 8 end
         if not r1 then return nil end
         -- start on every surface of the start cell, or only the one at your height when the game says it
-        local cell = r1 * W + c1
-        local starts = {}
-        if Cell(cont, r1, c1) == LAYERED then
-            local S = Surfaces(cont, r1, c1)
-            local best, bd = nil, math.huge
-            for k = 1, min(#S / 2, MAXS) do
-                if COST[S[2 * k]] then
-                    starts[#starts + 1] = cell * MAXS + k - 1
-                    if sz and abs(S[2 * k - 1] - sz) < bd then best, bd = cell * MAXS + k - 1, abs(S[2 * k - 1] - sz) end
-                end
-            end
-            if best and bd < 6 then starts = { best } end
-        else
-            starts[1] = cell * MAXS
-        end
-        if nearStarts then
-            starts = {}
-            for _, rc in ipairs(nearStarts) do
-                local cl = rc[1] * W + rc[2]
-                if Cell(cont, rc[1], rc[2]) == LAYERED then
-                    local S = Surfaces(cont, rc[1], rc[2])
-                    for k = 1, min(#S / 2, MAXS) do
-                        if COST[S[2 * k]] then starts[#starts + 1] = cl * MAXS + k - 1 end
+        if not usedNear then
+            local cell = r1 * W + c1
+            if Cell(cont, r1, c1) == LAYERED then
+                local S = Surfaces(cont, r1, c1)
+                local best, bd = nil, math.huge
+                for k = 1, min(#S / 2, MAXS) do
+                    if COST[S[2 * k]] then
+                        starts[#starts + 1] = cell * MAXS + k - 1
+                        if sz and abs(S[2 * k - 1] - sz) < bd then best, bd = cell * MAXS + k - 1, abs(S[2 * k - 1] - sz) end
                     end
-                else
-                    starts[#starts + 1] = cl * MAXS
                 end
+                if best and bd < 6 then starts = { best } end
+            else
+                starts[1] = cell * MAXS
             end
         end
         if #starts == 0 then return nil end
@@ -672,8 +705,22 @@ local function RouteJob(cont, sx, sy, tx, ty, sz)
                 if best then goalSurf = best - 1 end
             end
         end
-        local path, n, g = Search(cont, starts, r2 * W + c2, goalSurf, goalRadius)
-        if not path and goalSurf then path, n, g = Search(cont, starts, r2 * W + c2, nil, goalRadius) end
+        local path, n, g, _, expanded = Search(cont, starts, r2 * W + c2, goalSurf, goalRadius)
+        if not path and goalSurf then
+            path, n, g, _, expanded = Search(cont, starts, r2 * W + c2, nil, goalRadius)
+        end
+        -- If the player is standing in a tiny disconnected navmesh pocket (e.g. a city courtyard,
+        -- lawn, curb, doorway, or tower terrace where Passable() was true), rescue by expanding
+        -- from nearby walkable street cells within ~33 yd instead of failing to a straight line.
+        if not path and not usedNear and (expanded or 0) < 2500 then
+            local fb = CollectNearStarts(cont, r1, c1, 8)
+            if #fb > 0 then
+                path, n, g = Search(cont, fb, r2 * W + c2, goalSurf, goalRadius)
+                if not path and goalSurf then
+                    path, n, g = Search(cont, fb, r2 * W + c2, nil, goalRadius)
+                end
+            end
+        end
         if not path then return nil end
         local pts = Pull(cont, path, n, g)
         -- end on the real spots, not the cell centres
@@ -810,8 +857,39 @@ function Nav:Plan(wp)
         local ok, _, _, z = pcall(UnitPosition, "player")
         if ok and type(z) == "number" then pz = z end
     end
+    local straight = math.sqrt((tx - px) * (tx - px) + (ty - py) * (ty - py))
     self:Request(pCont, px, py, gx, gy, function(pts)
         if self.wantWp ~= wp then return end
+        -- If Travel initially picked walking, verify against the REAL A* walking distance (or failure!)
+        -- so thin mountain/canyon walls still switch to a known flight/boat/tram automatically.
+        if not self.journey and SLG.Travel then
+            local realWalk = pts and BuildRemainingTable(pts)[1] or math.huge
+            if realWalk == math.huge or realWalk > straight * 1.8 then
+                local J2 = SLG.Travel:Plan(pCont, px, py, tCont, tx, ty, realWalk)
+                if J2 then
+                    J2.wp = wp
+                    self.journey = J2
+                    self.route = nil
+                    BumpRev()
+                    if J2.first.cont == pCont then
+                        self:Request(pCont, px, py, J2.first.x, J2.first.y, function(pts2)
+                            if self.wantWp ~= wp then return end
+                            if pts2 then
+                                self.route = { wp = wp, cont = pCont, pts = pts2, rem = BuildRemainingTable(pts2), idx = 2 }
+                                self.failed = nil
+                            else
+                                self.route = nil
+                            end
+                            BumpRev()
+                            if SLG.Pins then SLG.Pins:Layout() end
+                        end, pz)
+                    elseif SLG.Pins then
+                        SLG.Pins:Layout()
+                    end
+                    return
+                end
+            end
+        end
         if pts then
             self.route = { wp = wp, cont = pCont, pts = pts, rem = BuildRemainingTable(pts), idx = 2 }
             self.failed = nil
@@ -839,6 +917,8 @@ function Nav:Update(wp)
         if not self.onTaxi then
             self.onTaxi = true
             if SLG.Travel then SLG.Travel:TookOff(self.journey) end
+        elseif SLG.Travel and SLG.Travel.TickFlight then
+            SLG.Travel:TickFlight()
         end
         return nil
     end

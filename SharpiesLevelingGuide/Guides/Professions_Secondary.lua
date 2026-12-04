@@ -28,7 +28,7 @@ SLG:RegisterGuide({
           waypoints = { { zone = "Orgrimmar", x = 34.2, y = 84.6 } },
           actions = { { type = "skill", prof = "First Aid", maxRank = 75, text = "Learn Apprentice First Aid" } } },
 
-        { notes = { "|cSLG_WARN_1-80 SHOPPING LIST:|r Gather or buy ~150 |cSLG_LOOT_Linen Cloth|r (very cheap on AH). Auto-skips once you pass First Aid 80." },
+        { notes = { "|cSLG_WARN_1-80 SHOPPING LIST:|r Gather or buy ~150 |cSLG_LOOT_Linen Cloth|r (very cheap on AH). Auto-skips once you pass First Aid 80.", "|cSLG_OBJ_SELF-FARM (0g):|r Westfall Defias / Loch Modan Kobolds (Alliance) or Barrens Razormane Quilboars (Horde)." },
           actions = { { type = "collect", itemId = 2589, count = 150, includeBank = true, prof = "First Aid", untilSkill = 80, text = "Linen Cloth" } } },
         { notes = { "Craft |cSLG_OBJ_Linen Bandage|r (1x Linen Cloth) until First Aid 40." },
           actions = { { type = "skill", prof = "First Aid", level = 40, text = "Craft Linen Bandages to 40" } } },
@@ -51,7 +51,7 @@ SLG:RegisterGuide({
         { notes = { "Finish crafting |cSLG_OBJ_Heavy Linen Bandage|r (2x Linen Cloth) to First Aid 80." },
           actions = { { type = "skill", prof = "First Aid", level = 80, text = "Craft Heavy Linen Bandages to 80" } } },
 
-        { notes = { "|cSLG_WARN_80-150 SHOPPING LIST:|r Gather or buy ~95 |cSLG_LOOT_Wool Cloth|r." },
+        { notes = { "|cSLG_WARN_80-150 SHOPPING LIST:|r Gather or buy ~95 |cSLG_LOOT_Wool Cloth|r.", "|cSLG_OBJ_SELF-FARM (0g):|r Redridge Gnolls / Deadmines tunnel / Wetlands Mosshide Gnolls (Alliance) or Southern Barrens Bristlebacks (Horde)." },
           actions = { { type = "collect", itemId = 2592, count = 95, includeBank = true, prof = "First Aid", untilSkill = 150, text = "Wool Cloth" } } },
         { notes = { "Train |cSLG_WARN_Wool Bandage|r (at 80) and craft it to First Aid 115, then train |cSLG_WARN_Heavy Wool Bandage|r (at 115) and craft to 150.", "|cSLG_WARN_LEGACY BONUS:|r Hitting 150 First Aid unlocks Legacy Points on WoW Forever!" },
           actions = {
@@ -68,7 +68,7 @@ SLG:RegisterGuide({
           waypoints = { { zone = "Dustwallow Marsh", x = 36.5, y = 30.4 } },
           actions = { { type = "skill", prof = "First Aid", maxRank = 225, text = "Read Expert First Aid - Under Wraps" } } },
 
-        { notes = { "|cSLG_WARN_150-210 SHOPPING LIST:|r Gather or buy ~125 |cSLG_LOOT_Silk Cloth|r." },
+        { notes = { "|cSLG_WARN_150-210 SHOPPING LIST:|r Gather or buy ~125 |cSLG_LOOT_Silk Cloth|r.", "|cSLG_OBJ_SELF-FARM (0g):|r Wetlands Dragonmaw Orcs / Hillsbrad Durnholde Syndicate (L23-28), or Scarlet Monastery (L32+)." },
           actions = { { type = "collect", itemId = 4306, count = 125, includeBank = true, prof = "First Aid", untilSkill = 210, text = "Silk Cloth" } } },
         { notes = { "Train |cSLG_WARN_Silk Bandage|r at any First Aid trainer and craft to 180. Then read |cSLG_LOOT_Manual: Heavy Silk Bandage|r and craft to 210." },
           actions = {
@@ -76,7 +76,7 @@ SLG:RegisterGuide({
               { type = "skill", prof = "First Aid", level = 210, text = "Craft Heavy Silk Bandages to 210" },
           } },
 
-        { notes = { "|cSLG_WARN_210-260 SHOPPING LIST:|r Gather or buy ~120 |cSLG_LOOT_Mageweave Cloth|r." },
+        { notes = { "|cSLG_WARN_210-260 SHOPPING LIST:|r Gather or buy ~120 |cSLG_LOOT_Mageweave Cloth|r.", "|cSLG_OBJ_SELF-FARM (0g):|r Tanaris Wastewander Bandits (62, 34), Feralas Woodpaw Gnolls, or Zul'Farrak." },
           actions = { { type = "collect", itemId = 4338, count = 120, includeBank = true, prof = "First Aid", untilSkill = 260, text = "Mageweave Cloth" } } },
         { notes = { "Read |cSLG_LOOT_Manual: Mageweave Bandage|r and craft |cSLG_OBJ_Mageweave Bandage|r to First Aid 225 (also requires Character Level 35 for Artisan Triage!)." },
           actions = {
@@ -104,7 +104,7 @@ SLG:RegisterGuide({
         { notes = { "Talk to the Doctor again after Triage to learn |cSLG_WARN_Heavy Mageweave Bandage|r (at 240, or craft Mageweave to 240 first), then craft |cSLG_OBJ_Heavy Mageweave Bandage|r to First Aid 260." },
           actions = { { type = "skill", prof = "First Aid", level = 260, text = "Craft Heavy Mageweave Bandages to 260" } } },
 
-        { notes = { "|cSLG_WARN_260-300 SHOPPING LIST:|r Gather or buy ~160 |cSLG_LOOT_Runecloth|r." },
+        { notes = { "|cSLG_WARN_260-300 SHOPPING LIST:|r Gather or buy ~160 |cSLG_LOOT_Runecloth|r.", "|cSLG_OBJ_SELF-FARM (0g):|r Western Plaguelands Sorrow Hill (50, 78) / Scarlet Crusade or Azshara Blood Elves (54, 28)." },
           actions = { { type = "collect", itemId = 14047, count = 160, includeBank = true, prof = "First Aid", untilSkill = 300, text = "Runecloth" } } },
         { notes = { "Learn |cSLG_WARN_Runecloth Bandage|r (at 260) and |cSLG_WARN_Heavy Runecloth Bandage|r (at 290) from your Triage Doctor, and craft straight to |cSLG_OBJ_First Aid 300|r!" },
           actions = {
@@ -125,14 +125,26 @@ SLG.Professions:RegisterDynamicGuide({
     subgroup = "Secondary Professions (1-300)",
     minLevel = 1, maxLevel = 60,
     entries = {
-        { kind = "step", faction = "Alliance", step = {
+        { kind = "step", faction = "Alliance",
+          locs = {
+              { npc = "Stephen Ryback", zone = "Stormwind City", x = 78.2, y = 53.1 },
+              { npc = "Daryl Riknussun", zone = "Ironforge", x = 60.1, y = 36.4 },
+          },
+          step = {
             target = "Stephen Ryback",
+            trainGoal = "Learn |cSLG_WARN_Apprentice Cooking|r.",
             notes = { "Talk to |cSLG_NPC_Stephen Ryback|r in Stormwind (or |cSLG_NPC_Daryl Riknussun|r in Ironforge 60.1, 36.4) to learn |cSLG_WARN_Apprentice Cooking|r.", "|cSLG_WARN_LIVE PRICING:|r Automatically compares Fish, Meat & Clam recipes against your live AH prices (TSM/Auctionator) + bags/bank! Run |cSLG_OBJ_/slg prof refresh|r anytime." },
             waypoints = { { zone = "Stormwind City", x = 78.2, y = 53.1 } },
             actions = { { type = "skill", prof = "Cooking", maxRank = 75, text = "Learn Apprentice Cooking" } },
         } },
-        { kind = "step", faction = "Horde", step = {
+        { kind = "step", faction = "Horde",
+          locs = {
+              { npc = "Zamja", zone = "Orgrimmar", x = 57.4, y = 54.0 },
+              { npc = "Aska Mistrunner", zone = "Thunder Bluff", x = 50.7, y = 53.1 },
+          },
+          step = {
             target = "Zamja",
+            trainGoal = "Learn |cSLG_WARN_Apprentice Cooking|r.",
             notes = { "Talk to |cSLG_NPC_Zamja|r in Orgrimmar (or |cSLG_NPC_Aska Mistrunner|r in Thunder Bluff 50.7, 53.1) to learn |cSLG_WARN_Apprentice Cooking|r.", "|cSLG_WARN_LIVE PRICING:|r Automatically compares Fish, Meat & Clam recipes against your live AH prices (TSM/Auctionator) + bags/bank! Run |cSLG_OBJ_/slg prof refresh|r anytime." },
             waypoints = { { zone = "Orgrimmar", x = 57.4, y = 54.0 } },
             actions = { { type = "skill", prof = "Cooking", maxRank = 75, text = "Learn Apprentice Cooking" } },
@@ -143,8 +155,14 @@ SLG.Professions:RegisterDynamicGuide({
           options = {
               { name = "Brilliant Smallfish", crafts = 55, recipeCost = 40, recipeItem = "Recipe: Brilliant Smallfish",
                 vendor = {
-                    Alliance = { npc = "Catherine Leland", zone = "Stormwind City", x = 55.1, y = 69.8, note = "or Tansy Puddlefizz in Ironforge 48.2, 6.5" },
-                    Horde    = { npc = "Shankys", zone = "Orgrimmar", x = 70.0, y = 29.8, note = "or Lizbeth Cromwell in Undercity 81.0, 30.8" },
+                    Alliance = {
+                        { npc = "Catherine Leland", zone = "Stormwind City", x = 55.1, y = 69.8 },
+                        { npc = "Tansy Puddlefizz", zone = "Ironforge", x = 48.2, y = 6.5 },
+                    },
+                    Horde = {
+                        { npc = "Shankys", zone = "Orgrimmar", x = 70.0, y = 29.8 },
+                        { npc = "Lizbeth Cromwell", zone = "Undercity", x = 81.0, y = 30.8 },
+                    },
                 },
                 mats = { { itemId = 6291, name = "Raw Brilliant Smallfish", perCraft = 1 } } },
               { name = "Spiced Wolf Meat", crafts = 55,
@@ -156,26 +174,47 @@ SLG.Professions:RegisterDynamicGuide({
                 mats = { { itemId = 769, name = "Chunk of Boar Meat", perCraft = 1 } } },
           } },
 
-        { kind = "step", faction = "Alliance", step = {
+        { kind = "step", faction = "Alliance",
+          locs = {
+              { npc = "Stephen Ryback", zone = "Stormwind City", x = 78.2, y = 53.1 },
+              { npc = "Daryl Riknussun", zone = "Ironforge", x = 60.1, y = 36.4 },
+          },
+          step = {
             target = "Stephen Ryback",
+            trainGoal = "Train |cSLG_WARN_Journeyman Cooking (cap 150)|r.",
             notes = { "Train |cSLG_WARN_Journeyman Cooking (cap 150)|r with |cSLG_NPC_Stephen Ryback|r (Stormwind) or |cSLG_NPC_Daryl Riknussun|r (Ironforge)." },
             waypoints = { { zone = "Stormwind City", x = 78.2, y = 53.1 } },
             actions = { { type = "skill", prof = "Cooking", maxRank = 150, text = "Train Journeyman Cooking" } },
         } },
-        { kind = "step", faction = "Horde", step = {
+        { kind = "step", faction = "Horde",
+          locs = {
+              { npc = "Zamja", zone = "Orgrimmar", x = 57.4, y = 54.0 },
+              { npc = "Aska Mistrunner", zone = "Thunder Bluff", x = 50.7, y = 53.1 },
+          },
+          step = {
             target = "Zamja",
+            trainGoal = "Train |cSLG_WARN_Journeyman Cooking (cap 150)|r.",
             notes = { "Train |cSLG_WARN_Journeyman Cooking (cap 150)|r with |cSLG_NPC_Zamja|r (Orgrimmar) or |cSLG_NPC_Aska Mistrunner|r (Thunder Bluff)." },
             waypoints = { { zone = "Orgrimmar", x = 57.4, y = 54.0 } },
             actions = { { type = "skill", prof = "Cooking", maxRank = 150, text = "Train Journeyman Cooking" } },
         } },
 
-        { kind = "bracket", fromSkill = 50, toSkill = 100,
+        { kind = "bracket", fromSkill = 50, toSkill = 100, charLvl = { 10, 20 },
           headerNote = "|cSLG_WARN_BRACKET 50-100 (JOURNEYMAN):|r",
+          recipes = {
+              { kind = "drop", name = "Recipe: Savory Deviate Delight", skill = 85, itemId = 6661, source = "The Barrens World Drop / AH Watch", note = "Pirate/Ninja transform!" },
+          },
           options = {
               { name = "Longjaw Mud Snapper", crafts = 60, recipeCost = 400, recipeItem = "Recipe: Longjaw Mud Snapper",
                 vendor = {
-                    Alliance = { npc = "Catherine Leland", zone = "Stormwind City", x = 55.1, y = 69.8, note = "or Tansy Puddlefizz in Ironforge 48.2, 6.5" },
-                    Horde    = { npc = "Shankys", zone = "Orgrimmar", x = 70.0, y = 29.8, note = "or Lizbeth Cromwell in Undercity 81.0, 30.8" },
+                    Alliance = {
+                        { npc = "Catherine Leland", zone = "Stormwind City", x = 55.1, y = 69.8 },
+                        { npc = "Tansy Puddlefizz", zone = "Ironforge", x = 48.2, y = 6.5 },
+                    },
+                    Horde = {
+                        { npc = "Shankys", zone = "Orgrimmar", x = 70.0, y = 29.8 },
+                        { npc = "Lizbeth Cromwell", zone = "Undercity", x = 81.0, y = 30.8 },
+                    },
                 },
                 mats = { { itemId = 6289, name = "Raw Longjaw Mud Snapper", perCraft = 1 } } },
               { name = "Smoked Bear Meat", crafts = 60,
@@ -194,8 +233,11 @@ SLG.Professions:RegisterDynamicGuide({
           options = {
               { name = "Bristle Whisker Catfish", crafts = 60, recipeCost = 1200, recipeItem = "Recipe: Bristle Whisker Catfish",
                 vendor = {
-                    Alliance = { npc = "Harold Riggs", zone = "Wetlands", x = 8.1, y = 58.6, note = "or Laird in Darkshore 36.8, 44.3" },
-                    Horde    = { npc = "Kilxx", zone = "The Barrens", x = 62.8, y = 38.2, note = "Ratchet docks" },
+                    Alliance = {
+                        { npc = "Harold Riggs", zone = "Wetlands", x = 8.1, y = 58.6 },
+                        { npc = "Laird", zone = "Darkshore", x = 36.8, y = 44.3 },
+                    },
+                    Horde = { npc = "Kilxx", zone = "The Barrens", x = 62.8, y = 38.2, note = "Ratchet docks" },
                 },
                 mats = { { itemId = 6308, name = "Raw Bristle Whisker Catfish", perCraft = 1 } } },
               { name = "Lean Wolf Steak", crafts = 60,
@@ -240,8 +282,13 @@ SLG.Professions:RegisterDynamicGuide({
                 } },
           } },
 
-        { kind = "bracket", fromSkill = 175, toSkill = 225,
+        { kind = "bracket", fromSkill = 175, toSkill = 225, charLvl = { 30, 40 },
           headerNote = "|cSLG_WARN_BRACKET 175-225 (EXPERT -> ARTISAN):|r",
+          recipes = {
+              { kind = "vendor", faction = "Alliance", name = "Recipe: Roast Raptor", skill = 175, itemId = 12228, npc = "Corporal Bluth", zone = "Stranglethorn Vale", x = 38.0, y = 3.0 },
+              { kind = "vendor", faction = "Horde",    name = "Recipe: Roast Raptor", skill = 175, itemId = 12228, npc = "Nerrist", zone = "Stranglethorn Vale", x = 32.7, y = 29.2 },
+              { kind = "vendor", name = "Recipe: Mithril Head Trout", skill = 175, itemId = 17062, npc = "Kelsey Yance", zone = "Stranglethorn Vale", x = 28.2, y = 74.3 },
+          },
           options = {
               { name = "Mithril Head Trout", crafts = 65, recipeCost = 2200, recipeItem = "Recipe: Mithril Head Trout",
                 vendor = { npc = "Kelsey Yance", zone = "Stranglethorn Vale", x = 28.2, y = 74.3, note = "Booty Bay neutral vendor" },
@@ -280,8 +327,13 @@ SLG.Professions:RegisterDynamicGuide({
             },
         } },
 
-        { kind = "bracket", fromSkill = 225, toSkill = 285,
+        { kind = "bracket", fromSkill = 225, toSkill = 285, charLvl = { 40, 54 },
           headerNote = "|cSLG_WARN_BRACKET 225-285 (ARTISAN):|r",
+          recipes = {
+              { kind = "vendor", name = "Recipe: Monster Omelet", skill = 225, itemId = 16110, npc = "Himmik", zone = "Winterspring", x = 61.3, y = 39.1, note = "+12 Sta/+12 Spi food!" },
+              { kind = "vendor", name = "Recipe: Grilled Squid", skill = 240, itemId = 13942, npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "+10 Agi raid food!" },
+              { kind = "vendor", name = "Recipe: Nightfin Soup", skill = 250, itemId = 13945, npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "+8 mp5 caster food!" },
+          },
           options = {
               { name = "Spotted Yellowtail", crafts = 80, recipeCost = 16000, recipeItem = "Recipe: Spotted Yellowtail",
                 vendor = { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "Steamwheedle Port (also sells Sunscale & Nightfin!)" },
@@ -298,17 +350,39 @@ SLG.Professions:RegisterDynamicGuide({
                 } },
           } },
 
-        { kind = "bracket", fromSkill = 285, toSkill = 300,
+        { kind = "bracket", fromSkill = 285, toSkill = 300, charLvl = { 54, 60 },
           headerNote = "|cSLG_WARN_BRACKET 285-300 (FINAL PUSH TO 300!):|r",
+          recipes = {
+              { kind = "vendor", name = "Recipe: Smoked Desert Dumplings", skill = 285, itemId = 20452, npc = "Calandrath", zone = "Silithus", x = 51.8, y = 39.1, note = "+20 Str BiS melee food!" },
+              { kind = "drop", name = "Recipe: Runn Tum Tuber Surprise", skill = 275, itemId = 18267, source = "Pusillin (Dire Maul East)", note = "+10 Int caster food!" },
+          },
           options = {
               { name = "Nightfin Soup", crafts = 25, recipeCost = 20000, recipeItem = "Recipe: Nightfin Soup",
-                vendor = { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "Steamwheedle Port (or Vivianna/Sheendra in Feralas)" },
+                vendor = {
+                    Alliance = {
+                        { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1 },
+                        { npc = "Vivianna", zone = "Feralas", x = 31.3, y = 43.5 },
+                    },
+                    Horde = {
+                        { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1 },
+                        { npc = "Sheendra Tallgrass", zone = "Feralas", x = 74.5, y = 42.8 },
+                    },
+                },
                 mats = {
                     { itemId = 13759, name = "Raw Nightfin Snapper", perCraft = 1 },
                     { itemId = 159,   name = "Refreshing Spring Water", perCraft = 1, vendorCost = 5 },
                 } },
               { name = "Poached Sunscale Salmon", crafts = 25, recipeCost = 20000, recipeItem = "Recipe: Poached Sunscale Salmon",
-                vendor = { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "Steamwheedle Port (or Vivianna/Sheendra in Feralas)" },
+                vendor = {
+                    Alliance = {
+                        { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1 },
+                        { npc = "Vivianna", zone = "Feralas", x = 31.3, y = 43.5 },
+                    },
+                    Horde = {
+                        { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1 },
+                        { npc = "Sheendra Tallgrass", zone = "Feralas", x = 74.5, y = 42.8 },
+                    },
+                },
                 mats = { { itemId = 13760, name = "Raw Sunscale Salmon", perCraft = 1 } } },
               { name = "Mightfish Steak", crafts = 25,
                 mats = {
