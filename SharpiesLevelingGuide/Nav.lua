@@ -17,7 +17,7 @@ local TILE = 1600 / 3
 local UNIT = TILE / 128
 local ORIGIN = 32 * TILE
 local W = 8192                   -- cells per continent row (64 tiles x 128)
-local COST = { [1] = 1.0, [2] = 1.3, [3] = 2.0, [4] = 0.8, [5] = 2.0, [6] = 40 }
+local COST = { [1] = 1.0, [2] = 1.3, [3] = 4.5, [4] = 0.8, [5] = 2.0, [6] = 40 }
 local MIN_COST = 0.8
 local DEFAULT_ROAD = 0.8    -- road cost vs open ground 1.0: a route walks up to 25% further to stay on a road
 
@@ -652,8 +652,64 @@ local function CollectNearStarts(cont, cr, cc, rad)
     return out
 end
 
+-- Choose the most likely surface on a stacked cell when exact Z height isn't known:
+--  * swimming: prefer water or the lowest walkable surface (e.g. inside a canal or under a bridge)
+--  * underground (a walkable floor sits strictly below S.ground, e.g. Ironforge / mines): highest floor below S.ground
+--  * otherwise (bridges, canal banks, docks, multi-floor streets): highest non-wall dry surface
+local function PickPreferredSurface(S, swimming)
+    local ns = min(#S / 2, MAXS)
+    if ns <= 0 then return nil end
+    if swimming then
+        local bestSwim, bestSwimZ = nil, math.huge
+        local bestLow, bestLowZ = nil, math.huge
+        for k = 1, ns do
+            local cls = S[2 * k]
+            local z = S[2 * k - 1]
+            if COST[cls] and cls ~= 6 then
+                if (cls == 3 or cls == 2) and z < bestSwimZ then
+                    bestSwim, bestSwimZ = k, z
+                end
+                if z < bestLowZ then
+                    bestLow, bestLowZ = k, z
+                end
+            end
+        end
+        return bestSwim or bestLow
+    end
+    -- Underground city / mine below open terrain (S.ground sits above the walkable floor)
+    local gi = S.ground
+    if gi then
+        local gz, bestUnder = S[2 * gi - 1], nil
+        for k = 1, ns do
+            local cls = S[2 * k]
+            if k ~= gi and COST[cls] and cls ~= 6 and S[2 * k - 1] < gz - 3
+                and (not bestUnder or S[2 * k - 1] > S[2 * bestUnder - 1])
+            then
+                bestUnder = k
+            end
+        end
+        if bestUnder then return bestUnder end
+    end
+    -- Bridge / elevated street / canal bank: highest dry non-wall surface
+    local bestDry, bestDryZ = nil, -math.huge
+    local bestAny, bestAnyZ = nil, -math.huge
+    for k = 1, ns do
+        local cls = S[2 * k]
+        local z = S[2 * k - 1]
+        if COST[cls] and cls ~= 6 then
+            if cls ~= 3 and z > bestDryZ then
+                bestDry, bestDryZ = k, z
+            end
+            if z > bestAnyZ then
+                bestAny, bestAnyZ = k, z
+            end
+        end
+    end
+    return bestDry or bestAny
+end
+
 -- the work of one route, as a coroutine: points { {X, Y}, ... } from start to goal, or nil
-local function RouteJob(cont, sx, sy, tx, ty, sz)
+local function RouteJob(cont, sx, sy, tx, ty, sz, swimming)
     UseRoadCost()
     return coroutine.create(function()
         local r1, c1 = ToCell(sx, sy)
@@ -661,6 +717,7 @@ local function RouteJob(cont, sx, sy, tx, ty, sz)
         -- a start on ground you can't stand on (a leg from a cliffside camp): every walkable cell around it is a start
         local usedNear = false
         local starts = {}
+        local allStarts = nil
         if not Passable(cont, r1, c1) then
             starts = CollectNearStarts(cont, r1, c1, 8)
             usedNear = true
@@ -671,7 +728,8 @@ local function RouteJob(cont, sx, sy, tx, ty, sz)
         local goalRadius
         if not Passable(cont, r2, c2) then goalRadius = 8 end
         if not r1 then return nil end
-        -- start on every surface of the start cell, or only the one at your height when the game says it
+        -- start on the player's height surface when known, or the preferred bridge/city surface
+        -- (with automatic fallback to all surfaces if that surface is disconnected!)
         if not usedNear then
             local cell = r1 * W + c1
             if Cell(cont, r1, c1) == LAYERED then
@@ -683,31 +741,40 @@ local function RouteJob(cont, sx, sy, tx, ty, sz)
                         if sz and abs(S[2 * k - 1] - sz) < bd then best, bd = cell * MAXS + k - 1, abs(S[2 * k - 1] - sz) end
                     end
                 end
-                if best and bd < 6 then starts = { best } end
+                if best and bd < 6 then
+                    allStarts = starts
+                    starts = { best }
+                elseif #starts > 1 then
+                    local pref = PickPreferredSurface(S, swimming)
+                    if pref then
+                        allStarts = starts
+                        starts = { cell * MAXS + pref - 1 }
+                    end
+                end
             else
                 starts[1] = cell * MAXS
             end
         end
         if #starts == 0 then return nil end
-        -- a target with floors under the open ground (a mine under a hill, a city in a mountain) is on the highest of
-        -- them, not on the hillside above; when that can't be reached, any surface will do
+        -- on stacked target cells, aim for the underground floor below terrain (cities/mines)
+        -- or the elevated dry bank/bridge above water (canals/docks); fall back to any surface if unreachable
         local goalSurf
         if Cell(cont, r2, c2) == LAYERED then
             local S = Surfaces(cont, r2, c2)
-            local gi = S.ground
-            if gi then
-                local gz, best = S[2 * gi - 1], nil
-                for k = 1, min(#S / 2, MAXS) do
-                    if k ~= gi and COST[S[2 * k]] and S[2 * k - 1] < gz - 3 and (not best or S[2 * k - 1] > S[2 * best - 1]) then
-                        best = k
-                    end
-                end
-                if best then goalSurf = best - 1 end
-            end
+            local pref = PickPreferredSurface(S, false)
+            if pref then goalSurf = pref - 1 end
         end
         local path, n, g, _, expanded = Search(cont, starts, r2 * W + c2, goalSurf, goalRadius)
         if not path and goalSurf then
             path, n, g, _, expanded = Search(cont, starts, r2 * W + c2, nil, goalRadius)
+        end
+        -- If our preferred start surface couldn't reach the goal (e.g. player is actually on a different floor
+        -- of Undercity or above Ironforge mountain), retry from every walkable surface on the start cell!
+        if not path and allStarts and #allStarts > #starts then
+            path, n, g, _, expanded = Search(cont, allStarts, r2 * W + c2, goalSurf, goalRadius)
+            if not path and goalSurf then
+                path, n, g, _, expanded = Search(cont, allStarts, r2 * W + c2, nil, goalRadius)
+            end
         end
         -- If the player is standing in a tiny disconnected navmesh pocket (e.g. a city courtyard,
         -- lawn, curb, doorway, or tower terrace where Passable() was true), rescue by expanding
@@ -731,9 +798,9 @@ local function RouteJob(cont, sx, sy, tx, ty, sz)
 end
 
 -- cb(points) with points = { {X, Y}, ... } from start to goal, or nil
-function Nav:Request(cont, sx, sy, tx, ty, cb, sz)
+function Nav:Request(cont, sx, sy, tx, ty, cb, sz, swimming)
     if not self:HasContinent(cont) then cb(nil); return end
-    self.job = { co = RouteJob(cont, sx, sy, tx, ty, sz), cb = cb }
+    self.job = { co = RouteJob(cont, sx, sy, tx, ty, sz, swimming), cb = cb }
     runner:Show()
 end
 
@@ -855,8 +922,9 @@ function Nav:Plan(wp)
     local pz
     if UnitPosition then
         local ok, _, _, z = pcall(UnitPosition, "player")
-        if ok and type(z) == "number" then pz = z end
+        if ok and type(z) == "number" and z ~= 0 then pz = z end
     end
+    local swimming = (IsSwimming and IsSwimming()) and true or false
     local straight = math.sqrt((tx - px) * (tx - px) + (ty - py) * (ty - py))
     self:Request(pCont, px, py, gx, gy, function(pts)
         if self.wantWp ~= wp then return end
@@ -882,7 +950,7 @@ function Nav:Plan(wp)
                             end
                             BumpRev()
                             if SLG.Pins then SLG.Pins:Layout() end
-                        end, pz)
+                        end, pz, swimming)
                     elseif SLG.Pins then
                         SLG.Pins:Layout()
                     end
@@ -900,7 +968,7 @@ function Nav:Plan(wp)
         end
         BumpRev()
         if SLG.Pins then SLG.Pins:Layout() end
-    end, pz)
+    end, pz, swimming)
 end
 
 -- called by the arrow ~20 times a second: moves along the route, replans when off it.

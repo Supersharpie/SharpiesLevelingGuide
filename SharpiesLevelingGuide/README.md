@@ -2,7 +2,7 @@
 
 A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 
-**Version 1.2.0** · WoW Forever only · English
+**Version 1.3.0** · WoW Forever only · English
 
 ## What it does
 
@@ -15,7 +15,7 @@ A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 - **Flights, boats, zeppelins, the tram and portals** when they beat walking. Only flight paths you know are used, and the guide picks your flight at the flight master.
 - **Map pins** for the current step's camps and the next steps.
 - **Auto accept, turn-in and training**. It trains only the spells the route needs. Hold **Shift** to do it yourself.
-- **Quest Item Bar** for usable quest items.
+- **Quest Item Bar** for usable quest items, plus a **HUD opacity slider** and a **keybind to target the current step's NPC or mob** (in Options or ESC → Key Bindings → Sharpie's Leveling Guide).
 - **Works with Sharpie's Gear Judge**: it picks the quest reward that is your best upgrade.
 
 ## Install
@@ -31,6 +31,7 @@ Install it with the CurseForge app, or unzip it into `World of Warcraft\_forever
 |---|---|
 | `/slg` | Show or hide the guide |
 | `/slg options` | Options and profiles |
+| `/slg opacity 20-100` | Set HUD transparency |
 | `/slg comp` | Completionist chapters |
 | `/slg prof` (`refresh`, `mode`) | Profession guides (re-price AH routes / toggle As You Go vs AH Power) |
 | `/slg shop` | Toggle the 1-click Profession Shopping List |

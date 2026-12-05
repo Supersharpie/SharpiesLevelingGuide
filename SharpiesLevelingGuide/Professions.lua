@@ -261,6 +261,54 @@ function Prof:ToggleMode(explicit)
     if SLG.UI then SLG.UI:UpdateHeader() end
 end
 
+local ZONE_MOB_LEVELS = {
+    ["Elwynn Forest"] = { 1, 12 }, ["Dun Morogh"] = { 1, 12 }, ["Teldrassil"] = { 1, 12 },
+    ["Durotar"] = { 1, 12 }, ["Mulgore"] = { 1, 12 }, ["Tirisfal Glades"] = { 1, 12 },
+    ["Westfall"] = { 10, 20 }, ["Loch Modan"] = { 10, 20 }, ["Darkshore"] = { 10, 20 },
+    ["The Barrens"] = { 10, 25 }, ["Silverpine Forest"] = { 10, 20 },
+    ["Redridge Mountains"] = { 15, 25 }, ["Stonetalon Mountains"] = { 15, 27 },
+    ["Ashenvale"] = { 18, 30 }, ["Duskwood"] = { 18, 30 }, ["Wetlands"] = { 20, 30 },
+    ["Hillsbrad Foothills"] = { 20, 30 }, ["Thousand Needles"] = { 25, 35 },
+    ["Alterac Mountains"] = { 30, 40 }, ["Arathi Highlands"] = { 30, 40 },
+    ["Desolace"] = { 30, 40 }, ["Stranglethorn Vale"] = { 30, 45 },
+    ["Dustwallow Marsh"] = { 35, 45 }, ["Badlands"] = { 35, 45 },
+    ["Swamp of Sorrows"] = { 35, 45 }, ["Feralas"] = { 40, 50 },
+    ["Tanaris"] = { 40, 50 }, ["The Hinterlands"] = { 40, 50 },
+    ["Searing Gorge"] = { 43, 50 }, ["Azshara"] = { 48, 55 },
+    ["Felwood"] = { 48, 55 }, ["Un'Goro Crater"] = { 48, 55 },
+    ["Burning Steppes"] = { 50, 58 }, ["Western Plaguelands"] = { 51, 58 },
+    ["Eastern Plaguelands"] = { 53, 60 }, ["Winterspring"] = { 53, 60 },
+    ["Silithus"] = { 55, 60 }, ["Moonglade"] = { 50, 60 },
+}
+
+local function FormatFarmLevelTag(farm, playerLvl)
+    if not farm then return "", nil, nil end
+    local lo, hi
+    if type(farm.lvl) == "table" then
+        lo, hi = farm.lvl[1], farm.lvl[2]
+    elseif farm.note then
+        local a, b = string.match(farm.note, "L(%d+)%-(%d+)")
+        if a and b then lo, hi = tonumber(a), tonumber(b) end
+    end
+    if not lo and farm.zone and ZONE_MOB_LEVELS[farm.zone] then
+        lo, hi = ZONE_MOB_LEVELS[farm.zone][1], ZONE_MOB_LEVELS[farm.zone][2]
+    end
+    if not lo then return "", nil, nil end
+    hi = hi or lo
+    local p = playerLvl or 1
+    local col
+    if p >= hi + 3 then
+        col = "|cff44dd66" -- easy green
+    elseif p >= lo - 1 then
+        col = "|cffffd040" -- on-level yellow
+    elseif p >= lo - 4 then
+        col = "|cffff8833" -- tough orange
+    else
+        col = "|cffff4444" -- high-level red
+    end
+    return string.format("%sL%d-%d|r", col, lo, hi), lo, hi
+end
+
 local function ResolveSpellTokens(str)
     if not str or not string.find(str, "{spell:", 1, true) then return str end
     return (string.gsub(str, "{spell:(%d+)|([^}]+)}", function(idStr, fallback)
@@ -310,6 +358,7 @@ function Prof:PickClosestLocation(spec, faction)
     end
 
     local bestIdx, bestScore = 1, math.huge
+    local scored = {}
     for i, cand in ipairs(list) do
         local score = 2000000 + i
         if cand.zone and cand.x and cand.y and SLG.MapData and SLG.MapData.GetWaypointWorldPos then
@@ -325,18 +374,22 @@ function Prof:PickClosestLocation(spec, faction)
                 score = 50000 + i
             end
         end
+        scored[i] = { cand = cand, score = score, idx = i }
         if score < bestScore then
             bestScore = score
             bestIdx = i
         end
     end
 
-    local best = list[bestIdx]
+    table.sort(scored, function(a, b)
+        if a.score ~= b.score then return a.score < b.score end
+        return a.idx < b.idx
+    end)
+
+    local best = scored[1].cand
     local alts = {}
-    for i, cand in ipairs(list) do
-        if i ~= bestIdx then
-            table.insert(alts, cand)
-        end
+    for i = 2, #scored do
+        table.insert(alts, scored[i].cand)
     end
     return best, alts
 end
@@ -804,26 +857,54 @@ function Prof:CompileGuide(def)
                     end
                 end
 
-                -- Optional 0g self-farm guidance + live waypoint whenever the player still needs mats
-                local farm = opt.farm or entry.farm
-                if farm and farm[faction] then farm = farm[faction] end
+                -- Optional 0g self-farm guidance + auto-pick closest farm spot (plus clickable nearby alt farm pins!)
+                local bestFarm, altFarms = self:PickClosestLocation(opt.farm or entry.farm, faction)
                 local stepWaypoints = nil
-                if farm and best.buyCost > 0 then
-                    if farm.note then
-                        table.insert(notes, "|cSLG_OBJ_SELF-FARM (0g):|r " .. farm.note)
+                local allPins = nil
+                if bestFarm and best.buyCost > 0 then
+                    local altFarmNames = {}
+                    for i = 1, math.min(2, altFarms and #altFarms or 0) do
+                        local af = altFarms[i]
+                        table.insert(altFarmNames, af.short and (af.zone .. " (" .. af.short .. ")") or af.zone)
                     end
-                    if farm.zone and farm.x and farm.y then
-                        stepWaypoints = { { zone = farm.zone, x = farm.x, y = farm.y, radius = farm.radius or 45 } }
-                        if recipePins then
-                            table.insert(recipePins, 1, {
+                    local altSuffix = (#altFarmNames > 0) and (" · Alts: " .. table.concat(altFarmNames, ", ")) or ""
+                    if bestFarm.note then
+                        table.insert(notes, string.format("|cSLG_OBJ_SELF-FARM (0g, nearest):|r %s (%.1f, %.1f) — %s%s",
+                            bestFarm.zone or "", bestFarm.x or 0, bestFarm.y or 0, bestFarm.note, altSuffix))
+                    end
+                    if bestFarm.zone and bestFarm.x and bestFarm.y then
+                        stepWaypoints = { { zone = bestFarm.zone, x = bestFarm.x, y = bestFarm.y, radius = bestFarm.radius or 50 } }
+                        local function buildFarmPin(fm, isDef)
+                            local lvlTag, lo, hi = FormatFarmLevelTag(fm, playerLvl)
+                            local namePart = fm.short and (fm.zone .. " (" .. fm.short .. ")") or fm.zone
+                            local lbl = (lvlTag ~= "") and (lvlTag .. " " .. namePart) or ("Farm · " .. namePart)
+                            return {
                                 npc = nil,
-                                zone = farm.zone,
-                                x = farm.x,
-                                y = farm.y,
-                                radius = farm.radius or 45,
-                                label = "Self-Farm · " .. farm.zone,
-                                isDefault = true,
-                            })
+                                zone = fm.zone,
+                                x = fm.x,
+                                y = fm.y,
+                                radius = fm.radius or 50,
+                                label = lbl,
+                                mobMin = lo,
+                                mobMax = hi,
+                                note = fm.note,
+                                isDefault = isDef and true or nil,
+                            }
+                        end
+                        allPins = { buildFarmPin(bestFarm, true) }
+                        for i = 1, math.min(2, altFarms and #altFarms or 0) do
+                            local af = altFarms[i]
+                            if af.zone and af.x and af.y then
+                                table.insert(allPins, buildFarmPin(af, false))
+                            end
+                        end
+                    end
+                end
+                if recipePins and #recipePins > 0 then
+                    allPins = allPins or {}
+                    for _, rp in ipairs(recipePins) do
+                        if #allPins < 4 then
+                            table.insert(allPins, rp)
                         end
                     end
                 end
@@ -856,8 +937,8 @@ function Prof:CompileGuide(def)
                     shopMats = shopMats,
                     craftableNow = best.craftableNow or 0,
                     produces = prodInfo,
-                    altLocations = recipePins,
-                    _selectedLocKey = (stepWaypoints and recipePins) and ("farm:" .. stepWaypoints[1].zone) or nil,
+                    altLocations = allPins,
+                    _selectedLocKey = (stepWaypoints and allPins) and ("farm:" .. stepWaypoints[1].zone) or nil,
                 })
             end
         end

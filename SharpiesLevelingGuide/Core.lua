@@ -7,7 +7,13 @@ local addonName, SLG = ...
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.2.0"
+SLG.VERSION = "1.3.0"
+
+-- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
+_G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"
+_G["BINDING_NAME_CLICK SLG_TargetButton:LeftButton"] = "Target Current Step NPC / Mob"
+_G["BINDING_NAME_CLICK SLG_ActionButton:LeftButton"] = "Use Current Step Action Button"
+_G.BINDING_NAME_SLG_NEXT_STEP = "Next / Skip Step"
 SLG.Guides = {}          -- ordered list of registered guide tables
 SLG.GuidesById = {}      -- id -> guide table
 SLG.GuidesByName = {}    -- name -> guide table
@@ -109,6 +115,7 @@ local DEFAULT_PROFILE = {
     itemBarScanBags = false,
     arrowScale = 1.0,
     hudScale = 1.0,
+    hudAlpha = 1.0,
     itemBarScale = 1.0,
     autoAccept = true,
     autoTurnIn = true,
@@ -318,6 +325,7 @@ function SLG:ApplyProfileSettings()
             f:SetPoint(pt[1], UIParent, pt[3], pt[4], pt[5])
             f:SetScale(SLG_DB.hudScale or 1.0)
         end
+        if self.UI.ApplyOpacity then self.UI:ApplyOpacity() end
         self.UI:RefreshVisibility()
         self.UI:UpdateHeader()
         if self.UI.RefreshUpcoming then self.UI:RefreshUpcoming() end
@@ -608,6 +616,19 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
         SLG_DB.locked = not SLG_DB.locked
         SLG:Print("Frames " .. (SLG_DB.locked and "|cffffcc00LOCKED|r" or "|cff00ff00UNLOCKED|r"))
         if SLG.UI then SLG.UI:UpdateHeader() end
+    elseif cmd == "opacity" or cmd == "alpha" then
+        local v = tonumber(string.match(raw or "", "^%s*%S+%s+(%S+)"))
+        if v then
+            if v > 1 then v = v / 100 end
+            v = math.max(0.20, math.min(1.0, math.floor(v * 20 + 0.5) / 20))
+            SLG_DB.hudAlpha = v
+            if SLG.UI and SLG.UI.ApplyOpacity then SLG.UI:ApplyOpacity() end
+            if SLG.Options and SLG.Options.frame and SLG.Options.frame:IsShown() then SLG.Options:Refresh() end
+            SLG:Print(string.format("HUD opacity set to |cff00ff00%d%%|r.", math.floor(v * 100 + 0.5)))
+        else
+            SLG:Print(string.format("HUD opacity: |cffffff00%d%%|r. Use |cffffff00/slg opacity <20-100>|r or adjust the slider in |cffffff00/slg options|r.",
+                math.floor((SLG_DB.hudAlpha or 1.0) * 100 + 0.5)))
+        end
     elseif cmd == "skip" or cmd == "next" then
         if SLG.Engine then SLG.Engine:AdvanceStep(true) end
     elseif cmd == "prev" or cmd == "back" then
@@ -670,7 +691,7 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
             SLG.Options:Toggle(cmd == "profiles" or cmd == "profile")
         end
     else
-        SLG:Print("Commands: |cffffff00/slg|r (toggle), |cffffff00options|r, |cffffff00profiles|r, |cffffff00prof [refresh|shop]|r, |cffffff00shop|r, |cffffff00swap|r, |cffffff00upcoming|r, |cffffff00itembar [test]|r, |cffffff00comp|r, |cffffff00show|r, |cffffff00hide|r, |cffffff00arrow|r, |cffffff00pins|r, |cffffff00route|r, |cffffff00marker|r, |cffffff00nav|r, |cffffff00travel|r, |cffffff00roads|r, |cffffff00minimap|r, |cffffff00auto|r, |cffffff00lock|r, |cffffff00skip|r, |cffffff00prev|r, |cffffff00reset|r")
+        SLG:Print("Commands: |cffffff00/slg|r (toggle), |cffffff00options|r, |cffffff00opacity <20-100>|r, |cffffff00profiles|r, |cffffff00prof [refresh|shop]|r, |cffffff00shop|r, |cffffff00swap|r, |cffffff00upcoming|r, |cffffff00itembar [test]|r, |cffffff00comp|r, |cffffff00show|r, |cffffff00hide|r, |cffffff00arrow|r, |cffffff00pins|r, |cffffff00route|r, |cffffff00marker|r, |cffffff00nav|r, |cffffff00travel|r, |cffffff00roads|r, |cffffff00minimap|r, |cffffff00auto|r, |cffffff00lock|r, |cffffff00skip|r, |cffffff00prev|r, |cffffff00reset|r")
     end
 end
 

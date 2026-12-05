@@ -152,6 +152,18 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "bracket", fromSkill = 1, toSkill = 50,
           headerNote = "|cSLG_WARN_BRACKET 1-50 (APPRENTICE):|r Cooked Well Fed food grants |cSLG_OBJ_+5% Kill XP|r on WoW Forever!",
+          farm = {
+              Alliance = {
+                  { zone = "Elwynn Forest", x = 46.0, y = 62.0, radius = 55, short = "Crystal Lake/Wolves", note = "Fish Brilliant Smallfish in Crystal Lake or hunt Elwynn Wolves/Boars!" },
+                  { zone = "Dun Morogh", x = 52.0, y = 48.0, radius = 55, short = "Boars/Wolves", note = "Kharanos Boars & Wolves + Iceflow Lake fishing!" },
+                  { zone = "Darkshore", x = 38.0, y = 44.0, radius = 55, short = "Auberdine Coast", note = "Fish Brilliant Smallfish right off Auberdine docks (Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "Durotar", x = 54.0, y = 44.0, radius = 55, short = "Boars/Coast", note = "Durotar Boars & Sen'jin coast Smallfish!" },
+                  { zone = "Tirisfal Glades", x = 54.0, y = 52.0, radius = 55, short = "Brightwater Lake", note = "Fish Brilliant Smallfish in Brightwater Lake (EK)!" },
+                  { zone = "Mulgore", x = 51.4, y = 54.0, radius = 55, short = "Wolves/Lake", note = "Stonebull Lake fishing & Mulgore Wolves!" },
+              },
+          },
           options = {
               { name = "Brilliant Smallfish", crafts = 55, recipeCost = 40, recipeItem = "Recipe: Brilliant Smallfish",
                 vendor = {
@@ -201,6 +213,19 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "bracket", fromSkill = 50, toSkill = 100, charLvl = { 10, 20 },
           headerNote = "|cSLG_WARN_BRACKET 50-100 (JOURNEYMAN):|r",
+          farm = {
+              Alliance = {
+                  { zone = "Loch Modan", x = 40.8, y = 52.5, radius = 55, short = "The Loch", note = "Fish Longjaw Mud Snapper in The Loch & hunt Loch Bears!" },
+                  { zone = "Redridge Mountains", x = 27.1, y = 48.6, radius = 55, short = "Lake Everstill", note = "Fish Longjaw Mud Snapper right in Lake Everstill!" },
+                  { zone = "Westfall", x = 32.0, y = 44.0, radius = 55, short = "Coast/Coyotes", note = "Westfall Coyotes & coastal Clams/Snapper!" },
+                  { zone = "Darkshore", x = 38.0, y = 44.0, radius = 55, short = "Coast/Bears", note = "Darkshore Bears & coastal fishing (Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "The Barrens", x = 52.0, y = 42.0, radius = 55, short = "Oasis", note = "Fish Longjaw Mud Snapper in Barrens Oases!" },
+                  { zone = "Silverpine Forest", x = 44.0, y = 44.0, radius = 55, short = "Bears/Lake", note = "Silverpine Bears & Lordamere Lake fishing (EK)!" },
+                  { zone = "Hillsbrad Foothills", x = 48.0, y = 52.0, radius = 55, short = "Bears/River", note = "Hillsbrad Bears & river Snapper (EK)!" },
+              },
+          },
           recipes = {
               { kind = "drop", name = "Recipe: Savory Deviate Delight", skill = 85, itemId = 6661, source = "The Barrens World Drop / AH Watch", note = "Pirate/Ninja transform!" },
           },
@@ -230,6 +255,12 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "bracket", fromSkill = 100, toSkill = 150,
           headerNote = "|cSLG_WARN_BRACKET 100-150 (JOURNEYMAN -> EXPERT):|r",
+          farm = {
+              { zone = "Wetlands", x = 24.0, y = 48.0, radius = 55, short = "River/Coast", note = "Fish Bristle Whisker Catfish along Wetlands rivers (EK)!" },
+              { zone = "Hillsbrad Foothills", x = 52.0, y = 54.0, radius = 55, short = "River/Bears", note = "Fish Bristle Whisker Catfish & hunt Hillsbrad Bears (EK)!" },
+              { zone = "Ashenvale", x = 47.6, y = 44.6, radius = 55, short = "River/Bears", note = "Fish Catfish in Falfarren River & hunt Ashenvale Bears (Kalimdor)!" },
+              { zone = "Duskwood", x = 45.4, y = 59.6, radius = 55, short = "Wolves", note = "Hunt Duskwood Wolves for Lean Wolf Flank (EK)!" },
+          },
           options = {
               { name = "Bristle Whisker Catfish", crafts = 60, recipeCost = 1200, recipeItem = "Recipe: Bristle Whisker Catfish",
                 vendor = {
@@ -284,6 +315,12 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "bracket", fromSkill = 175, toSkill = 225, charLvl = { 30, 40 },
           headerNote = "|cSLG_WARN_BRACKET 175-225 (EXPERT -> ARTISAN):|r",
+          farm = {
+              { zone = "Stranglethorn Vale", x = 34.0, y = 32.0, radius = 55, short = "Raptors/Tigers", note = "Hunt STV Raptors & Tigers or fish Mithril Head Trout (EK)!" },
+              { zone = "Arathi Highlands", x = 52.0, y = 52.0, radius = 55, short = "Raptors", note = "Hunt Highland Raptors for Raptor Flesh (EK)!" },
+              { zone = "Dustwallow Marsh", x = 48.0, y = 46.0, radius = 55, short = "Spiders/Raptors", note = "Hunt Marsh Spiders & Raptors (Kalimdor)!" },
+              { zone = "The Hinterlands", x = 44.6, y = 65.4, radius = 55, short = "Trout/Wolves", note = "Fish Mithril Head Trout in Hinterlands rivers (EK)!" },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Recipe: Roast Raptor", skill = 175, itemId = 12228, npc = "Corporal Bluth", zone = "Stranglethorn Vale", x = 38.0, y = 3.0 },
               { kind = "vendor", faction = "Horde",    name = "Recipe: Roast Raptor", skill = 175, itemId = 12228, npc = "Nerrist", zone = "Stranglethorn Vale", x = 32.7, y = 29.2 },
@@ -329,6 +366,12 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "bracket", fromSkill = 225, toSkill = 285, charLvl = { 40, 54 },
           headerNote = "|cSLG_WARN_BRACKET 225-285 (ARTISAN):|r",
+          farm = {
+              { zone = "Tanaris", x = 64.0, y = 32.0, radius = 55, short = "Coast/Eggs", note = "Fish Spotted Yellowtail at Steamwheedle Port or hunt Rocs for Giant Eggs (Kalimdor)!" },
+              { zone = "Feralas", x = 44.0, y = 44.0, radius = 55, short = "Coast/Wolves", note = "Fish Spotted Yellowtail & hunt Feralas Wolves/Hippogryphs (Kalimdor)!" },
+              { zone = "The Hinterlands", x = 80.4, y = 58.2, radius = 55, short = "Coast/Wolves", note = "Fish Spotted Yellowtail on Hinterlands coast or hunt Silvermane Wolves (EK)!" },
+              { zone = "Felwood", x = 44.0, y = 54.0, radius = 55, short = "Wolves", note = "Hunt Felpaw Wolves for Tender Wolf Meat (Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", name = "Recipe: Monster Omelet", skill = 225, itemId = 16110, npc = "Himmik", zone = "Winterspring", x = 61.3, y = 39.1, note = "+12 Sta/+12 Spi food!" },
               { kind = "vendor", name = "Recipe: Grilled Squid", skill = 240, itemId = 13942, npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "+10 Agi raid food!" },
@@ -352,6 +395,12 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "bracket", fromSkill = 285, toSkill = 300, charLvl = { 54, 60 },
           headerNote = "|cSLG_WARN_BRACKET 285-300 (FINAL PUSH TO 300!):|r",
+          farm = {
+              { zone = "Feralas", x = 44.0, y = 44.0, radius = 55, short = "Verdantis River", note = "Fish Nightfin Snapper (night) & Sunscale Salmon (day) in Verdantis River (Kalimdor)!" },
+              { zone = "Azshara", x = 55.2, y = 40.1, radius = 55, short = "Bay of Storms", note = "Fish Large Raw Mightfish & Squid along Bay of Storms (Kalimdor)!" },
+              { zone = "The Hinterlands", x = 80.4, y = 58.2, radius = 55, short = "Overlook Cliffs", note = "Fish Large Raw Mightfish along Hinterlands coast (EK)!" },
+              { zone = "Moonglade", x = 51.7, y = 45.1, radius = 55, short = "Lake Elune'ara", note = "Safe Lake Elune'ara fishing for Nightfin Snapper & Sunscale Salmon!" },
+          },
           recipes = {
               { kind = "vendor", name = "Recipe: Smoked Desert Dumplings", skill = 285, itemId = 20452, npc = "Calandrath", zone = "Silithus", x = 51.8, y = 39.1, note = "+20 Str BiS melee food!" },
               { kind = "drop", name = "Recipe: Runn Tum Tuber Surprise", skill = 275, itemId = 18267, source = "Pusillin (Dire Maul East)", note = "+10 Int caster food!" },

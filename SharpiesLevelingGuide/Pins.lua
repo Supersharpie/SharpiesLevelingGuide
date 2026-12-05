@@ -675,10 +675,36 @@ local function Inside(sx, sy, radius, square)
     return (sx * sx + sy * sy) <= radius * radius
 end
 
+-- Exact minimap radius in yards: prefers C_Minimap.GetViewRadius() (modern/Forever engine,
+-- always exact in Ironforge, Undercity, caves, and every zoom level), with CVar + indoor-city fallback.
+local INDOOR_CITY_MAPS = { [1455] = true, [1458] = true } -- Ironforge, Undercity
+local function GetMinimapViewRadius(mm, zoom, pMapID)
+    if C_Minimap and C_Minimap.GetViewRadius then
+        local ok, r = pcall(C_Minimap.GetViewRadius)
+        if ok and type(r) == "number" and r > 5 and r < 2000 then
+            return r
+        end
+    end
+    local indoors = (IsIndoors and IsIndoors()) and true or false
+    if not indoors and pMapID and INDOOR_CITY_MAPS[pMapID] then
+        indoors = true
+    end
+    if not indoors and GetCVar then
+        local outZ = tonumber(GetCVar("minimapZoom"))
+        local inZ = tonumber(GetCVar("minimapInsideZoom"))
+        if inZ and outZ and inZ ~= outZ then
+            indoors = (zoom == inZ)
+        end
+    end
+    local tbl = indoors and MINIMAP_YARDS.indoor or MINIMAP_YARDS.outdoor
+    return (tbl[zoom] or tbl[0]) / 2
+end
+
 local function ToEdge(sx, sy, radius, square)
     local m = square and math.max(math.abs(sx), math.abs(sy)) or math.sqrt(sx * sx + sy * sy)
     if m <= 0 then return 0, 0 end
-    return sx / m * (radius - 4), sy / m * (radius - 4)
+    local inset = math.max(8, radius - 8)
+    return sx / m * inset, sy / m * inset
 end
 
 -- the part of segment a-b inside the minimap (circle or square of half-size R), or nil (zero allocations!)
@@ -734,27 +760,27 @@ function Pins:LayoutMinimap(force)
     local showPins = SLG_DB.showMinimapPins and true or false
     local showRoute = SLG_DB.showRoute and true or false
     local hasEntries = #self.entries > 0
-    local pCont, px, py
+    local pCont, px, py, pMapID
     if hasEntries and (showPins or showRoute) then
-        pCont, px, py = SLG.MapData:GetPlayerWorldPos()
+        pCont, px, py, pMapID = SLG.MapData:GetPlayerWorldPos()
     end
     local zoom = mm:GetZoom() or 0
-    local indoors = (IsIndoors and IsIndoors()) and true or false
+    local viewRadius = GetMinimapViewRadius(mm, zoom, pMapID)
     local radius = mm:GetWidth() / 2
     local facing = (MinimapRotates() and GetPlayerFacing and GetPlayerFacing()) or 0
     local square = GetMinimapShape and GetMinimapShape() == "SQUARE" or false
     local navRev = SLG.Nav and SLG.Nav._rev or 0
     local arrowWp = SLG.Arrow and SLG.Arrow.currentTarget
 
-    -- Dirty-check: skip 10 Hz minimap line & pin redraws completely when standing still!
+    -- Dirty-check: skip minimap line & pin redraws completely when standing still!
     local lm = self._lastMini
     if not force and lm
         and lm.hasEntries == hasEntries and lm.showPins == showPins and lm.showRoute == showRoute
         and lm.rev == self._rev and lm.navRev == navRev and lm.wp == arrowWp
-        and lm.pCont == pCont and lm.zoom == zoom and lm.indoors == indoors
+        and lm.pCont == pCont and lm.zoom == zoom and lm.viewRadius == viewRadius
         and lm.radius == radius and lm.square == square
-        and math.abs(facing - (lm.facing or 0)) < 0.005
-        and ((not px and not lm.px) or (px and lm.px and math.abs(px - lm.px) < 0.25 and math.abs(py - lm.py) < 0.25))
+        and math.abs(facing - (lm.facing or 0)) < 0.002
+        and ((not px and not lm.px) or (px and lm.px and math.abs(px - lm.px) < 0.05 and math.abs(py - lm.py) < 0.05))
     then
         return
     end
@@ -762,13 +788,11 @@ function Pins:LayoutMinimap(force)
     lm.hasEntries, lm.showPins, lm.showRoute = hasEntries, showPins, showRoute
     lm.rev, lm.navRev, lm.wp = self._rev, navRev, arrowWp
     lm.pCont, lm.px, lm.py = pCont, px, py
-    lm.zoom, lm.indoors, lm.radius, lm.square, lm.facing = zoom, indoors, radius, square, facing
+    lm.zoom, lm.viewRadius, lm.radius, lm.square, lm.facing = zoom, viewRadius, radius, square, facing
 
     local used, routeDrawn = 0, false
     if hasEntries and (showPins or showRoute) and pCont and px then
-        local tbl = indoors and MINIMAP_YARDS.indoor or MINIMAP_YARDS.outdoor
-        local yards = tbl[zoom] or tbl[0]
-        local scale = radius / (yards / 2)
+        local scale = radius / viewRadius
         local sinF, cosF = math.sin(facing), math.cos(facing)
         local base = mm:GetFrameLevel() + 10
 
@@ -845,39 +869,60 @@ local function IsOurs(map, x, y)
     return o and o.map == map and math.abs(o.x - x) < SAME and math.abs(o.y - y) < SAME
 end
 
-function Pins:ApplyGameWaypoint()
+function Pins:ApplyGameWaypoint(force)
     local wp = self.wantWp
     if not (C_Map and C_Map.SetUserWaypoint and C_Map.ClearUserWaypoint and _G.UiMapPoint) then return end
-    if _G.WorldMapFrame and _G.WorldMapFrame:IsShown() then self.wpPending = true; return end
-    self.wpPending = nil
+    local mapOpen = _G.WorldMapFrame and _G.WorldMapFrame:IsShown()
 
     local m, x, y = GetGameWaypoint()
-    if m and not IsOurs(m, x, y) then return end   -- someone else's waypoint
+    if not force and m and not IsOurs(m, x, y) then return end   -- someone else's waypoint
 
     local map = wp and SLG_DB.useGameMarker and SLG.MapData:GetMapID(wp.zone)
     if not map then
         if m then pcall(C_Map.ClearUserWaypoint) end
         SLG_CharDB.gameWp = nil
+        self.wpPending = nil
         return
     end
     local tx, ty = wp.x / 100, wp.y / 100
-    if m and IsOurs(map, tx, ty) then return end
-    if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(map) then return end
+    if m and m == map and math.abs(x - tx) < SAME and math.abs(y - ty) < SAME then
+        SLG_CharDB.gameWp = { map = m, x = x, y = y }
+        self.wpPending = nil
+        return
+    end
+    if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(map) then
+        if mapOpen then self.wpPending = true end
+        return
+    end
     local ok = pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(map, tx, ty))
-    if ok then
+    local rm, rx, ry = GetGameWaypoint()
+    local moved = ok and rm == map and rx and ry and math.abs(rx - tx) < 0.01 and math.abs(ry - ty) < 0.01
+    if moved then
         -- read it back: the client may round what it stores
-        local rm, rx, ry = GetGameWaypoint()
-        SLG_CharDB.gameWp = { map = rm or map, x = rx or tx, y = ry or ty }
+        SLG_CharDB.gameWp = { map = rm, x = rx, y = ry }
+        self.wpPending = nil
+        self.wpPendingForce = nil
         if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
             pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
         end
+    elseif ok and not mapOpen then
+        SLG_CharDB.gameWp = { map = rm or map, x = rx or tx, y = ry or ty }
+        self.wpPending = nil
+        self.wpPendingForce = nil
+        if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+            pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
+        end
+    elseif mapOpen then
+        -- If the client refuses waypoint changes while the World Map is open, retry on map close
+        self.wpPending = true
+        self.wpPendingForce = self.wpPendingForce or force
     end
 end
 
-function Pins:SetGameWaypoint(wp)
-    if self.wantWp == wp and not self.wpPending then return end
+function Pins:SetGameWaypoint(wp, force)
+    if not force and self.wantWp == wp and not self.wpPending then return end
     self.wantWp = wp
-    if self.theme then self:ApplyGameWaypoint() end
+    if self.theme then self:ApplyGameWaypoint(force) end
 end
 
 function Pins:Layout()
@@ -933,7 +978,10 @@ function Pins:Init()
             wm:HookScript("OnShow", function() self:LayoutWorld(true) end)
             -- a waypoint can't be set while the map is open: set it once it shuts
             wm:HookScript("OnHide", function()
-                if self.wpPending and C_Timer then C_Timer.After(0, function() self:ApplyGameWaypoint() end) end
+                if self.wpPending and C_Timer then
+                    local f = self.wpPendingForce
+                    C_Timer.After(0, function() self:ApplyGameWaypoint(f) end)
+                end
             end)
         end
     end
@@ -944,7 +992,7 @@ function Pins:Init()
         local acc = 0
         t:SetScript("OnUpdate", function(_, dt)
             acc = acc + dt
-            if acc >= 0.1 then acc = 0; self:LayoutMinimap() end
+            if acc >= 0.02 then acc = 0; self:LayoutMinimap() end
         end)
     end
 

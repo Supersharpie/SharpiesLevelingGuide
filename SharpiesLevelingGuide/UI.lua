@@ -179,6 +179,7 @@ function UI:Init()
     f:SetPoint(pt[1], UIParent, pt[3], pt[4], pt[5])
     f:SetScale(SLG_DB.hudScale or 1.0)
     self.frame = f
+    self:ApplyOpacity()
 
     -- Header: chapter name in the accent colour (click to open Chapters, drag anywhere to move HUD)
     local titleBtn = CreateFrame("Button", nil, f)
@@ -433,16 +434,37 @@ function UI:Init()
     actBtn:Hide()
     f.actBtn = actBtn
 
+    -- Dedicated keybindable secure target button (Bindings.xml: CLICK SLG_TargetButton:LeftButton)
+    local tgtBtn = CreateFrame("Button", "SLG_TargetButton", UIParent, "SecureActionButtonTemplate")
+    tgtBtn:RegisterForClicks("AnyUp", "AnyDown")
+    tgtBtn:SetAttribute("type", "macro")
+    tgtBtn:SetAttribute("macrotext", "")
+    self.targetBtn = tgtBtn
+
     -- Defer secure attribute changes, HUD resizes and show/hide out of combat lockdown: the secure action button is
     -- anchored to this frame, so moving, resizing or hiding it in combat is blocked.
     local combatF = CreateFrame("Frame")
     combatF:RegisterEvent("PLAYER_REGEN_ENABLED")
-    combatF:SetScript("OnEvent", function()
+    combatF:RegisterEvent("UPDATE_BINDINGS")
+    combatF:SetScript("OnEvent", function(_, event)
+        if event == "UPDATE_BINDINGS" then
+            self:RefreshActionButtonLabel()
+            if SLG.Options and SLG.Options.frame and SLG.Options.frame:IsShown() then
+                SLG.Options:Refresh()
+            end
+            return
+        end
         if self.hasPendingAction then
             self.hasPendingAction = nil
             local spec = self.pendingAction
             self.pendingAction = nil
             self:ApplyActionButton(spec)
+        end
+        if self.hasPendingTarget then
+            self.hasPendingTarget = nil
+            local m = self.pendingTargetMacro
+            self.pendingTargetMacro = nil
+            self:ApplyTargetMacro(m)
         end
         if self.pendingHeight then
             local h = self.pendingHeight
@@ -1244,9 +1266,141 @@ function UI:UpdateHeader()
     end
 end
 
+function UI:ApplyOpacity()
+    local f = self.frame
+    if not f then return end
+    local alpha = tonumber(SLG_DB and SLG_DB.hudAlpha) or 1.0
+    alpha = math.max(0.20, math.min(1.0, alpha))
+    f:SetAlpha(alpha)
+end
+
+local function SanitizeTargetName(name)
+    if type(name) ~= "string" then return nil end
+    name = string.gsub(name, "|c%x%x%x%x%x%x%x%x", "")
+    name = string.gsub(name, "|r", "")
+    name = string.gsub(name, "[\r\n]", " ")
+    name = string.match(name, "^%s*(.-)%s*$")
+    if not name or name == "" then return nil end
+    return name
+end
+
+local function ComputeStepTargetNames(step, stepIdx)
+    if not step then return {} end
+    local names, seen = {}, {}
+    local function add(raw)
+        local n = SanitizeTargetName(raw)
+        if not n then return end
+        local low = string.lower(n)
+        if seen[low] then return end
+        seen[low] = true
+        names[#names + 1] = n
+    end
+    -- 1. Explicit step target (NPC, trainer, vendor, flight master, named mob)
+    if step.target then add(step.target) end
+    -- 2. Incomplete actions: explicit npc field or live "Mob slain: x/y" objective text
+    for aIdx, act in ipairs(step.actions or {}) do
+        local done, lbl
+        if SLG.Engine and SLG.Engine.EvalAction then
+            done, lbl = SLG.Engine:EvalAction(act, stepIdx, aIdx)
+        end
+        if not done then
+            if act.npc then add(act.npc) end
+            if type(lbl) == "string" then
+                local mob = string.match(lbl, "^(.-)%s+[Ss]lain")
+                if mob then add(mob) end
+            end
+        end
+    end
+    -- 3. Fallback: tagged mob/NPC names inside step notes (|cSLG_MOB_...|r, |cSLG_NPC_...|r)
+    if #names == 0 then
+        for _, note in ipairs(step.notes or {}) do
+            if type(note) == "string" then
+                for tok in string.gmatch(note, "|cSLG_MOB_([^|]+)|r") do
+                    add(tok)
+                    if #names >= 3 then break end
+                end
+                if #names < 3 then
+                    for tok in string.gmatch(note, "|cSLG_NPC_([^|]+)|r") do
+                        add(tok)
+                        if #names >= 3 then break end
+                    end
+                end
+            end
+        end
+    end
+    return names
+end
+
+local function BuildTargetMacro(names)
+    if not names or #names == 0 then return "" end
+    local lines = { "/cleartarget [dead]" }
+    local len = #lines[1]
+    local first = names[1]
+    local ex = "/targetexact " .. first
+    lines[#lines + 1] = ex
+    len = len + 1 + #ex
+    local lo = "/target " .. first
+    if len + 1 + #lo <= 250 then
+        lines[#lines + 1] = lo
+        len = len + 1 + #lo
+    end
+    for i = 2, math.min(#names, 3) do
+        local line = "/target " .. names[i]
+        if len + 1 + #line <= 250 then
+            lines[#lines + 1] = line
+            len = len + 1 + #line
+        end
+    end
+    return table.concat(lines, "\n")
+end
+
+function UI:ApplyTargetMacro(macrotext)
+    local btn = self.targetBtn
+    if not btn then return end
+    macrotext = macrotext or ""
+    if InCombatLockdown and InCombatLockdown() then
+        self.pendingTargetMacro = macrotext
+        self.hasPendingTarget = true
+        return
+    end
+    if self._appliedTargetMacro == macrotext then return end
+    self._appliedTargetMacro = macrotext
+    btn:SetAttribute("type", "macro")
+    btn:SetAttribute("macrotext", macrotext)
+end
+
+function UI:UpdateTargetButton(step, stepIdx)
+    local names = ComputeStepTargetNames(step, stepIdx)
+    self._currentTargetName = names[1]
+    self:ApplyTargetMacro(BuildTargetMacro(names))
+end
+
+local function FormatKeyShort(key)
+    if not key or key == "" then return nil end
+    key = string.gsub(key, "SHIFT%-", "S-")
+    key = string.gsub(key, "CTRL%-", "C-")
+    key = string.gsub(key, "ALT%-", "A-")
+    return key
+end
+
+function UI:RefreshActionButtonLabel()
+    local btn = self.frame and self.frame.actBtn
+    local spec = self._lastActionSpec
+    if not (btn and spec and spec.label) then return end
+    local bindCmd = spec.isTarget and "CLICK SLG_TargetButton:LeftButton" or "CLICK SLG_ActionButton:LeftButton"
+    local key = GetBindingKey and GetBindingKey(bindCmd)
+    local short = FormatKeyShort(key)
+    if short then
+        btn.fs:SetText(spec.label .. "  " .. Hex(T.Muted) .. "[" .. short .. "]|r")
+    else
+        btn.fs:SetText(spec.label)
+    end
+end
+
 function UI:ApplyActionButton(spec)
     local btn = self.frame and self.frame.actBtn
     if not btn then return end
+    self._lastActionSpec = spec
     if InCombatLockdown and InCombatLockdown() then
         -- remember "no action" too, so the button hides after combat instead of keeping a stale action
         self.pendingAction = spec
@@ -1261,7 +1415,7 @@ function UI:ApplyActionButton(spec)
     btn:SetAttribute("macrotext", spec.macrotext)
     btn:SetAttribute("item", spec.item)
     btn:SetAttribute("spell", spec.spell)
-    btn.fs:SetText(spec.label)
+    self:RefreshActionButtonLabel()
     btn:Show()
 end
 
@@ -1417,7 +1571,11 @@ function UI:AcquireLocRow(parent, pool, idx)
         if loc then
             GameTooltip:SetOwner(b, "ANCHOR_LEFT")
             GameTooltip:SetText(loc.label or loc.zone, unpack(T.Section.Gold))
-            GameTooltip:AddLine(string.format("%s (%.1f, %.1f)", loc.zone or "", loc.x or 0, loc.y or 0), 0.78, 0.88, 1.0)
+            local mobTxt = (loc.mobMin and loc.mobMax) and string.format(" · Mobs: L%d-%d", loc.mobMin, loc.mobMax) or ""
+            GameTooltip:AddLine(string.format("%s (%.1f, %.1f)%s", loc.zone or "", loc.x or 0, loc.y or 0, mobTxt), 0.78, 0.88, 1.0)
+            if loc.note and loc.note ~= "" then
+                GameTooltip:AddLine(loc.note, 0.90, 0.90, 0.92, true)
+            end
             GameTooltip:AddLine("Click to route arrow, World Map & Target button here", 0.65, 0.65, 0.68)
             GameTooltip:Show()
         end
@@ -1593,10 +1751,13 @@ function UI:Refresh()
     end
     f.objBox:SetHeight(math.max(1, objH))
 
+    self:UpdateTargetButton(step, SLG.Engine.stepIdx)
     if not actionSpec and step.useItemId then
         actionSpec = { attrType = "macro", macrotext = "/use item:" .. tostring(step.useItemId), label = "Use quest item" }
     elseif not actionSpec and step.target then
-        actionSpec = { attrType = "macro", macrotext = "/targetexact " .. step.target, label = "Target " .. step.target }
+        actionSpec = { attrType = "macro", macrotext = "/cleartarget [dead]\n/targetexact " .. step.target .. "\n/target " .. step.target, label = "Target " .. step.target, isTarget = true }
+    elseif not actionSpec and self._currentTargetName then
+        actionSpec = { attrType = "macro", macrotext = self._appliedTargetMacro or self.pendingTargetMacro or ("/target " .. self._currentTargetName), label = "Target " .. self._currentTargetName, isTarget = true }
     end
     self:ApplyActionButton(actionSpec)
 

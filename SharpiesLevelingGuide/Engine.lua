@@ -608,15 +608,22 @@ function Engine:CheckNearbyUpcomingStep()
     local g = self.currentGuide
     if not g then return nil end
     local radius = SLG_DB.proximityAlertYd or 95
+    local curStep = g.steps[self.stepIdx]
+    local curWp = curStep and curStep.waypoints and curStep.waypoints[1]
     for offset = 1, 2 do
         local nIdx = self.stepIdx + offset
         local nStep = g.steps[nIdx]
         if nStep and not nStep.stickyUntil and nStep.waypoints and #nStep.waypoints == 1 and not self:IsStepComplete(g, nIdx) then
             local wp = nStep.waypoints[1]
-            local dist, _, sameCont = SLG.MapData:GetVectorToWaypoint(wp.zone, wp.x, wp.y)
-            if sameCont and dist and dist <= radius then
-                local hint = nStep.target or (nStep.actions and nStep.actions[1] and nStep.actions[1].text) or "Next Step"
-                return string.format("Nearby: %s (%d yd)", hint, math.floor(dist + 0.5))
+            local sameSpot = curWp and curWp.zone == wp.zone
+                and math.abs((curWp.x or 0) - (wp.x or 0)) < 0.5
+                and math.abs((curWp.y or 0) - (wp.y or 0)) < 0.5
+            if not sameSpot then
+                local dist, _, sameCont = SLG.MapData:GetVectorToWaypoint(wp.zone, wp.x, wp.y)
+                if sameCont and dist and dist <= radius then
+                    local hint = nStep.target or (nStep.actions and nStep.actions[1] and nStep.actions[1].text) or "Next Step"
+                    return string.format("Nearby: %s (%d yd)", hint, math.floor(dist + 0.5))
+                end
             end
         end
     end
@@ -829,7 +836,10 @@ function Engine:SelectStepLocation(stepIdx, loc)
     st._selectedLocKey = (loc.npc or "farm") .. ":" .. loc.zone
     self._lastPinKey = nil
     self:RefreshDynamicWaypoint()
-    if SLG.Pins then SLG.Pins:Rebuild() end
+    if SLG.Pins then
+        SLG.Pins:Rebuild()
+        SLG.Pins:SetGameWaypoint(st.waypoints[1], true)
+    end
     if SLG.UI then SLG.UI:Refresh() end
     local who = loc.npc and (loc.npc .. " in " .. loc.zone) or loc.zone
     SLG:Print(string.format("Pinned route to |cff00ccff%s|r (%.1f, %.1f).", who, loc.x or 0, loc.y or 0))

@@ -10,7 +10,7 @@ local Options = {}
 SLG.Options = Options
 
 local WIN_W = 420
-local WIN_H = 562
+local WIN_H = 626
 local PAD = 14
 local HEADER_H = 46
 
@@ -149,6 +149,229 @@ local function MakeStepperRow(parent, label, minV, maxV, stepV, fmtFn, getFn, se
     return row
 end
 
+local function MakeSliderRow(parent, label, minV, maxV, stepV, fmtFn, getFn, setFn)
+    local row = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    row:SetSize(WIN_W - PAD * 2, 28)
+    row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    row:SetBackdropColor(T.Panel[1], T.Panel[2], T.Panel[3], 0.55)
+    row:SetBackdropBorderColor(unpack(T.Edge))
+
+    local fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("LEFT", 10, 0)
+    fs:SetText(label)
+    fs:SetTextColor(unpack(T.Text))
+
+    local valFS = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    valFS:SetPoint("RIGHT", -8, 0)
+    valFS:SetWidth(42)
+    valFS:SetJustifyH("RIGHT")
+    valFS:SetTextColor(unpack(T.Value))
+    row.valFS = valFS
+
+    local trackW = 144
+    local slider = CreateFrame("Slider", nil, row, "BackdropTemplate")
+    slider:SetSize(trackW, 14)
+    slider:SetPoint("RIGHT", valFS, "LEFT", -8, 0)
+    slider:SetOrientation("HORIZONTAL")
+    slider:SetMinMaxValues(minV, maxV)
+    slider:SetValueStep(stepV)
+    if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
+    slider:EnableMouseWheel(true)
+
+    local track = slider:CreateTexture(nil, "BACKGROUND")
+    track:SetColorTexture(0.05, 0.05, 0.07, 0.95)
+    track:SetHeight(4)
+    track:SetPoint("LEFT", 0, 0)
+    track:SetPoint("RIGHT", 0, 0)
+
+    local fill = slider:CreateTexture(nil, "ARTWORK")
+    fill:SetColorTexture(T.Accent[1], T.Accent[2], T.Accent[3], 0.85)
+    fill:SetHeight(4)
+    fill:SetPoint("LEFT", track, "LEFT", 0, 0)
+    fill:SetWidth(1)
+
+    local thumb = slider:CreateTexture(nil, "OVERLAY")
+    thumb:SetSize(10, 14)
+    thumb:SetColorTexture(T.Accent[1], T.Accent[2], T.Accent[3], 1)
+    slider:SetThumbTexture(thumb)
+
+    local function UpdateVisual(v)
+        local frac = (maxV > minV) and ((v - minV) / (maxV - minV)) or 1
+        frac = math.max(0, math.min(1, frac))
+        fill:SetWidth(math.max(1, math.floor(trackW * frac + 0.5)))
+        valFS:SetText(fmtFn(v))
+    end
+
+    slider:SetScript("OnValueChanged", function(self, v)
+        local snapped = math.floor((v / stepV) + 0.5) * stepV
+        snapped = math.max(minV, math.min(maxV, math.floor(snapped * 1000 + 0.5) / 1000))
+        UpdateVisual(snapped)
+        if not self._updating then
+            setFn(snapped)
+        end
+    end)
+    slider:SetScript("OnMouseWheel", function(self, delta)
+        local cur = getFn() or maxV
+        local nxt = math.max(minV, math.min(maxV, cur + delta * stepV))
+        self:SetValue(nxt)
+    end)
+
+    function row:Refresh()
+        local cur = getFn() or maxV
+        cur = math.max(minV, math.min(maxV, cur))
+        slider._updating = true
+        slider:SetValue(cur)
+        slider._updating = nil
+        UpdateVisual(cur)
+    end
+
+    return row
+end
+
+local IGNORED_BIND_KEYS = {
+    LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true,
+    LALT = true, RALT = true, UNKNOWN = true,
+    LeftButton = true, RightButton = true,
+}
+
+local function MakeKeybindRow(parent, label, desc, bindingCmd)
+    local row = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    row:SetSize(WIN_W - PAD * 2, 26)
+    row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    row:SetBackdropColor(T.Panel[1], T.Panel[2], T.Panel[3], 0.55)
+    row:SetBackdropBorderColor(unpack(T.Edge))
+
+    local fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("LEFT", 10, 0)
+    fs:SetText(label)
+    fs:SetTextColor(unpack(T.Text))
+
+    local btn = CreateFrame("Button", nil, row, "BackdropTemplate")
+    btn:SetSize(124, 18)
+    btn:SetPoint("RIGHT", -6, 0)
+    btn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    btn:SetBackdropColor(0.05, 0.05, 0.07, 0.95)
+    btn:SetBackdropBorderColor(unpack(T.Edge))
+    btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    btn:EnableKeyboard(false)
+
+    local bfs = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bfs:SetPoint("CENTER")
+    bfs:SetJustifyH("CENTER")
+    btn.fs = bfs
+
+    local function StopCapture()
+        btn._listening = false
+        btn:EnableKeyboard(false)
+        if btn.SetPropagateKeyboardInput then pcall(btn.SetPropagateKeyboardInput, btn, true) end
+        row:Refresh()
+    end
+
+    local function ApplyBinding(fullKey)
+        if InCombatLockdown and InCombatLockdown() then
+            SLG:Print("Cannot change keybinds during combat.")
+            StopCapture()
+            return
+        end
+        if GetBindingKey and SetBinding then
+            local old1, old2 = GetBindingKey(bindingCmd)
+            if old1 then SetBinding(old1) end
+            if old2 then SetBinding(old2) end
+            if fullKey then
+                SetBinding(fullKey, bindingCmd)
+            end
+            if SaveBindings and GetCurrentBindingSet then
+                pcall(SaveBindings, GetCurrentBindingSet())
+            end
+        end
+        if SLG.UI and SLG.UI.RefreshActionButtonLabel then
+            SLG.UI:RefreshActionButtonLabel()
+        end
+        StopCapture()
+    end
+
+    btn:SetScript("OnClick", function(self, mouseBtn)
+        if mouseBtn == "RightButton" then
+            ApplyBinding(nil)
+            return
+        end
+        if self._listening then
+            StopCapture()
+            return
+        end
+        if InCombatLockdown and InCombatLockdown() then
+            SLG:Print("Cannot change keybinds during combat.")
+            return
+        end
+        self._listening = true
+        self:EnableKeyboard(true)
+        if self.SetPropagateKeyboardInput then pcall(self.SetPropagateKeyboardInput, self, false) end
+        self:SetBackdropBorderColor(unpack(T.Section.Gold))
+        self.fs:SetText("Press a key...")
+        self.fs:SetTextColor(unpack(T.Section.Gold))
+    end)
+
+    btn:SetScript("OnKeyDown", function(self, key)
+        if not self._listening then return end
+        if key == "ESCAPE" then
+            StopCapture()
+            return
+        end
+        if IGNORED_BIND_KEYS[key] then return end
+        local prefix = ""
+        if IsAltKeyDown and IsAltKeyDown() then prefix = prefix .. "ALT-" end
+        if IsControlKeyDown and IsControlKeyDown() then prefix = prefix .. "CTRL-" end
+        if IsShiftKeyDown and IsShiftKeyDown() then prefix = prefix .. "SHIFT-" end
+        ApplyBinding(prefix .. key)
+    end)
+
+    btn:SetScript("OnMouseDown", function(self, mouseBtn)
+        if not self._listening then return end
+        if mouseBtn == "LeftButton" or mouseBtn == "RightButton" then return end
+        local map = { MiddleButton = "BUTTON3", Button4 = "BUTTON4", Button5 = "BUTTON5" }
+        local mapped = map[mouseBtn]
+        if mapped then
+            local prefix = ""
+            if IsAltKeyDown and IsAltKeyDown() then prefix = prefix .. "ALT-" end
+            if IsControlKeyDown and IsControlKeyDown() then prefix = prefix .. "CTRL-" end
+            if IsShiftKeyDown and IsShiftKeyDown() then prefix = prefix .. "SHIFT-" end
+            ApplyBinding(prefix .. mapped)
+        end
+    end)
+
+    btn:SetScript("OnHide", function(self)
+        if self._listening then StopCapture() end
+    end)
+
+    btn:SetScript("OnEnter", function(self)
+        if not self._listening then self:SetBackdropBorderColor(unpack(T.Accent)) end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(label, unpack(T.Accent))
+        if desc then GameTooltip:AddLine(desc, 0.85, 0.85, 0.85, true) end
+        GameTooltip:AddLine("Left-click to bind a key · Right-click to clear", 0.65, 0.65, 0.68)
+        GameTooltip:Show()
+    end)
+    btn:SetScript("OnLeave", function(self)
+        if not self._listening then self:SetBackdropBorderColor(unpack(T.Edge)) end
+        GameTooltip:Hide()
+    end)
+
+    function row:Refresh()
+        if btn._listening then return end
+        local k = GetBindingKey and GetBindingKey(bindingCmd)
+        btn:SetBackdropBorderColor(unpack(T.Edge))
+        if k and k ~= "" then
+            btn.fs:SetText(k)
+            btn.fs:SetTextColor(unpack(T.Value))
+        else
+            btn.fs:SetText("Not Bound")
+            btn.fs:SetTextColor(unpack(T.Muted))
+        end
+    end
+
+    return row
+end
+
 function Options:Init()
     T = SLG.GetTheme()
     local UI = SLG.UI
@@ -244,6 +467,20 @@ function Options:AddStepper(panel, y, label, minV, maxV, stepV, fmtFn, getFn, se
     return y - 30
 end
 
+function Options:AddSlider(panel, y, label, minV, maxV, stepV, fmtFn, getFn, setFn)
+    local r = MakeSliderRow(panel, label, minV, maxV, stepV, fmtFn, getFn, setFn)
+    r:SetPoint("TOPLEFT", 0, y)
+    table.insert(self.refreshables, r)
+    return y - 31
+end
+
+function Options:AddKeybind(panel, y, label, desc, bindingCmd)
+    local r = MakeKeybindRow(panel, label, desc, bindingCmd)
+    r:SetPoint("TOPLEFT", 0, y)
+    table.insert(self.refreshables, r)
+    return y - 29
+end
+
 -- ============================================================================
 -- Tab 1: Display & Layout
 -- ============================================================================
@@ -283,6 +520,13 @@ function Options:BuildDisplayPanel(p)
                 SLG.UI.frame:SetScale(v)
             end
         end)
+    y = self:AddSlider(p, y, "HUD Opacity", 0.20, 1.00, 0.05,
+        function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end,
+        function() return SLG_DB.hudAlpha or 1.0 end,
+        function(v)
+            SLG_DB.hudAlpha = v
+            if SLG.UI and SLG.UI.ApplyOpacity then SLG.UI:ApplyOpacity() end
+        end)
     y = self:AddStepper(p, y, "Arrow Scale", 0.75, 1.50, 0.05,
         function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end,
         function() return SLG_DB.arrowScale or 1.0 end,
@@ -305,6 +549,9 @@ function Options:BuildDisplayPanel(p)
         function(v) return string.format("%d steps", math.floor(v + 0.5)) end,
         function() return SLG_DB.upcomingCount or 3 end,
         function(v) SLG_DB.upcomingCount = v; if SLG.UI then SLG.UI:RefreshUpcoming() end end)
+    y = self:AddKeybind(p, y, "Target Current Step",
+        "Targets the NPC or mob for your current guide step. Also available in ESC -> Key Bindings -> Sharpie's Leveling Guide.",
+        "CLICK SLG_TargetButton:LeftButton")
 
     y = y - 8
     local moveBar = MakeActionBtn(p, "Move Quest Item Bar", 170, 24, function()

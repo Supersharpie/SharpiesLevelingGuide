@@ -1,0 +1,7 @@
+<Bindings>
+    <Binding name="CLICK SLG_TargetButton:LeftButton" header="SLG" category="ADDONS"/>
+    <Binding name="CLICK SLG_ActionButton:LeftButton" category="ADDONS"/>
+    <Binding name="SLG_NEXT_STEP" category="ADDONS">
+        if SLG and SLG.Engine then SLG.Engine:AdvanceStep(true) end
+    </Binding>
+</Bindings>

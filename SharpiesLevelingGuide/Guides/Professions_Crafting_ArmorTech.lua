@@ -45,6 +45,18 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 1, toSkill = 55, charLvl = { 1, 14 },
           headerNote = "|cSLG_WARN_1-55 (APPRENTICE — SCRAPS, LIGHT LEATHER & ARMOR KITS):|r",
           milestone = "Light Armor Kit (+8 Armor on Chest/Legs/Hands/Feet) & Handstitched Leather gear for L5-15!",
+          farm = {
+              Alliance = {
+                  { zone = "Westfall", x = 49.0, y = 40.0, radius = 60, short = "Coyotes/Boars", note = "Coyotes, Boars & Fleshrippers (L10-15) — nonstop Light Leather!" },
+                  { zone = "Loch Modan", x = 52.0, y = 56.0, radius = 60, short = "Bears/Boars", note = "Bears, Boars & Loch Crocolisks (L10-16) — fast Light Leather!" },
+                  { zone = "Darkshore", x = 42.0, y = 48.0, radius = 60, short = "Moonstalkers", note = "Moonstalkers & Thistle Bears (L11-16, Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "The Barrens", x = 52.0, y = 32.0, radius = 60, short = "Beasts", note = "Plainstriders, Lions & Zhevra (L11-16) — fast Light Leather!" },
+                  { zone = "Silverpine Forest", x = 48.0, y = 42.0, radius = 60, short = "Worgs/Bears", note = "Worgs & Grizzled Bears (L10-16, EK)!" },
+                  { zone = "Mulgore", x = 52.0, y = 56.0, radius = 60, short = "Tallstriders", note = "Tallstriders, Wolves & Cougars (L6-12)!" },
+              },
+          },
           options = {
               { name = "Light Armor Kit (1x Light Leather)", crafts = 60, tip = "Apply Light Armor Kits directly to your leveling gear! Convert Ruined Scraps first if you have them.",
                 mats = { { itemId = 2318, name = "Light Leather", perCraft = 1 } } },
@@ -81,6 +93,18 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 55, toSkill = 100, charLvl = { 14, 22 },
           headerNote = "|cSLG_WARN_55-100 (JOURNEYMAN — CURED HIDE OR LEATHER GEAR!):|r",
           milestone = "Fine Leather Belt / Embossed Leather Boots & Gloves (equip upgrades while leveling through L14-22!)",
+          farm = {
+              Alliance = {
+                  { zone = "Loch Modan", x = 52.0, y = 56.0, radius = 60, short = "Bears/Crocs", note = "Loch Bears, Boars & Crocolisks (L14-18) — Light Leather + Hides!" },
+                  { zone = "Redridge Mountains", x = 49.2, y = 40.3, radius = 60, short = "Boars/Condors", note = "Bellygrub Boars, Tarantulas & Condors (L16-20)!" },
+                  { zone = "Darkshore", x = 42.0, y = 56.0, radius = 60, short = "Bears/Stalkers", note = "Moonstalker Sirens & Grizzled Thistle Bears (L15-19, Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "The Barrens", x = 48.0, y = 62.0, radius = 60, short = "Hyenas/Lions", note = "Savannah Lions, Hyenas & Raptors (L15-20) — fast Light/Medium Leather!" },
+                  { zone = "Silverpine Forest", x = 48.0, y = 52.0, radius = 60, short = "Worgs/Bears", note = "Worgs & Bears around Sepulcher (L14-19, EK)!" },
+                  { zone = "Stonetalon Mountains", x = 53.0, y = 39.7, radius = 60, short = "Pridewings", note = "Pridewings & Bears (L17-22, Kalimdor)!" },
+              },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Pattern: Black Whelp Cloak", skill = 100, itemId = 7289, npc = "Stuart Fleming", zone = "Wetlands", x = 8.3, y = 58.6, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Pattern: Black Whelp Cloak", skill = 100, itemId = 7289, npc = "Banalash", zone = "Swamp of Sorrows", x = 44.7, y = 56.7, limited = true },
@@ -109,6 +133,18 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 100, toSkill = 150, charLvl = { 20, 30 },
           headerNote = "|cSLG_WARN_100-150 (MEDIUM LEATHER / HIDE & GEAR!):|r",
           milestone = "Medium Armor Kit (+16 Armor), Dark Leather Boots/Gloves, & Hillman's Shoulders (130, L21 leather upgrade!)",
+          farm = {
+              Alliance = {
+                  { zone = "Wetlands", x = 28.0, y = 46.0, radius = 60, short = "Crocs/Raptors", note = "Wetlands Crocolisks & Raptors (L20-26) — nonstop Medium Leather!" },
+                  { zone = "Duskwood", x = 62.0, y = 52.0, radius = 60, short = "Wolves/Spiders", note = "Ravagers, Wolves & Venom Web Spiders (L21-26)!" },
+                  { zone = "Ashenvale", x = 50.0, y = 54.0, radius = 60, short = "Bears/Sabers", note = "Ashenvale Bears & Nightsabers (L21-27, Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "Hillsbrad Foothills", x = 44.8, y = 30.0, radius = 60, short = "Lions/Yetis", note = "Mountain Lions, Bears & Yetis (L22-28, EK) — fast Medium Leather!" },
+                  { zone = "The Barrens", x = 46.0, y = 68.0, radius = 60, short = "Thunderhawks", note = "Southern Barrens Thunderhawks & Hyenas (L20-25)!" },
+                  { zone = "Stonetalon Mountains", x = 53.0, y = 39.7, radius = 60, short = "Bears/Wyverns", note = "Pridewings & Bears (L20-26, Kalimdor)!" },
+              },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Pattern: Hillman's Cloak", skill = 150, itemId = 4296, npc = "Micha Yance", zone = "Hillsbrad Foothills", x = 49.0, y = 55.1, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Pattern: Hillman's Cloak", skill = 150, itemId = 4296, npc = "Zixil", zone = "Hillsbrad Foothills", x = 53.5, y = 56.2, limited = true },
@@ -151,6 +187,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 150, toSkill = 205, charLvl = { 28, 40 },
           headerNote = "|cSLG_WARN_150-205 (HEAVY LEATHER / CURED HEAVY HIDE!):|r",
           milestone = "Heavy Armor Kit (+24 Armor), Barbaric Shoulders (175), & Guardian Pants/Gloves (160-190)!",
+          farm = {
+              { zone = "Stranglethorn Vale", x = 34.0, y = 18.0, radius = 60, short = "Panthers/Raptors", note = "Northern STV Tigers, Panthers & Raptors (L30-38, EK) — best Heavy Leather!" },
+              { zone = "Arathi Highlands", x = 52.3, y = 68.1, radius = 60, short = "Highland Raptors", note = "Highland Raptors (L32-36, EK) — fast Heavy Leather!" },
+              { zone = "Desolace", x = 52.0, y = 58.0, radius = 60, short = "Kodos/Hyenas", note = "Kodo Graveyard Kodos & Hyenas (L32-36, Kalimdor)!" },
+              { zone = "Thousand Needles", x = 78.0, y = 74.0, radius = 60, short = "Shimmering Flats", note = "Shimmering Flats Basilisks, Scorpids & Turtles (L30-34, Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Pattern: Barbaric Bracers", skill = 155, itemId = 18949, npc = "Lardan", zone = "Ashenvale", x = 34.8, y = 49.8, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Pattern: Barbaric Bracers", skill = 155, itemId = 18949, npc = "Jandia", zone = "Thousand Needles", x = 46.1, y = 51.5, limited = true },
@@ -194,6 +236,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 205, toSkill = 250, charLvl = { 38, 50 },
           headerNote = "|cSLG_WARN_205-250 (THICK HIDE vs THICK LEATHER & NIGHTSCAPE!):|r",
           milestone = "Thick Armor Kit (+32 Armor) & Nightscape Tunic/Headband/Boots (205-235, strong L35-45 Agi/Sta leather!)",
+          farm = {
+              { zone = "Feralas", x = 54.0, y = 54.0, radius = 60, short = "Yetis/Bears", note = "Feralas Yeti Cave & Bears (L42-46, Kalimdor) — nonstop Thick Leather!" },
+              { zone = "Tanaris", x = 44.0, y = 42.0, radius = 60, short = "Hyenas/Rocs", note = "Tanaris Hyenas, Rocs & Basilisks (L41-45, Kalimdor)!" },
+              { zone = "The Hinterlands", x = 36.8, y = 51.7, radius = 60, short = "Wolves/Owlbeasts", note = "Silvermane Wolves & Owlbeasts (L44-48, EK)!" },
+              { zone = "Swamp of Sorrows", x = 64.0, y = 52.0, radius = 60, short = "Crocs/Panthers", note = "Swamp Crocolisks & Shadow Panthers (L38-42, EK)!" },
+          },
           recipes = {
               { kind = "vendor", name = "Pattern: Nightscape Boots", skill = 235, itemId = 8409, npc = "Gigget Zipcoil", zone = "The Hinterlands", x = 34.5, y = 38.5, limited = true },
               { kind = "drop", name = "Pattern: Wolfshead Helm", skill = 225, itemId = 8345, source = "Tribal LW Trainer (Feralas)", note = "Feral Druid BiS!" },
@@ -221,6 +269,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 250, toSkill = 300, charLvl = { 50, 60 },
           headerNote = "|cSLG_WARN_250-300 (RUGGED HIDE vs RUGGED LEATHER — HUGE SAVINGS!):|r",
           milestone = "Rugged Armor Kit (+40 Armor), Wicked Leather gear, & Devilsaur Gauntlets/Leggings (290-300 pre-BiS!)",
+          farm = {
+              { zone = "Un'Goro Crater", x = 62.0, y = 42.0, radius = 60, short = "Raptors/Gorillas", note = "Un'Goro Raptors, Gorillas & Devilsaurs (L50-55, Kalimdor) — best Rugged Leather!" },
+              { zone = "Winterspring", x = 66.0, y = 44.0, radius = 60, short = "Yetis/Sabers", note = "Ice Thistle Yetis & Frostsabers (L55-59, Kalimdor)!" },
+              { zone = "Eastern Plaguelands", x = 48.0, y = 52.0, radius = 60, short = "Plaguehounds", note = "Plaguehounds & Noxious Bats (L54-59, EK)!" },
+              { zone = "Felwood", x = 44.0, y = 68.0, radius = 60, short = "Bears/Wolves", note = "Angerclaw Bears & Felpaw Wolves (L48-54, Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", name = "Pattern: Wicked Leather Bracers / Gauntlets", skill = 265, itemId = 15724, npc = "Jase Farlane", zone = "Eastern Plaguelands", x = 74.8, y = 51.8, limited = true },
               { kind = "drop", name = "Pattern: Devilsaur Gauntlets / Leggings", skill = 290, itemId = 15758, source = "Un'Goro Oozes (Un'Goro Crater)", note = "melee pre-BiS!" },
@@ -286,6 +340,18 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 1, toSkill = 65, charLvl = { 1, 15 },
           headerNote = "|cSLG_WARN_1-65 (APPRENTICE — STONES OR COPPER GEAR!):|r",
           milestone = "Rough Sharpening/Weightstones (+2 melee weapon dmg) & Copper Chain Belt / Copper Shortsword!",
+          farm = {
+              Alliance = {
+                  { zone = "Dun Morogh", x = 54.0, y = 48.0, radius = 60, short = "Copper Veins", note = "Dense Copper + Rough Stone perimeter loop!" },
+                  { zone = "Elwynn Forest", x = 62.0, y = 48.0, radius = 60, short = "Copper Veins", note = "Northern Elwynn ridge Copper + Rough Stone!" },
+                  { zone = "Darkshore", x = 44.0, y = 48.0, radius = 60, short = "Copper Veins", note = "Darkshore eastern ridge Copper + Rough Stone (Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "Durotar", x = 48.0, y = 44.0, radius = 60, short = "Copper Veins", note = "Durotar canyon walls Copper + Rough Stone!" },
+                  { zone = "Tirisfal Glades", x = 58.0, y = 44.0, radius = 60, short = "Copper Veins", note = "Tirisfal northern hills Copper + Rough Stone (EK)!" },
+                  { zone = "Mulgore", x = 52.0, y = 46.0, radius = 60, short = "Copper Veins", note = "Mulgore perimeter cliffs Copper + Rough Stone!" },
+              },
+          },
           options = {
               { name = "Rough Sharpening Stone (1-30) -> Rough Grinding Stone (30-65)", crafts = 70, tip = "Save Rough Grinding Stones to craft weapons & armor right away! Train Journeyman at 50.",
                 produces = { itemId = 3470, perCraft = 1 },
@@ -327,6 +393,19 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 65, toSkill = 125, charLvl = { 15, 25 },
           headerNote = "|cSLG_WARN_65-125 (COARSE STONE, GRINDING STONES & BRONZE GEAR!):|r",
           milestone = "Coarse Sharpening/Weightstones (+3 dmg), Rough Bronze Leggings (105), & Silvered Bronze Shoulders (125)!",
+          farm = {
+              Alliance = {
+                  { zone = "Redridge Mountains", x = 42.0, y = 32.0, radius = 60, short = "Tin/Copper", note = "Northern Redridge Tin, Copper & Coarse Stone!" },
+                  { zone = "Wetlands", x = 44.0, y = 34.0, radius = 60, short = "Tin/Bronze", note = "Wetlands mountain edges Tin, Silver & Coarse Stone!" },
+                  { zone = "Loch Modan", x = 64.0, y = 48.0, radius = 60, short = "Tin/Copper", note = "Eastern Loch Modan Tin & Copper veins!" },
+                  { zone = "Ashenvale", x = 48.0, y = 44.0, radius = 60, short = "Tin Veins", note = "Ashenvale hills Tin & Coarse Stone (Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "Hillsbrad Foothills", x = 46.0, y = 32.0, radius = 60, short = "Tin/Silver", note = "Northern Hillsbrad Tin, Silver & Coarse Stone (EK)!" },
+                  { zone = "The Barrens", x = 48.0, y = 62.0, radius = 60, short = "Tin/Copper", note = "Southern Barrens ridges Tin, Copper & Coarse Stone!" },
+                  { zone = "Stonetalon Mountains", x = 58.0, y = 56.0, radius = 60, short = "Tin Veins", note = "Windshear Crag Tin & Coarse Stone (Kalimdor)!" },
+              },
+          },
           recipes = {
               { kind = "vendor", name = "Plans: Silvered Bronze Shoulders", skill = 125, itemId = 6044, npc = "Zarena Cromwind", zone = "Stranglethorn Vale", x = 28.4, y = 75.5, limited = true },
               { kind = "drop", name = "Plans: Runed Copper Breastplate", skill = 90, itemId = 2881, source = "World Drop L12-22" },
@@ -364,6 +443,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 125, toSkill = 200, charLvl = { 24, 38 },
           headerNote = "|cSLG_WARN_125-200 (HEAVY STONE, GRINDING STONES & IRON GEAR!):|r",
           milestone = "Heavy Sharpening/Weightstones (+4 dmg), Green Iron Helm/Bracers (165-175), & Golden Scale Bracers (185)!",
+          farm = {
+              { zone = "Arathi Highlands", x = 48.0, y = 44.0, radius = 60, short = "Iron Veins", note = "Arathi perimeter Iron & Heavy Stone loop (EK)!" },
+              { zone = "Thousand Needles", x = 44.0, y = 44.0, radius = 60, short = "Iron Veins", note = "Thousand Needles canyon walls Iron & Heavy Stone (Kalimdor)!" },
+              { zone = "Alterac Mountains", x = 48.0, y = 46.0, radius = 60, short = "Iron/Gold", note = "Alterac ridges Iron, Gold & Heavy Stone (EK)!" },
+              { zone = "Desolace", x = 52.0, y = 46.0, radius = 60, short = "Iron Veins", note = "Desolace hills Iron & Heavy Stone (Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Plans: Solid Iron Maul", skill = 155, itemId = 10858, npc = "Jannos Ironwill", zone = "Arathi Highlands", x = 45.9, y = 47.7, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Plans: Solid Iron Maul", skill = 155, itemId = 10858, npc = "Muuran", zone = "Desolace", x = 55.6, y = 56.5, limited = true },
@@ -396,6 +481,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 200, toSkill = 250, charLvl = { 38, 50 },
           headerNote = "|cSLG_WARN_200-250 (SOLID STONE, GRINDING STONES & MITHRIL GEAR!):|r",
           milestone = "Solid Sharpening/Weightstones (+6 dmg), Mithril Spurs (+4% mount speed!), & Heavy Mithril Gauntlets/Helm!",
+          farm = {
+              { zone = "Badlands", x = 52.0, y = 44.0, radius = 60, short = "Mithril Loop", note = "Badlands outer ring — fastest Mithril + Solid Stone loop in EK!" },
+              { zone = "Tanaris", x = 45.5, y = 42.0, radius = 60, short = "Mithril Loop", note = "Tanaris dunes & cliff walls Mithril + Solid Stone (Kalimdor)!" },
+              { zone = "The Hinterlands", x = 54.0, y = 48.0, radius = 60, short = "Mithril/Truesilver", note = "Hinterlands cliffs Mithril, Truesilver & Solid Stone (EK)!" },
+              { zone = "Feralas", x = 52.0, y = 46.0, radius = 60, short = "Mithril", note = "Feralas mountains Mithril + Solid Stone (Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Plans: Heavy Mithril Boots", skill = 235, itemId = 7995, npc = "Harggan", zone = "The Hinterlands", x = 13.4, y = 44.0, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Plans: Heavy Mithril Boots", skill = 235, itemId = 7995, npc = "Gharash", zone = "Swamp of Sorrows", x = 45.5, y = 51.6, limited = true },
@@ -420,6 +511,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 250, toSkill = 300, charLvl = { 50, 60 },
           headerNote = "|cSLG_WARN_250-300 (DENSE STONE + THORIUM BRACERS/BELT/BOOTS):|r",
           milestone = "Dense Sharpening/Weightstones (+8 dmg), Imperial Plate Belt/Bracers, & Thorium Boots/Helm!",
+          farm = {
+              { zone = "Un'Goro Crater", x = 52.0, y = 50.0, radius = 60, short = "Thorium Loop", note = "Un'Goro crater wall Thorium + Dense Stone loop (Kalimdor)!" },
+              { zone = "Eastern Plaguelands", x = 54.0, y = 50.0, radius = 60, short = "Rich Thorium", note = "EPL Rich Thorium + Dense Stone loop (EK)!" },
+              { zone = "Winterspring", x = 54.0, y = 48.0, radius = 60, short = "Rich Thorium", note = "Winterspring mountain Rich Thorium loop (Kalimdor)!" },
+              { zone = "Burning Steppes", x = 51.2, y = 42.9, radius = 60, short = "Thorium", note = "Burning Steppes northern ridge Thorium + Dense Stone (EK)!" },
+          },
           recipes = {
               { kind = "vendor", name = "Plans: Imperial Plate Belt / Bracers", skill = 265, itemId = 12687, npc = "Derotain Mudsipper", zone = "Tanaris", x = 51.4, y = 28.7, note = "Gadgetzan Thorium quests" },
               { kind = "drop", name = "Plans: Lionheart Helm", skill = 300, itemId = 12699, source = "World Drop L55-60", note = "Warrior BiS!" },
@@ -476,6 +573,18 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 1, toSkill = 75, charLvl = { 1, 16 },
           headerNote = "|cSLG_WARN_1-75 (POWDER, BOLTS, OR BOMBS FROM PARTS IN BAGS!):|r",
           milestone = "Arclight Spanner (50, required tool!), Rough Copper Bombs (30, AoE stun!), & Rough Boomstick (50)!",
+          farm = {
+              Alliance = {
+                  { zone = "Dun Morogh", x = 54.0, y = 48.0, radius = 60, short = "Copper/Stone", note = "Dun Morogh perimeter Copper + Rough Stone!" },
+                  { zone = "Elwynn Forest", x = 62.0, y = 48.0, radius = 60, short = "Copper/Stone", note = "Northern Elwynn ridge Copper + Rough Stone!" },
+                  { zone = "Darkshore", x = 44.0, y = 48.0, radius = 60, short = "Copper/Stone", note = "Darkshore hills Copper + Rough Stone (Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "Durotar", x = 48.0, y = 44.0, radius = 60, short = "Copper/Stone", note = "Durotar canyon walls Copper + Rough Stone!" },
+                  { zone = "Tirisfal Glades", x = 58.0, y = 44.0, radius = 60, short = "Copper/Stone", note = "Tirisfal hills Copper + Rough Stone (EK)!" },
+                  { zone = "Mulgore", x = 52.0, y = 46.0, radius = 60, short = "Copper/Stone", note = "Mulgore cliffs Copper + Rough Stone!" },
+              },
+          },
           recipes = {
               { kind = "drop", name = "Schematic: Mechanical Squirrel", skill = 75, itemId = 4408, source = "World Drop L10-25", note = "classic pet!" },
           },
@@ -522,6 +631,18 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 75, toSkill = 150, charLvl = { 16, 28 },
           headerNote = "|cSLG_WARN_75-150 (COARSE/HEAVY POWDER, TUBES OR BOMBS/GOGGLES!):|r",
           milestone = "Flying Tiger Goggles (100, L15: +4 Sta, +4 Spi — fills empty Head!), Target Dummy (85), & Small Bronze Bombs (120)!",
+          farm = {
+              Alliance = {
+                  { zone = "Redridge Mountains", x = 42.0, y = 32.0, radius = 60, short = "Tin/Coarse", note = "Northern Redridge Tin, Copper & Coarse Stone!" },
+                  { zone = "Wetlands", x = 44.0, y = 34.0, radius = 60, short = "Tin/Silver", note = "Wetlands hills Tin, Silver & Coarse Stone!" },
+                  { zone = "Ashenvale", x = 48.0, y = 44.0, radius = 60, short = "Tin/Coarse", note = "Ashenvale hills Tin & Coarse Stone (Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "Hillsbrad Foothills", x = 46.0, y = 32.0, radius = 60, short = "Tin/Silver", note = "Northern Hillsbrad Tin, Silver & Coarse Stone (EK)!" },
+                  { zone = "The Barrens", x = 48.0, y = 62.0, radius = 60, short = "Tin/Copper", note = "Southern Barrens Tin, Copper & Coarse Stone!" },
+                  { zone = "Stonetalon Mountains", x = 58.0, y = 56.0, radius = 60, short = "Tin/Coarse", note = "Windshear Crag Tin & Coarse Stone (Kalimdor)!" },
+              },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 14639, npc = "Gearcutter Cogspinner", zone = "Ironforge", x = 68.0, y = 43.1, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 14639, npc = "Sovik", zone = "Orgrimmar", x = 75.6, y = 25.2, limited = true },
@@ -566,6 +687,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 150, toSkill = 205, charLvl = { 28, 40 },
           headerNote = "|cSLG_WARN_150-205 (SOLID POWDER, IRON GRENADES & STRUTS!):|r",
           milestone = "Iron Grenade (175, 3s AoE stun!), Shadow Goggles / Green Tinted Goggles (150), & Advanced Target Dummy (185)!",
+          farm = {
+              { zone = "Arathi Highlands", x = 48.0, y = 44.0, radius = 60, short = "Iron/Heavy", note = "Arathi perimeter Iron & Heavy Stone loop (EK)!" },
+              { zone = "Badlands", x = 52.0, y = 44.0, radius = 60, short = "Iron/Mithril", note = "Badlands outer ring Iron, Mithril & Solid Stone (EK)!" },
+              { zone = "Thousand Needles", x = 44.0, y = 44.0, radius = 60, short = "Iron/Heavy", note = "Thousand Needles canyons Iron & Heavy Stone (Kalimdor)!" },
+              { zone = "Desolace", x = 52.0, y = 46.0, radius = 60, short = "Iron/Heavy", note = "Desolace hills Iron & Heavy Stone (Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", name = "Schematic: Deadly Scope", skill = 210, itemId = 10602, npc = "Mazk Snipeshot", zone = "Stranglethorn Vale", x = 28.5, y = 75.1, limited = true },
               { kind = "drop", name = "Schematic: Parachute Cloak", skill = 225, itemId = 10607, source = "World Drop / AH Watch", note = "fall-damage lifesaver!" },
@@ -601,6 +728,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 205, toSkill = 260, charLvl = { 38, 50 },
           headerNote = "|cSLG_WARN_205-260 (TRIGGERS, CASINGS & HI-EXPLOSIVE BOMBS!):|r",
           milestone = "Green Lens (245, L45 BiS helm with +SP/+Frost/+Shadow!), Goblin Sapper Charge (205), & Mithril Frag Bombs!",
+          farm = {
+              { zone = "Badlands", x = 52.0, y = 44.0, radius = 60, short = "Mithril/Solid", note = "Badlands outer ring — fastest Mithril + Solid Stone in EK!" },
+              { zone = "Tanaris", x = 45.5, y = 42.0, radius = 60, short = "Mithril/Solid", note = "Tanaris dunes Mithril + Solid Stone (Kalimdor)!" },
+              { zone = "The Hinterlands", x = 54.0, y = 48.0, radius = 60, short = "Mithril", note = "Hinterlands cliffs Mithril + Solid Stone (EK)!" },
+              { zone = "Feralas", x = 52.0, y = 46.0, radius = 60, short = "Mithril", note = "Feralas hills Mithril + Solid Stone (Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Schematic: Mithril Mechanical Dragonling", skill = 250, itemId = 10609, npc = "Ruppo Zipcoil", zone = "The Hinterlands", x = 34.3, y = 37.9, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Schematic: Mithril Mechanical Dragonling", skill = 250, itemId = 10609, npc = "Gagsprocket", zone = "The Barrens", x = 62.7, y = 36.3, limited = true },
@@ -630,6 +763,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 260, toSkill = 300, charLvl = { 50, 60 },
           headerNote = "|cSLG_WARN_260-300 (THORIUM WIDGETS -> THORIUM GRENADES / TUBES!):|r",
           milestone = "Thorium Grenade (260, raid/PvP stun!), Masterwork Target Dummy (275), & Arcanite Dragonling / Sniper Scope (300)!",
+          farm = {
+              { zone = "Un'Goro Crater", x = 52.0, y = 50.0, radius = 60, short = "Thorium/Dense", note = "Un'Goro crater wall Thorium + Dense Stone loop (Kalimdor)!" },
+              { zone = "Eastern Plaguelands", x = 54.0, y = 50.0, radius = 60, short = "Rich Thorium", note = "EPL Rich Thorium + Dense Stone loop (EK)!" },
+              { zone = "Winterspring", x = 54.0, y = 48.0, radius = 60, short = "Rich Thorium", note = "Winterspring mountain Rich Thorium loop (Kalimdor)!" },
+              { zone = "Burning Steppes", x = 51.2, y = 42.9, radius = 60, short = "Thorium", note = "Burning Steppes Thorium + Dense Stone (EK)!" },
+          },
           recipes = {
               { kind = "vendor", name = "Schematic: Thorium Widget / Tube / Masterwork Dummy", skill = 260, itemId = 16046, npc = "Xizzer Fizzbolt", zone = "Winterspring", x = 60.8, y = 38.6, limited = true },
               { kind = "vendor", name = "Schematic: Gyrofreeze Ice Reflector", skill = 260, itemId = 18652, npc = "Xizzer Fizzbolt", zone = "Winterspring", x = 60.8, y = 38.6, limited = true, note = "PvP trinket!" },

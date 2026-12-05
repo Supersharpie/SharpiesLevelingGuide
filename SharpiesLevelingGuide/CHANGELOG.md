@@ -1,5 +1,19 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.3.0
+
+### Added
+- **HUD opacity slider:** adjust the guide's transparency (`20%–100%`) from Options or `/slg opacity <20-100>`.
+- **Target current step keybind:** bind a key in Options or **ESC -> Key Bindings -> Sharpie's Leveling Guide** to target the NPC or mob for your current step (with optional bindings for the step action button and Next / Skip Step). The HUD target button displays your bound key.
+- **Closest farm spots with mob levels:** Tailoring, Leatherworking, Blacksmithing, Engineering, Alchemy and Cooking now include multiple farming spots across both continents, picking the closest camp to where you are with color-coded mob levels and clickable pins to switch spots.
+
+### Fixed
+- **Farm pins on dry land:** moved farm spots across both continents off water, cliffs and zone borders onto real camps and shorelines (including Redridge Gnolls, Lake Everstill, The Loch, Azshara, Duskwood and Tyr's Hand).
+- **Stormwind bridges & lakes:** walking routes from Stormwind canal bridges stay on the bridge and streets instead of dropping into the water, and routes strongly prefer roads and bridges over swimming across lakes.
+- **Minimap tracking in indoor cities:** minimap route lines stay locked to the terrain while moving in Ironforge and Undercity instead of drifting.
+- **World Map waypoint sync:** clicking a pin while the World Map is open moves the game's gold waypoint right away instead of leaving the previous one behind.
+- **Nearby step alert:** no longer shows a duplicate nearby notice for the same NPC you are already heading to.
+
 ## v1.2.0
 
 ### Added

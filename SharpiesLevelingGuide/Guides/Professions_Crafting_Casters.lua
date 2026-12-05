@@ -49,8 +49,17 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "drop", name = "Pattern: Red Linen Bag", skill = 40, itemId = 4292, source = "World Drop L5-15", note = "6-slot bag" },
           },
           farm = {
-              Alliance = { zone = "Westfall", x = 44.0, y = 68.5, radius = 50, note = "Moonbrook / Gold Coast Defias in Westfall (L11-16 melee) or Loch Modan Kobolds — super fast Linen Cloth + raw silver!" },
-              Horde = { zone = "The Barrens", x = 55.5, y = 42.5, radius = 50, note = "Razormane Quilboars in The Barrens (L11-16 melee) or Silverpine Dalaran Apprentices — fast Linen Cloth + silver!" },
+              Alliance = {
+                  { zone = "Westfall", x = 44.0, y = 68.5, radius = 50, short = "Defias", note = "Moonbrook / Gold Coast Defias (L11-16 melee) — fast Linen + raw silver!" },
+                  { zone = "Loch Modan", x = 36.5, y = 19.5, radius = 50, short = "Troggs/Kobolds", note = "Stonesplinter Troggs & Kobolds (L11-16) — fast Linen Cloth!" },
+                  { zone = "Darkshore", x = 41.0, y = 58.0, radius = 50, short = "Grells/Satyr", note = "Darkshore Greymist & Blackwood humanoids (L11-16, Kalimdor)!" },
+                  { zone = "Elwynn Forest", x = 74.9, y = 52.1, radius = 50, short = "Defias", note = "Eastvale / Brackwell Defias (L8-12) — super easy starter Linen!" },
+              },
+              Horde = {
+                  { zone = "The Barrens", x = 57.0, y = 24.5, radius = 50, short = "Quilboars", note = "Razormane Quilboars (L11-16 melee) — fast Linen + silver!" },
+                  { zone = "Silverpine Forest", x = 61.0, y = 62.0, radius = 50, short = "Dalaran", note = "Ambermill / Dalaran humanoids (L12-16, EK)!" },
+                  { zone = "Durotar", x = 44.2, y = 39.2, radius = 50, short = "Razormane", note = "Razormane / Skull Rock (L8-12) — easy starter Linen!" },
+              },
           },
           options = {
               { name = "Bolt of Linen Cloth", crafts = 55, tip = "Turn raw Linen Cloth into Bolts and save them for 45-75!",
@@ -119,8 +128,19 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "drop", name = "Pattern: Heavy Woolen Cloak", skill = 100, itemId = 4346, source = "World Drop L15-25" },
           },
           farm = {
-              Alliance = { zone = "Redridge Mountains", x = 38.0, y = 68.0, radius = 55, note = "Low on gold/gear? Farm Redridge Gnolls (L16-20 pure melee, super easy!) or Deadmines tunnel Defias (Westfall 42, 72) for fast Wool Cloth + silver. At L21+ with Icicle Rod, Wetlands Mosshide Gnolls (61.6, 73.0) give XP + Wool!" },
-              Horde = { zone = "The Barrens", x = 44.5, y = 80.5, radius = 55, note = "Low on gold/gear? Farm Southern Barrens Bristleback Quilboars (L18-22 melee) or Hillsbrad Syndicate for fast Wool Cloth + silver!" },
+              Alliance = {
+                  { zone = "Wetlands", x = 61.6, y = 73.0, radius = 55, short = "Mosshide Gnolls", note = "Mosshide Gnolls (L20-22 melee) — great XP + Wool Cloth + silver!" },
+                  { zone = "Redridge Mountains", x = 27.4, y = 82.8, radius = 55, short = "Redridge Gnolls", note = "Redridge Gnolls (L16-20 pure melee) — easiest low-gear Wool farm!" },
+                  { zone = "Westfall", x = 42.0, y = 72.0, radius = 50, short = "Deadmines Defias", note = "Deadmines tunnel Defias (L16-19) — fast respawns, zero threat!" },
+                  { zone = "Duskwood", x = 22.0, y = 70.7, radius = 55, short = "Defias/Worgen", note = "Defias Night Runners & Nightbane Worgen (L20-23)!" },
+                  { zone = "Ashenvale", x = 31.0, y = 31.0, radius = 55, short = "Thistlefur", note = "Thistlefur Furbolgs (L19-22, Kalimdor) — steady Wool drops!" },
+              },
+              Horde = {
+                  { zone = "The Barrens", x = 44.5, y = 80.5, radius = 55, short = "Bristlebacks", note = "Southern Barrens Bristleback Quilboars (L18-22 melee) — fast Wool!" },
+                  { zone = "Hillsbrad Foothills", x = 36.0, y = 38.0, radius = 55, short = "Farmers/Syndicate", note = "Hillsbrad Farmers & Syndicate (L20-24, EK) — fast Wool + silver!" },
+                  { zone = "Stonetalon Mountains", x = 64.0, y = 56.0, radius = 55, short = "Venture Co.", note = "Windshear Crag Venture Co. (L19-23, Kalimdor)!" },
+                  { zone = "Silverpine Forest", x = 47.0, y = 72.0, radius = 50, short = "Pyrewood", note = "Pyrewood Village humanoids (L18-22)!" },
+              },
           },
           options = {
               { name = "Bolt of Woolen Cloth", crafts = 45, tip = "Turn raw Wool Cloth into Bolts (or craft Woolen Cape / Green Woolen Vest / Pearl-clasped Cloak directly if you already have Wool Bolts!).",
@@ -190,8 +210,20 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "drop", name = "Pattern: Gloves of Meditation", skill = 140, itemId = 4351, source = "World Drop L22-32", note = "+7 Spi" },
           },
           farm = {
-              Alliance = { zone = "Wetlands", x = 47.5, y = 46.5, radius = 55, note = "Wetlands Dragonmaw Orcs (L22-26 melee, drops Wool + Silk + silver!) or Arathi Stromgarde Syndicate (L30+). At L32+, Scarlet Monastery Library/Armory is a massive Silk goldmine!" },
-              Horde = { zone = "Hillsbrad Foothills", x = 76.0, y = 46.0, radius = 55, note = "Durnholde Keep Syndicate (L24-28 melee) or Arathi Syndicate. At L32+, Scarlet Monastery Library/Armory is a massive Silk goldmine!" },
+              Alliance = {
+                  { zone = "Wetlands", x = 47.5, y = 46.5, radius = 55, short = "Dragonmaw Orcs", note = "Dragonmaw Orcs (L22-26 melee) — drops Wool + Silk + silver!" },
+                  { zone = "Duskwood", x = 18.0, y = 42.0, radius = 55, short = "Raven Hill", note = "Raven Hill Undead & Worgen (L24-29) — steady Silk + XP!" },
+                  { zone = "Arathi Highlands", x = 26.0, y = 62.0, radius = 55, short = "Stromgarde", note = "Stromgarde Syndicate (L31-36) — dense humanoid Silk farm (SM at L32+!)!" },
+                  { zone = "Stranglethorn Vale", x = 35.0, y = 24.0, radius = 55, short = "Kurzen/Trolls", note = "Kurzen Rebels & Bloodscalp Trolls (L30-35) — fast Silk!" },
+                  { zone = "Thousand Needles", x = 32.0, y = 36.0, radius = 55, short = "Grimtotem", note = "Grimtotem & Galak Centaur (L25-30, Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "Hillsbrad Foothills", x = 78.7, y = 43.5, radius = 55, short = "Durnholde", note = "Durnholde Keep Syndicate (L24-28 melee) — fast Silk!" },
+                  { zone = "Thousand Needles", x = 32.0, y = 36.0, radius = 55, short = "Galak Centaur", note = "Galak Centaur camps (L25-30, Kalimdor)!" },
+                  { zone = "Arathi Highlands", x = 26.0, y = 62.0, radius = 55, short = "Stromgarde", note = "Stromgarde Syndicate (L31-36) — dense Silk (SM Library/Armory at L32+!)!" },
+                  { zone = "Desolace", x = 71.0, y = 75.1, radius = 55, short = "Centaur", note = "Magram / Gelkis Centaur (L32-36, Kalimdor)!" },
+                  { zone = "Stranglethorn Vale", x = 35.0, y = 24.0, radius = 55, short = "Bloodscalp", note = "Bloodscalp Trolls (L30-35) — great Silk drops!" },
+              },
           },
           options = {
               { name = "Bolt of Silk Cloth", crafts = 35, tip = "Turn raw Silk Cloth into Bolts (or craft Azure Silk Pants / Reinforced Woolen Shoulders directly if you already have Bolts!).",
@@ -234,7 +266,13 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "vendor", name = "Pattern: Crimson Silk Robe", skill = 215, itemId = 7084, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
               { kind = "drop", name = "Pattern: Red Mageweave Vest / Pants", skill = 215, itemId = 10301, source = "World Drop L38-48", note = "great skill-up + DE!" },
           },
-          farm = { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, note = "Tanaris Wastewander Bandits (L40-44 melee humanoids — great Mageweave + raw gold!), Feralas Woodpaw Gnolls, or Zul'Farrak solo AoE!" },
+          farm = {
+              { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, short = "Wastewanders", note = "Wastewander Bandits (L40-44 melee) — fast Mageweave + gold (or Zul'Farrak AoE!)!" },
+              { zone = "Badlands", x = 42.0, y = 26.0, radius = 55, short = "Shadowforge", note = "Angor Fortress Shadowforge Dwarves (L38-42, EK) — dense Mageweave!" },
+              { zone = "Feralas", x = 72.0, y = 56.0, radius = 55, short = "Woodpaw Gnolls", note = "Woodpaw Gnolls (L41-45, Kalimdor) — pure melee Mageweave!" },
+              { zone = "The Hinterlands", x = 62.0, y = 65.0, radius = 55, short = "Witherbark Trolls", note = "Witherbark / Vilebranch Trolls (L43-48, EK)!" },
+              { zone = "Swamp of Sorrows", x = 48.0, y = 38.0, radius = 55, short = "Lost Ones", note = "Lost One camps (L38-42, EK) — steady Mageweave!" },
+          },
           options = {
               { name = "Bolt of Mageweave", crafts = 30, tip = "Turn raw Mageweave into Bolts (or craft Crimson Silk Vest/Pantaloons if you still have leftover Silk Bolts!).",
                 produces = { itemId = 4339, perCraft = 1 },
@@ -283,7 +321,13 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 250, toSkill = 265, charLvl = { 48, 55 },
           headerNote = "|cSLG_WARN_250-265 (RUNECLOTH BOLTS OR RUNECLOTH BELT!):|r",
           milestone = "Runecloth Bags (14-slot, Skill 260) & Robe of the Archmage / Felcloth pre-BiS at 300!",
-          farm = { zone = "Western Plaguelands", x = 50.5, y = 78.5, radius = 60, note = "Sorrow Hill Undead / Scarlet Crusade in Western Plaguelands (L51-56) or Azshara Blood Elves (54, 28) for fast Runecloth + gold!" },
+          farm = {
+              { zone = "Western Plaguelands", x = 50.5, y = 78.5, radius = 60, short = "Sorrow Hill", note = "Sorrow Hill Undead / Scarlet Crusade (L51-56, EK) — fast Runecloth + gold!" },
+              { zone = "Azshara", x = 54.0, y = 28.0, radius = 55, short = "Blood Elves", note = "Legash / Blood Elf camps (L52-55, Kalimdor) — great Runecloth!" },
+              { zone = "Winterspring", x = 64.0, y = 40.0, radius = 55, short = "Winterfall", note = "Winterfall Furbolgs (L55-59, Kalimdor) — Runecloth + Firewater!" },
+              { zone = "Eastern Plaguelands", x = 75.1, y = 71.5, radius = 55, short = "Tyr's Hand", note = "Tyr's Hand / Corin's Crossing (L55-60, EK)!" },
+              { zone = "Felwood", x = 40.0, y = 56.0, radius = 55, short = "Jadefire Satyrs", note = "Jadefire Satyrs (L50-55, Kalimdor) — Runecloth + Felcloth!" },
+          },
           options = {
               { name = "Bolt of Runecloth", crafts = 30, tip = "Turn raw Runecloth into Bolts (or craft Runecloth Belt directly if you already have Runecloth Bolts!).",
                 produces = { itemId = 14048, perCraft = 1 },
@@ -606,6 +650,18 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 1, toSkill = 60, charLvl = { 1, 14 },
           headerNote = "|cSLG_WARN_1-60 (APPRENTICE — NO HEALING POTIONS ON FOREVER!):|r",
           milestone = "Elixir of Lion's Strength (+4 Str), Minor Mana Potion (25), & Weak Troll's Blood — drink while leveling!",
+          farm = {
+              Alliance = {
+                  { zone = "Elwynn Forest", x = 48.0, y = 54.0, radius = 60, short = "Herbs", note = "Peacebloom, Silverleaf & Earthroot loop across Elwynn!" },
+                  { zone = "Dun Morogh", x = 54.0, y = 48.0, radius = 60, short = "Herbs", note = "Peacebloom, Silverleaf & Earthroot along Dun Morogh hills!" },
+                  { zone = "Teldrassil", x = 54.0, y = 52.0, radius = 60, short = "Herbs", note = "Dense Peacebloom & Silverleaf around Dolanaar (Kalimdor)!" },
+              },
+              Horde = {
+                  { zone = "Tirisfal Glades", x = 54.0, y = 52.0, radius = 60, short = "Herbs", note = "Dense Peacebloom, Silverleaf & Earthroot across Tirisfal!" },
+                  { zone = "Durotar", x = 48.0, y = 44.0, radius = 60, short = "Herbs", note = "Peacebloom, Silverleaf & Earthroot loop across Durotar!" },
+                  { zone = "Mulgore", x = 52.0, y = 48.0, radius = 60, short = "Herbs", note = "Open plains Peacebloom, Silverleaf & Earthroot!" },
+              },
+          },
           options = {
               { name = "Elixir of Lion's Strength / Minor Rejuvenation Potion", crafts = 65, tip = "Uses cheap Peacebloom + Silverleaf + Empty Vials (Train Journeyman at 50!).",
                 mats = {
@@ -649,6 +705,19 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 60, toSkill = 110, charLvl = { 14, 22 },
           headerNote = "|cSLG_WARN_60-110 (JOURNEYMAN — ELIXIRS & OILS):|r",
           milestone = "Elixir of Wisdom (+6 Int for casters!), Swiftness Potion (60), & Swim Speed Potion (100)!",
+          farm = {
+              Alliance = {
+                  { zone = "Westfall", x = 34.9, y = 18.5, radius = 60, short = "Herbs/Coast", note = "Mageroyal, Briarthorn & Oily Blackmouth along Westfall coast!" },
+                  { zone = "Darkshore", x = 38.0, y = 46.0, radius = 60, short = "Herbs/Coast", note = "Mageroyal, Briarthorn & Oily Blackmouth pools along Darkshore (Kalimdor)!" },
+                  { zone = "Loch Modan", x = 52.0, y = 52.0, radius = 60, short = "Herbs", note = "Mageroyal & Briarthorn loop around the Loch!" },
+                  { zone = "Redridge Mountains", x = 42.0, y = 52.0, radius = 60, short = "Herbs", note = "Mageroyal & Briarthorn along Redridge roads!" },
+              },
+              Horde = {
+                  { zone = "The Barrens", x = 50.0, y = 44.0, radius = 60, short = "Herbs/Coast", note = "Mageroyal, Briarthorn & Ratchet Oily Blackmouth pools!" },
+                  { zone = "Silverpine Forest", x = 37.0, y = 44.0, radius = 60, short = "Herbs/Coast", note = "Mageroyal, Briarthorn & Oily Blackmouth along Silverpine coast!" },
+                  { zone = "Hillsbrad Foothills", x = 48.0, y = 48.0, radius = 60, short = "Herbs", note = "Briarthorn & Mageroyal across central Hillsbrad!" },
+              },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Recipe: Rage Potion", skill = 60, itemId = 5640, npc = "Xandar Goodbeard", zone = "Loch Modan", x = 82.6, y = 63.1, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Recipe: Rage Potion", skill = 60, itemId = 5640, npc = "Hagrus", zone = "Orgrimmar", x = 46.0, y = 45.9, limited = true },
@@ -685,6 +754,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 110, toSkill = 155, charLvl = { 22, 30 },
           headerNote = "|cSLG_WARN_110-155 (JOURNEYMAN -> EXPERT):|r",
           milestone = "Lesser Mana Potion (120), Elixir of Firepower (140, +10 Fire SP), & Free Action Potion (150 — PvP/AoE lifesaver!)!",
+          farm = {
+              { zone = "Wetlands", x = 22.0, y = 42.0, radius = 60, short = "Coast/Herbs", note = "Stranglekelp, Firefin Snapper pools & Wild Steelbloom along Wetlands coast!" },
+              { zone = "Hillsbrad Foothills", x = 50.4, y = 66.3, radius = 60, short = "Coast/Herbs", note = "Stranglekelp & Firefin Snapper along Southshore/Hillsbrad coast!" },
+              { zone = "Ashenvale", x = 15.2, y = 20.4, radius = 60, short = "Coast/Herbs", note = "Zoram Strand Stranglekelp & Wild Steelbloom (Kalimdor)!" },
+              { zone = "Stranglethorn Vale", x = 28.0, y = 44.0, radius = 60, short = "Coast/Herbs", note = "Stranglekelp, Firefin Snapper & Wild Steelbloom along STV coast!" },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Recipe: Free Action Potion", skill = 150, itemId = 5642, npc = "Soolie Berryfizz", zone = "Ironforge", x = 66.6, y = 55.2, limited = true, note = "PvP/AoE lifesaver!" },
               { kind = "vendor", faction = "Horde",    name = "Recipe: Free Action Potion", skill = 150, itemId = 5642, npc = "Kor'geld", zone = "Orgrimmar", x = 55.6, y = 34.4, limited = true, note = "PvP/AoE lifesaver!" },
@@ -745,6 +820,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 155, toSkill = 215, charLvl = { 30, 42 },
           headerNote = "|cSLG_WARN_155-215 (EXPERT — MANA POTS, AGILITY & FIRE OIL):|r",
           milestone = "Mana Potion (160), Elixir of Agility (185), & Greater Mana Potion (205) — use while questing or sell fast on AH!",
+          farm = {
+              { zone = "Arathi Highlands", x = 48.0, y = 52.0, radius = 60, short = "Herbs", note = "Kingsblood, Goldthorn & Wild Steelbloom loop!" },
+              { zone = "Stranglethorn Vale", x = 36.0, y = 42.0, radius = 60, short = "Herbs", note = "Dense Kingsblood, Goldthorn & Stranglekelp!" },
+              { zone = "Swamp of Sorrows", x = 54.0, y = 48.0, radius = 60, short = "Herbs", note = "Kingsblood, Goldthorn & Fadeleaf loop!" },
+              { zone = "Feralas", x = 58.0, y = 48.0, radius = 60, short = "Herbs", note = "Goldthorn, Kingsblood & Khadgar's Whisker (Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", name = "Recipe: Nature Protection Potion", skill = 190, itemId = 6056, npc = "Glyx Brewright", zone = "Stranglethorn Vale", x = 28.0, y = 78.0, limited = true },
               { kind = "vendor", name = "Recipe: Frost Oil", skill = 200, itemId = 14634, npc = "Bro'kin", zone = "Alterac Mountains", x = 38.3, y = 38.8, limited = true },
@@ -793,6 +874,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 215, toSkill = 265, charLvl = { 40, 52 },
           headerNote = "|cSLG_WARN_215-265 (ARTISAN):|r",
           milestone = "Elixir of Greater Intellect (235, +25 Int) & Superior Mana Potion (260) — huge caster leveling/dungeon value!",
+          farm = {
+              { zone = "Swamp of Sorrows", x = 52.0, y = 48.0, radius = 60, short = "Blindweed", note = "Fastest Blindweed + Khadgar's Whisker loop in EK!" },
+              { zone = "The Hinterlands", x = 54.0, y = 48.0, radius = 60, short = "Purple Lotus/Sungrass", note = "Purple Lotus around troll ruins + Sungrass!" },
+              { zone = "Feralas", x = 58.0, y = 48.0, radius = 60, short = "Sungrass/Lotus", note = "Sungrass, Purple Lotus & Blindweed (Kalimdor)!" },
+              { zone = "Azshara", x = 38.2, y = 42.8, radius = 60, short = "Herbs", note = "Purple Lotus, Sungrass & Golden Sansam (Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Recipe: Superior Mana Potion", skill = 260, itemId = 13478, npc = "Ulthir", zone = "Darnassus", x = 55.6, y = 24.4, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Recipe: Superior Mana Potion", skill = 260, itemId = 13478, npc = "Algernon", zone = "Undercity", x = 51.8, y = 74.6, limited = true },
@@ -821,6 +908,12 @@ SLG.Professions:RegisterDynamicGuide({
         { kind = "bracket", fromSkill = 265, toSkill = 300, charLvl = { 52, 60 },
           headerNote = "|cSLG_WARN_265-300 (FINAL PUSH — RAID CONSUMABLES THAT SELL!):|r",
           milestone = "Major Mana Potion (295), Elixir of the Mongoose (280), & Transmute: Arcanite (275, daily gold cooldown!)!",
+          farm = {
+              { zone = "Un'Goro Crater", x = 52.0, y = 50.0, radius = 60, short = "Dreamfoil/Sansam", note = "Dense Dreamfoil, Golden Sansam & Mountain Silversage (Kalimdor)!" },
+              { zone = "Winterspring", x = 54.0, y = 48.0, radius = 60, short = "Icecap/Silversage", note = "Icecap & Mountain Silversage mountain loop (Kalimdor)!" },
+              { zone = "Eastern Plaguelands", x = 54.0, y = 48.0, radius = 60, short = "Plaguebloom/Dreamfoil", note = "Plaguebloom, Dreamfoil & Mountain Silversage (EK)!" },
+              { zone = "Felwood", x = 44.0, y = 44.0, radius = 60, short = "Gromsblood/Sansam", note = "Golden Sansam, Gromsblood & Plaguebloom (Kalimdor)!" },
+          },
           recipes = {
               { kind = "vendor", name = "Recipe: Transmute: Arcanite", skill = 275, itemId = 12958, npc = "Alchemist Pestlezugg", zone = "Tanaris", x = 50.9, y = 27.0, note = "daily gold cooldown!" },
               { kind = "vendor", name = "Recipe: Major Mana Potion", skill = 295, itemId = 13480, npc = "Magnus Frostwake", zone = "Western Plaguelands", x = 68.1, y = 77.6 },

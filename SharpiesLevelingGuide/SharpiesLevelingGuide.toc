@@ -2,7 +2,7 @@
 ## Title: |cff00ccffSharpie's|r |cff3fc7ebLeveling Guide|r
 ## Notes: WoW Forever 1-60 leveling guide for both factions, plus an AoE Mage route and Completionist: arrow, walking routes, map pins and auto quest handling.
 ## Author: SuperSharpie
-## Version: 1.2.0
+## Version: 1.3.0
 ## OptionalDeps: SharpiesGearJudge, SharpiesGearJudge_Talents, TomTom
 ## SavedVariables: SLG_DB
 ## SavedVariablesPerCharacter: SLG_CharDB
