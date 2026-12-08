@@ -8,11 +8,23 @@ local _, SLG = ...
 local Engine = {}
 SLG.Engine = Engine
 
+-- The chapter after g: nextGuideByClass (class token -> chapter name) overrides nextGuide for that class.
+function SLG:NextGuideName(g)
+    if not g then return nil end
+    local byClass = g.nextGuideByClass
+    if byClass then
+        local _, cls = UnitClass("player")
+        if cls and byClass[cls] then return byClass[cls] end
+    end
+    return g.nextGuide
+end
+
 Engine.currentGuide = nil
 Engine.stepIdx = 1
 Engine.activeStickies = {}   -- currently active #completewith background steps
 Engine.castSeen = {}         -- [stepIdx] = true when cast/hs observed
 Engine.deathSeen = {}        -- [stepIdx] = true when deathskip observed
+Engine.boundSeen = {}        -- [stepIdx] = true when HEARTHSTONE_BOUND observed in target zone
 Engine.manualBrowse = false  -- true when user stepped back with < so events don't snap forward
 Engine.browseStepWasDone = false
 Engine.lastXP = 0
@@ -28,6 +40,7 @@ function Engine:Init()
     self.sessionXP = 0
 
     -- Restore this character's saved guide (only if eligible for this character's faction/class!)
+    if SLG.UpgradeRun then SLG.UpgradeRun.Restore() end
     local savedId = SLG_CharDB.currentGuideId
     local savedGuide = savedId and SLG.GuidesById[savedId]
     if savedGuide and SLG:IsGuideEligible(savedGuide) then
@@ -46,16 +59,22 @@ function Engine:Init()
         "COMMODITY_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_UPDATED", "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED",
         "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS",
         "HEARTHSTONE_BOUND", "TAXIMAP_OPENED", "UI_INFO_MESSAGE",
-        "PLAYER_ALIVE", "PLAYER_UNGHOST",
+        "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST",
+        "PLAYER_EQUIPMENT_CHANGED", "CHARACTER_POINTS_CHANGED",
+        "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED",
     }
     for _, ev in ipairs(events) do
         pcall(f.RegisterEvent, f, ev)
     end
-    -- Only listen to player's own spellcasts (never every nearby player/mob in cities!)
+    -- Only listen to player's own spellcasts & stat changes (never nearby players/mobs in cities!)
     if f.RegisterUnitEvent then
         pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_SUCCEEDED", "player")
+        pcall(f.RegisterUnitEvent, f, "UNIT_MAXPOWER", "player")
+        pcall(f.RegisterUnitEvent, f, "UNIT_MAXHEALTH", "player")
     else
         pcall(f.RegisterEvent, f, "UNIT_SPELLCAST_SUCCEEDED")
+        pcall(f.RegisterEvent, f, "UNIT_MAXPOWER")
+        pcall(f.RegisterEvent, f, "UNIT_MAXHEALTH")
     end
     f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
         self:OnEvent(event, arg1, arg2, arg3)
@@ -188,7 +207,7 @@ function Engine:LoadGuide(guideId, keepStep)
     local prev = self.currentGuide
     if prev and prev.id ~= guide.id then
         SLG_CharDB.lastGuideId = prev.id
-        if prev.pack ~= "professions" then
+        if prev.pack ~= "professions" and prev.pack ~= "upgrade" then
             SLG_CharDB.lastQuestGuideId = prev.id
         end
     end
@@ -196,7 +215,7 @@ function Engine:LoadGuide(guideId, keepStep)
     if guide.pack then
         SLG_CharDB.lastGuideByPack[guide.pack] = guide.id
     end
-    if guide.pack ~= "professions" then
+    if guide.pack ~= "professions" and guide.pack ~= "upgrade" then
         SLG_CharDB.lastQuestGuideId = guide.id
     end
 
@@ -211,6 +230,7 @@ function Engine:LoadGuide(guideId, keepStep)
     if guide.pack then SLG:SetActivePack(guide.pack) end
     self.castSeen = {}
     self.deathSeen = {}
+    self.boundSeen = {}
     self.manualBrowse = false
     self.browseStepWasDone = false
 
@@ -228,7 +248,9 @@ function Engine:GetSwapTarget()
     local cur = self.currentGuide
     if not cur then return nil end
     local targetId = nil
-    if cur.pack == "professions" then
+    if cur.pack == "upgrade" then
+        targetId = cur.returnTo or SLG_CharDB.lastQuestGuideId
+    elseif cur.pack == "professions" then
         targetId = SLG_CharDB.lastQuestGuideId or SLG_CharDB.lastGuideId
     else
         local lastProf = SLG_CharDB.lastGuideByPack and SLG_CharDB.lastGuideByPack["professions"]
@@ -268,6 +290,7 @@ function Engine:ResetCurrentGuide()
     self.stepIdx = 1
     self.castSeen = {}
     self.deathSeen = {}
+    self.boundSeen = {}
     self.manualBrowse = false
     self.browseStepWasDone = false
     self:Evaluate(true)
@@ -300,6 +323,33 @@ local function AnyAltDone(altDone)
     if not altDone then return false end
     for _, qid in ipairs(altDone) do
         if SLG.IsQuestCompleted(qid) then return true end
+    end
+    return false
+end
+
+-- Inn sub-names that GetBindLocation() can return instead of the town name
+local HOME_BIND_ALIASES = {
+    ["menethil"]      = { "deepwater tavern", "menethil" },
+    ["goldshire"]     = { "lion's pride", "goldshire" },
+    ["lakeshire"]     = { "lakeshire" },
+    ["darkshire"]     = { "scarlet raven", "darkshire" },
+    ["ironforge"]     = { "ironforge", "the commons", "commons" },
+    ["stormwind"]     = { "stormwind", "gilded rose", "trade district" },
+    ["thelsamar"]     = { "thelsamar", "stoutlager" },
+    ["kharanos"]      = { "kharanos", "thunderbrew" },
+    ["brill"]         = { "brill", "gallows' end" },
+    ["booty bay"]     = { "booty bay", "salty sailor" },
+}
+
+local function BindMatchesTarget(bindLower, targetLower)
+    if not bindLower or bindLower == "" or not targetLower or targetLower == "" then return false end
+    if string.find(bindLower, targetLower, 1, true) ~= nil then return true end
+    for key, aliases in pairs(HOME_BIND_ALIASES) do
+        if string.find(targetLower, key, 1, true) then
+            for _, alias in ipairs(aliases) do
+                if string.find(bindLower, alias, 1, true) ~= nil then return true end
+            end
+        end
     end
     return false
 end
@@ -375,9 +425,10 @@ function Engine:EvalActionRaw(act, stepIdx)
         end
         return done, label
     elseif t == "home" then
-        local bind = string.lower(GetBindLocation() or "")
+        local bind = string.lower((GetBindLocation and GetBindLocation()) or "")
         local target = string.lower(act.location or "")
-        local done = (target ~= "" and string.find(bind, target, 1, true) ~= nil)
+        local done = (self.boundSeen and self.boundSeen[stepIdx] and true)
+            or BindMatchesTarget(bind, target)
         return done, act.text or ("Set Hearthstone to " .. (act.location or "Inn"))
     elseif t == "fp" then
         local key = string.lower(act.node or "")
@@ -397,7 +448,14 @@ function Engine:EvalActionRaw(act, stepIdx)
             local d = string.lower(act.dest)
             if string.find(z, d, 1, true) or string.find(sz, d, 1, true) then done = true end
         end
-        return done, act.text or (t == "hs" and "Use Hearthstone" or "Cast spell")
+        local label = act.text or (t == "hs" and "Use Hearthstone" or "Cast spell")
+        if t == "hs" and not done and act.dest and GetBindLocation then
+            local bindRaw = GetBindLocation() or ""
+            if bindRaw ~= "" and not BindMatchesTarget(string.lower(bindRaw), string.lower(act.dest)) then
+                label = label .. " |cffffcc44(bound to " .. bindRaw .. ")|r"
+            end
+        end
+        return done, label
     elseif t == "deathskip" then
         local done = self.deathSeen[stepIdx] and true or false
         if not done and act.dest then
@@ -638,6 +696,26 @@ function Engine:RefreshDynamicWaypoint()
         if SLG.Arrow then SLG.Arrow:SetTarget(nil) end
         return
     end
+    -- While running back as a ghost (unless this step is an intentional deathskip),
+    -- point the compass arrow and walking route directly at the player's corpse!
+    if UnitIsGhost and UnitIsGhost("player") then
+        local isDeathSkip = false
+        for aIdx, act in ipairs(step.actions or {}) do
+            if act.type == "deathskip" then
+                local done = self:EvalAction(act, self.stepIdx, aIdx)
+                if not done then isDeathSkip = true; break end
+            end
+        end
+        if not isDeathSkip and SLG.MapData and SLG.MapData.GetCorpseWaypoint then
+            local cwp = SLG.MapData:GetCorpseWaypoint()
+            if cwp then
+                if SLG.Arrow then
+                    SLG.Arrow:SetTarget(cwp, "Corpse Run", 1, 1, nil)
+                end
+                return
+            end
+        end
+    end
     -- the next objective still open: its name labels the arrow, and its own spot (act.at) leads when it has one
     local openAct, openLabel, openIdx
     for aIdx, act in ipairs(step.actions or {}) do
@@ -681,10 +759,16 @@ function Engine:Evaluate(autoAdvance)
             end
         end
         if self.stepIdx > #g.steps then
+            -- An upgrade run that's done goes back to the chapter it came from
+            if g.pack == "upgrade" and SLG.UpgradeRun then
+                SLG.UpgradeRun.Stop(true)
+                return
+            end
             -- Chapter complete! Auto-chain if #next is defined
-            if g.nextGuide and SLG.GuidesByName[g.nextGuide] then
-                SLG:Print("Chapter complete! Advancing to |cff00ff00" .. g.nextGuide .. "|r")
-                self:LoadGuide(g.nextGuide, false)
+            local nextName = SLG:NextGuideName(g)
+            if nextName and SLG.GuidesByName[nextName] then
+                SLG:Print("Chapter complete! Advancing to |cff00ff00" .. nextName .. "|r")
+                self:LoadGuide(nextName, false)
                 return
             else
                 self.stepIdx = #g.steps
@@ -696,7 +780,8 @@ function Engine:Evaluate(autoAdvance)
     self:ComputeStickies()
     self:RefreshDynamicWaypoint()
     if SLG.Pins then
-        local pinKey = g.id .. ":" .. tostring(self.stepIdx) .. ":" .. tostring(self._openActIdx or 0)
+        local ghostTag = (UnitIsGhost and UnitIsGhost("player")) and ":G" or ""
+        local pinKey = g.id .. ":" .. tostring(self.stepIdx) .. ":" .. tostring(self._openActIdx or 0) .. ghostTag
         if pinKey ~= self._lastPinKey then
             self._lastPinKey = pinKey
             SLG.Pins:Rebuild()
@@ -772,8 +857,11 @@ function Engine:AdvanceStep(markManual)
     if self.stepIdx < #g.steps then
         self.stepIdx = self.stepIdx + 1
         SLG_CharDB.stepByGuide[g.id] = self.stepIdx
-    elseif g.nextGuide and SLG.GuidesByName[g.nextGuide] then
-        self:LoadGuide(g.nextGuide, false)
+    elseif g.pack == "upgrade" and SLG.UpgradeRun then
+        SLG.UpgradeRun.Stop(true)
+        return
+    elseif SLG:NextGuideName(g) and SLG.GuidesByName[SLG:NextGuideName(g)] then
+        self:LoadGuide(SLG:NextGuideName(g), false)
         return
     end
     self:Evaluate(true)
@@ -832,8 +920,15 @@ function Engine:SelectStepLocation(stepIdx, loc)
     local st = g.steps and g.steps[stepIdx]
     if not st then return end
     st.target = loc.npc
-    st.waypoints = { { zone = loc.zone, x = loc.x, y = loc.y, radius = loc.radius } }
-    st._selectedLocKey = (loc.npc or "farm") .. ":" .. loc.zone
+    if loc.route then
+        st.waypoints = loc.route
+        if SLG_CharDB.visitedCamps and SLG_CharDB.visitedCamps[g.id] then
+            SLG_CharDB.visitedCamps[g.id][stepIdx] = nil
+        end
+    else
+        st.waypoints = { { zone = loc.zone, x = loc.x, y = loc.y, radius = loc.radius } }
+    end
+    st._selectedLocKey = loc.key or ((loc.npc or "farm") .. ":" .. loc.zone)
     self._lastPinKey = nil
     self:RefreshDynamicWaypoint()
     if SLG.Pins then
@@ -841,6 +936,10 @@ function Engine:SelectStepLocation(stepIdx, loc)
         SLG.Pins:SetGameWaypoint(st.waypoints[1], true)
     end
     if SLG.UI then SLG.UI:Refresh() end
+    if loc.route then
+        SLG:Print(string.format("Pool route: |cff00ccff%d pools|r in %s.", #loc.route, loc.zone))
+        return
+    end
     local who = loc.npc and (loc.npc .. " in " .. loc.zone) or loc.zone
     SLG:Print(string.format("Pinned route to |cff00ccff%s|r (%.1f, %.1f).", who, loc.x or 0, loc.y or 0))
 end
@@ -1001,6 +1100,32 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
                 end
             end
         end
+    elseif event == "HEARTHSTONE_BOUND" then
+        local g = self.currentGuide
+        if g and g.steps then
+            local bindLow = string.lower((GetBindLocation and GetBindLocation()) or "")
+            local curZone = string.lower((GetRealZoneText and GetRealZoneText()) or (GetZoneText and GetZoneText()) or "")
+            local idx, seen = self.stepIdx or 1, 0
+            for i = idx, #g.steps do
+                local st = g.steps[i]
+                if self:IsStepEligible(st) then
+                    seen = seen + 1
+                    if st.actions then
+                        local wpZone = st.waypoints and st.waypoints[1] and string.lower(st.waypoints[1].zone or "") or ""
+                        for _, act in ipairs(st.actions) do
+                            if act.type == "home" then
+                                local locLow = string.lower(act.location or "")
+                                if BindMatchesTarget(bindLow, locLow)
+                                    or (wpZone ~= "" and curZone ~= "" and wpZone == curZone) then
+                                    self.boundSeen[i] = true
+                                end
+                            end
+                        end
+                    end
+                    if seen >= 3 then break end
+                end
+            end
+        end
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" and arg1 == "player" then
         local spellId = arg3
         local g = self.currentGuide
@@ -1052,6 +1177,20 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
                 return
             end
         end
+    elseif event == "PLAYER_EQUIPMENT_CHANGED" or event == "UNIT_MAXPOWER" or event == "UNIT_MAXHEALTH"
+        or event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_TALENT_UPDATE" or event == "TRAIT_CONFIG_UPDATED" then
+        if (event == "UNIT_MAXPOWER" or event == "UNIT_MAXHEALTH") and arg1 and arg1 ~= "player" then
+            return
+        end
+        local g = self.currentGuide
+        local step = g and g.steps and g.steps[self.stepIdx]
+        if not (step and (step.mobMinLvl or step.aoeCheck)) then
+            return
+        end
+        if SLG.UI and SLG.UI.Refresh then
+            SLG.UI:Refresh()
+        end
+        return
     elseif event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST" then
         if not UnitIsDeadOrGhost("player") then
             local g = self.currentGuide
@@ -1067,4 +1206,496 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
     end
 
     self:ScheduleEventEvaluate()
+end
+
+-- ============================================================================
+-- AoE Mage Camp Readiness Check (Level, Mana, HP, Gear Slots, Frost SP & Kit)
+-- ============================================================================
+local function FmtComma(n)
+    n = math.floor((tonumber(n) or 0) + 0.5)
+    local s = tostring(n)
+    local k
+    while true do
+        s, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
+        if k == 0 then break end
+    end
+    return s
+end
+
+local function NormName(s)
+    if type(s) ~= "string" then return "" end
+    return (string.gsub(string.lower(s), "%s+", ""))
+end
+
+-- Safe talent rank reader: supports WoW Forever C_Traits tree AND Classic Era GetTalentInfo.
+-- Returns integer rank (0..N), or nil if the talent API isn't readable yet.
+function SLG:GetTalentRank(talentName)
+    if not talentName or talentName == "" then return nil end
+    local want = NormName(talentName)
+
+    -- 1. WoW Forever Trait Tree (C_Traits)
+    if C_Traits and C_Traits.GetConfigInfo and C_Traits.GetTreeNodes and C_Traits.GetNodeInfo then
+        local configID
+        local spec = C_SpecializationInfo
+        if spec and spec.GetActiveSpecGroup and spec.GetCombatConfigIDForSpecGroup then
+            local okG, grp = pcall(spec.GetActiveSpecGroup)
+            if okG and grp then
+                local okC, cid = pcall(spec.GetCombatConfigIDForSpecGroup, grp)
+                if okC and cid then configID = cid end
+            end
+        end
+        if not configID and C_ClassTalents and C_ClassTalents.GetActiveConfigID then
+            local okC, cid = pcall(C_ClassTalents.GetActiveConfigID)
+            if okC and cid then configID = cid end
+        end
+        if configID then
+            local okInfo, info = pcall(C_Traits.GetConfigInfo, configID)
+            local treeID = okInfo and info and info.treeIDs and info.treeIDs[1]
+            if treeID then
+                local okN, nodes = pcall(C_Traits.GetTreeNodes, treeID)
+                if okN and type(nodes) == "table" and #nodes > 0 then
+                    local scanned = false
+                    for _, nodeID in ipairs(nodes) do
+                        local okI, node = pcall(C_Traits.GetNodeInfo, configID, nodeID)
+                        if okI and type(node) == "table" and node.ID and node.ID ~= 0 then
+                            local entryID = (node.activeEntry and node.activeEntry.entryID) or (node.entryIDs and node.entryIDs[1])
+                            if entryID then
+                                local okE, entry = pcall(C_Traits.GetEntryInfo, configID, entryID)
+                                local defID = okE and entry and entry.definitionID
+                                if defID then
+                                    local okD, def = pcall(C_Traits.GetDefinitionInfo, defID)
+                                    if okD and def then
+                                        local n = def.overrideName
+                                        if (not n or n == "") and def.spellID and SLG.GetSpellInfo then
+                                            n = SLG.GetSpellInfo(def.spellID)
+                                        end
+                                        if n and n ~= "" then
+                                            scanned = true
+                                            if NormName(n) == want then
+                                                return tonumber(node.activeRank) or tonumber(node.ranksPurchased) or 0
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                    if scanned then return 0 end
+                end
+            end
+        end
+    end
+
+    -- 2. Classic Era / TBC GetTalentInfo(tab, i) fallback
+    if GetNumTalentTabs and GetNumTalents and GetTalentInfo then
+        local okTabs, numTabs = pcall(GetNumTalentTabs)
+        if okTabs and type(numTabs) == "number" and numTabs > 0 then
+            local scanned = false
+            for tab = 1, numTabs do
+                local okCnt, numTal = pcall(GetNumTalents, tab)
+                if okCnt and type(numTal) == "number" then
+                    for i = 1, numTal do
+                        local okT, n, _, _, _, rank = pcall(GetTalentInfo, tab, i)
+                        if okT and type(n) == "string" and n ~= "" then
+                            scanned = true
+                            if NormName(n) == want then
+                                return tonumber(rank) or 0
+                            end
+                        end
+                    end
+                end
+            end
+            if scanned then return 0 end
+        end
+    end
+
+    return nil
+end
+
+local function AnySpellKnown(ids)
+    for _, id in ipairs(ids) do
+        if SLG.IsSpellKnown(id) then return true end
+    end
+    return false
+end
+
+local RIDING_SPELLS = { 33388, 33391, 6743, 824, 825, 826, 828, 10907, 18995, 10861, 10906, 10908, 18996 }
+local BLIZZARD_SPELLS = { 10, 6141, 8427, 10185, 10186, 10187 }
+local COC_SPELLS = { 120, 8492, 10159, 10160, 10161 }
+local ICE_BARRIER_SPELLS = { 11426, 13031, 13032, 13033 }
+
+local function HasMountOrRiding()
+    if SLG.GetProfessionSkill then
+        local r = SLG:GetProfessionSkill("Riding")
+        if r and r >= 75 then return true end
+    end
+    if AnySpellKnown(RIDING_SPELLS) then return true end
+    if C_MountJournal and C_MountJournal.GetMountIDs and C_MountJournal.GetMountInfoByID then
+        local ok, ids = pcall(C_MountJournal.GetMountIDs)
+        if ok and type(ids) == "table" then
+            for _, mid in ipairs(ids) do
+                local okI, _, _, _, _, _, _, _, _, _, _, isCollected = pcall(C_MountJournal.GetMountInfoByID, mid)
+                if okI and isCollected then return true end
+            end
+        end
+    end
+    if GetNumCompanions then
+        local ok, n = pcall(GetNumCompanions, "MOUNT")
+        if ok and type(n) == "number" and n > 0 then return true end
+    end
+    return false
+end
+
+-- Calibrated AoE Mage Mana & Health baselines by camp top mob level (mobMaxLvl).
+-- Covers a full Blizzard pull cycle: Frost Nova + Blink + 3-4 Blizzards + 2nd Nova / CoC / Ice Barrier.
+local function AoETargetsForLevel(campLvl, wantBlizz)
+    if not wantBlizz or campLvl <= 20 then return 1050, 550
+    elseif campLvl <= 22 then return 1600, 700
+    elseif campLvl <= 25 then return 1750, 800
+    elseif campLvl <= 28 then return 2100, 950
+    elseif campLvl <= 32 then return 2450, 1150
+    elseif campLvl <= 35 then return 2750, 1300
+    elseif campLvl <= 38 then return 3150, 1500
+    elseif campLvl <= 42 then return 3550, 1700
+    elseif campLvl <= 46 then return 3900, 1900
+    elseif campLvl <= 51 then return 4300, 2150
+    else return 4800, 2450 end
+end
+
+local AOE_GEAR_SLOTS = {
+    { id = 5,  name = "Chest",     minLvl = 1  },
+    { id = 7,  name = "Legs",      minLvl = 1  },
+    { id = 8,  name = "Feet",      minLvl = 1  },
+    { id = 10, name = "Hands",     minLvl = 1  },
+    { id = 6,  name = "Waist",     minLvl = 1  },
+    { id = 9,  name = "Wrist",     minLvl = 1  },
+    { id = 15, name = "Back",      minLvl = 10 },
+    { id = 16, name = "Weapon",    minLvl = 1  },
+    { id = 18, name = "Wand",      minLvl = 14 },
+    { id = 3,  name = "Shoulders", minLvl = 20 },
+    { id = 1,  name = "Head",      minLvl = 24 },
+    { id = 11, name = "Ring 1",    minLvl = 24 },
+    { id = 12, name = "Ring 2",    minLvl = 26 },
+    { id = 2,  name = "Neck",      minLvl = 26 },
+    { id = 13, name = "Trinket 1", minLvl = 38 },
+    { id = 14, name = "Trinket 2", minLvl = 42 },
+}
+
+local SEV_RANK = { green = 1, yellow = 2, red = 3 }
+local function BumpSev(cur, nxt)
+    return (SEV_RANK[nxt] or 1) > (SEV_RANK[cur] or 1) and nxt or cur
+end
+
+function SLG:EvaluateAoEReadiness(step, guide)
+    if not step or (not step.mobMinLvl and not step.aoeCheck) then return nil end
+
+    local plvl = (UnitLevel and UnitLevel("player")) or 1
+    local mobLo = step.mobMinLvl or plvl
+    local mobHi = step.mobMaxLvl or mobLo
+    local isAoEGuide = (guide and guide.group == "Sharpie's Forever AoE Mage") or (step.aoeCheck == true)
+
+    -- Non-AoE chapters: keep clean level-only resist alert when under-leveled
+    if not isAoEGuide then
+        if plvl + 2 < mobLo then
+            return {
+                severity = "red",
+                isAoE = false,
+                header = string.format("UNDER-LEVELED (L%d vs L%d-%d mobs)", plvl, mobLo, mobHi),
+                detail = "Spells & attacks will be heavily resisted here. Grind the current camp first.",
+                rows = {
+                    { label = "Level", value = string.format("L%d (Camp: L%d-%d)", plvl, mobLo, mobHi), sev = "red" },
+                },
+            }
+        end
+        return nil
+    end
+
+    local sev = "green"
+    local issues = {}
+    local rows = {}
+    local classFile = nil
+    if UnitClass then
+        local _, cf = UnitClass("player")
+        classFile = cf
+    end
+    local isMage = (classFile == nil or classFile == "MAGE")
+
+    -- 1. Level check
+    local lvlSev = "green"
+    if plvl + 2 < mobLo then
+        lvlSev = "red"
+        table.insert(issues, string.format("L%d vs L%d-%d mobs (high resists!)", plvl, mobLo, mobHi))
+    elseif plvl < mobLo then
+        lvlSev = "yellow"
+        table.insert(issues, string.format("L%d vs L%d-%d mobs", plvl, mobLo, mobHi))
+    end
+    sev = BumpSev(sev, lvlSev)
+    table.insert(rows, {
+        label = "Level",
+        value = string.format("L%d (Camp: L%d-%d)", plvl, mobLo, mobHi),
+        sev = lvlSev,
+    })
+
+    -- 2. Max Mana & Max Health checks (gear stat check calibrated to camp top mob level)
+    local campLvl = mobHi
+    local wantBlizz = isMage and (campLvl >= 22) and (step.aoeBlizzard ~= false)
+    local defMana, defHP = AoETargetsForLevel(campLvl, wantBlizz)
+    local targetMana = step.aoeMana or defMana
+    local targetHP = step.aoeHP or defHP
+    local safeNum = SLG.SafeNumber or function(v) return type(v) == "number" and v or nil end
+    local cache = self._lastAoEStats
+    if not cache then cache = {}; self._lastAoEStats = cache end
+
+    local rawMana = (UnitPowerMax and safeNum(UnitPowerMax("player", 0))) or (UnitManaMax and safeNum(UnitManaMax("player")))
+    if rawMana and rawMana > 0 then cache.maxMana = rawMana end
+    local maxMana = rawMana or cache.maxMana or 0
+
+    local rawHP = UnitHealthMax and safeNum(UnitHealthMax("player"))
+    if rawHP and rawHP > 0 then cache.maxHP = rawHP end
+    local maxHP = rawHP or cache.maxHP or 0
+
+    local manaSev = "green"
+    if isMage and maxMana > 0 then
+        if maxMana < targetMana * 0.78 then
+            manaSev = "red"
+            table.insert(issues, string.format("Mana %s/%s (will OOM!)", FmtComma(maxMana), FmtComma(targetMana)))
+        elseif maxMana < targetMana then
+            manaSev = "yellow"
+            table.insert(issues, string.format("Mana %s/%s (tight)", FmtComma(maxMana), FmtComma(targetMana)))
+        end
+        sev = BumpSev(sev, manaSev)
+        table.insert(rows, {
+            label = "Max Mana",
+            value = string.format("%s / %s for full AoE", FmtComma(maxMana), FmtComma(targetMana)),
+            sev = manaSev,
+        })
+    end
+
+    local hpSev = "green"
+    if maxHP > 0 then
+        if maxHP < targetHP * 0.76 then
+            hpSev = "red"
+            table.insert(issues, string.format("HP %s/%s (squishy!)", FmtComma(maxHP), FmtComma(targetHP)))
+        elseif maxHP < targetHP then
+            hpSev = "yellow"
+            table.insert(issues, string.format("HP %s/%s", FmtComma(maxHP), FmtComma(targetHP)))
+        end
+        sev = BumpSev(sev, hpSev)
+        table.insert(rows, {
+            label = "Max Health",
+            value = string.format("%s / %s target", FmtComma(maxHP), FmtComma(targetHP)),
+            sev = hpSev,
+        })
+    end
+
+    -- 3. Frost Spell Power + Equipped Gear Slot audit
+    local frostSP = cache.frostSP or 0
+    if isMage and GetSpellBonusDamage then
+        local okSP, rawSP = pcall(GetSpellBonusDamage, 5) -- 5 = Frost school
+        local sp = okSP and safeNum(rawSP) or nil
+        if sp then
+            frostSP = sp > 0 and math.floor(sp + 0.5) or 0
+            cache.frostSP = frostSP
+        end
+    end
+    if isMage and frostSP > 0 then
+        table.insert(rows, { label = "Frost Spell Power", value = "+" .. tostring(frostSP), sev = "green" })
+    elseif isMage and mobLo >= 22 then
+        table.insert(rows, { label = "Frost Spell Power", value = "+0 (Icicle Rod / Frost greens help!)", sev = "yellow" })
+    end
+
+    local emptySlots, weakSlots = {}, {}
+    if GetInventoryItemLink and SLG.GetItemInfo then
+        local mhLink = GetInventoryItemLink("player", 16)
+        local mhIs2H = false
+        if mhLink then
+            local _, _, _, _, _, _, _, _, equipLoc = SLG.GetItemInfo(mhLink)
+            if equipLoc == "INVTYPE_2HWEAPON" then mhIs2H = true end
+        end
+        local slotsToCheck = {}
+        for _, s in ipairs(AOE_GEAR_SLOTS) do
+            if mobLo >= s.minLvl then
+                table.insert(slotsToCheck, s)
+            end
+        end
+        if mhLink and not mhIs2H and mobLo >= 18 then
+            table.insert(slotsToCheck, { id = 17, name = "Off-Hand", minLvl = 18 })
+        end
+
+        for _, s in ipairs(slotsToCheck) do
+            local link = GetInventoryItemLink("player", s.id)
+            if not link then
+                table.insert(emptySlots, s.name)
+            else
+                local _, _, quality, itemLevel = SLG.GetItemInfo(link)
+                if quality then
+                    if quality <= 1 and mobLo >= 20 then
+                        table.insert(weakSlots, s.name .. " (White)")
+                    elseif itemLevel and itemLevel > 0 then
+                        local maxGap = (quality >= 3) and 20 or 14
+                        if itemLevel + maxGap < mobLo then
+                            table.insert(weakSlots, string.format("%s (iLvl %d)", s.name, itemLevel))
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local totalWeak = #emptySlots + #weakSlots
+    local gearSev = "green"
+    if #emptySlots >= 2 or totalWeak >= 4 then
+        gearSev = "red"
+    elseif #emptySlots >= 1 or #weakSlots >= 2 then
+        gearSev = "yellow"
+    end
+    sev = BumpSev(sev, gearSev)
+
+    local slotSummaryNames = {}
+    for i = 1, math.min(2, #emptySlots) do
+        table.insert(slotSummaryNames, emptySlots[i] .. " empty")
+    end
+    for i = 1, math.min(2 - #slotSummaryNames, #weakSlots) do
+        local short = string.match(weakSlots[i], "^([^%(]+)") or weakSlots[i]
+        table.insert(slotSummaryNames, (string.gsub(short, "%s+$", "")))
+    end
+    if gearSev ~= "green" then
+        local label = (totalWeak == 1) and "1 weak/empty slot" or (tostring(totalWeak) .. " weak/empty slots")
+        if #slotSummaryNames > 0 then
+            label = label .. " (" .. table.concat(slotSummaryNames, ", ") .. ")"
+        end
+        table.insert(issues, label)
+        local detailParts = {}
+        for _, n in ipairs(emptySlots) do table.insert(detailParts, n .. " (Empty)") end
+        for _, n in ipairs(weakSlots) do table.insert(detailParts, n) end
+        table.insert(rows, { label = "Gear Slots", value = table.concat(detailParts, ", "), sev = gearSev })
+    else
+        table.insert(rows, { label = "Gear Slots", value = "Equipped gear looks solid", sev = "green" })
+    end
+
+    -- 4. Mage AoE Kit & Talent Checks
+    local impBlizzRank = nil
+    if isMage then
+        if wantBlizz then
+            local hasBlizz = AnySpellKnown(BLIZZARD_SPELLS)
+            if not hasBlizz then
+                sev = BumpSev(sev, "red")
+                table.insert(issues, "Train Blizzard!")
+                table.insert(rows, { label = "Blizzard", value = "Not learned (visit Mage trainer!)", sev = "red" })
+            else
+                table.insert(rows, { label = "Blizzard", value = "Learned", sev = "green" })
+            end
+
+            impBlizzRank = self:GetTalentRank("Improved Blizzard")
+            if impBlizzRank ~= nil then
+                local needRank = 3
+                local ibSev = "green"
+                if impBlizzRank == 0 then
+                    ibSev = "red"
+                    table.insert(issues, "Imp. Blizzard 0/3!")
+                elseif impBlizzRank < needRank then
+                    ibSev = "yellow"
+                    table.insert(issues, string.format("Imp. Blizzard %d/3", impBlizzRank))
+                end
+                sev = BumpSev(sev, ibSev)
+                table.insert(rows, {
+                    label = "Improved Blizzard",
+                    value = string.format("%d/3 (need 3/3 for full pulls)", impBlizzRank),
+                    sev = ibSev,
+                })
+            elseif plvl < 22 then
+                -- Even if talent API isn't loaded yet, L21 cannot have 3/3 Imp. Blizzard
+                sev = BumpSev(sev, "yellow")
+                table.insert(issues, "L21 (<3/3 Imp. Blizzard)")
+                table.insert(rows, {
+                    label = "Improved Blizzard",
+                    value = "Full 3/3 unlocks at Level 22",
+                    sev = "yellow",
+                })
+            end
+        end
+
+        if campLvl >= 27 then
+            local hasCoC = AnySpellKnown(COC_SPELLS)
+            if not hasCoC then
+                sev = BumpSev(sev, "yellow")
+                table.insert(issues, "Train Cone of Cold")
+                table.insert(rows, { label = "Cone of Cold", value = "Not learned (L26 Mage trainer)", sev = "yellow" })
+            else
+                table.insert(rows, { label = "Cone of Cold", value = "Learned", sev = "green" })
+            end
+        end
+
+        if step.aoeIceBarrier or campLvl >= 42 then
+            local hasIB = AnySpellKnown(ICE_BARRIER_SPELLS)
+            if not hasIB then
+                local ibs = step.aoeIceBarrier and "red" or "yellow"
+                sev = BumpSev(sev, ibs)
+                table.insert(issues, step.aoeIceBarrier and "Need Ice Barrier!" or "No Ice Barrier")
+                table.insert(rows, { label = "Ice Barrier", value = "Not learned (L40 Frost talent)", sev = ibs })
+            else
+                table.insert(rows, { label = "Ice Barrier", value = "Learned", sev = "green" })
+            end
+        end
+    end
+
+    -- 5. Mount check for L40+ mount-gather camps & Zul'Farrak Solo Graveyard
+    if step.aoeMount then
+        local hasMount = HasMountOrRiding()
+        if not hasMount then
+            local mSev = step.aoeMountHard and "red" or "yellow"
+            sev = BumpSev(sev, mSev)
+            table.insert(issues, step.aoeMountHard and "Need Mount!" or "No Mount")
+            table.insert(rows, { label = "Mount", value = step.aoeMountHard and "Required for mount-run pulls!" or "Not detected (gather on foot)", sev = mSev })
+        else
+            table.insert(rows, { label = "Mount", value = "Ready", sev = "green" })
+        end
+    end
+
+    -- 6. Build compact display text + tailored upgrade advice
+    local hasSGJ = (_G.MSC and _G.MSC.ToggleMainMenu) and true or false
+    local header, detail, tip
+    if sev == "green" then
+        local parts = { string.format("L%d", plvl) }
+        if isMage and maxMana > 0 then table.insert(parts, FmtComma(maxMana) .. " Mana") end
+        if maxHP > 0 then table.insert(parts, FmtComma(maxHP) .. " HP") end
+        if frostSP > 0 then table.insert(parts, "+" .. tostring(frostSP) .. " Frost SP") end
+        if impBlizzRank and impBlizzRank >= 2 then table.insert(parts, string.format("Imp. Blizz %d/3", impBlizzRank)) end
+        header = "AoE READY"
+        detail = table.concat(parts, " · ")
+    elseif sev == "yellow" then
+        header = "AoE CHECK — TIGHT (small pulls)"
+        detail = table.concat(issues, " · ")
+        if lvlSev ~= "green" then
+            tip = string.format("Keep pulls to 3-4 mobs until L%d.", mobLo)
+        elseif manaSev ~= "green" or gearSev ~= "green" then
+            tip = hasSGJ
+                and "Walk back after Nova (skip Blink), craft Tailoring greens, or click to check Gear Judge."
+                or "Walk back after Nova (skip Blink) & grab Int/Sta Eagle greens or Tailoring upgrades."
+        else
+            tip = "Keep pulls small until you train the missing AoE spell/talent."
+        end
+    else
+        header = "AoE CHECK — NOT READY"
+        detail = table.concat(issues, " · ")
+        if lvlSev == "red" then
+            tip = string.format("Grind an earlier camp first — L%d-%d mobs will resist your AoE.", mobLo, mobHi)
+        elseif step.aoeMountHard and not HasMountOrRiding() then
+            tip = "Get your 60% Mount + Ice Barrier before attempting this solo farm."
+        else
+            tip = hasSGJ
+                and "Pull 2-3 mobs single-target first or click here to find upgrades in Gear Judge."
+                or "Pull 2-3 mobs single-target & upgrade weak Int/Sta gear before big AoE pulls."
+        end
+    end
+
+    return {
+        severity = sev,
+        isAoE = true,
+        header = header,
+        detail = detail,
+        tip = tip,
+        rows = rows,
+        canOpenSGJ = hasSGJ,
+    }
 end

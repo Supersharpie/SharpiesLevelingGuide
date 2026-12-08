@@ -123,6 +123,52 @@ function MapData:GetPlayerWorldPos()
     return nil, nil, nil, mapID, pos.x * 100, pos.y * 100
 end
 
+-- Active corpse location while the player is a ghost (supports same-zone AND cross-zone graveyards).
+function MapData:GetCorpseWaypoint()
+    if not (UnitIsGhost and UnitIsGhost("player")) then return nil end
+    if not (C_DeathInfo and C_DeathInfo.GetCorpseMapPosition and C_Map and C_Map.GetBestMapForUnit) then
+        return nil
+    end
+    local pMapID = C_Map.GetBestMapForUnit("player")
+    local targetMapID, pos = pMapID, pMapID and C_DeathInfo.GetCorpseMapPosition(pMapID)
+    if not pos and pMapID and C_Map.GetMapInfo then
+        local cur = pMapID
+        for _ = 1, 4 do
+            local info = C_Map.GetMapInfo(cur)
+            if not info or not info.parentMapID or info.parentMapID == 0 then break end
+            cur = info.parentMapID
+            local cpos = C_DeathInfo.GetCorpseMapPosition(cur)
+            if cpos then
+                targetMapID, pos = cur, cpos
+                if C_Map.GetMapInfoAtPosition then
+                    local zinfo = C_Map.GetMapInfoAtPosition(cur, cpos.x, cpos.y)
+                    if zinfo and zinfo.mapID then
+                        local zpos = C_DeathInfo.GetCorpseMapPosition(zinfo.mapID)
+                        if zpos then
+                            targetMapID, pos = zinfo.mapID, zpos
+                        end
+                    end
+                end
+                break
+            end
+        end
+    end
+    if not (targetMapID and pos and pos.x and pos.y) then return nil end
+    local info = C_Map.GetMapInfo and C_Map.GetMapInfo(targetMapID)
+    local zoneName = MAPID_TO_NAME[targetMapID] or (info and info.name) or targetMapID
+    if type(zoneName) == "string" then
+        MAPID_TO_NAME[targetMapID] = zoneName
+        LOWER_TO_MAPID[string.lower(zoneName)] = targetMapID
+    end
+    return {
+        zone = zoneName,
+        mapID = targetMapID,
+        x = math.floor(pos.x * 1000 + 0.5) / 10,
+        y = math.floor(pos.y * 1000 + 0.5) / 10,
+        isCorpse = true,
+    }
+end
+
 local worldPosCache = {}
 local worldPosCacheCount = 0
 local scratchVec = nil

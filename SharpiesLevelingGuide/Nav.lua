@@ -17,20 +17,21 @@ local TILE = 1600 / 3
 local UNIT = TILE / 128
 local ORIGIN = 32 * TILE
 local W = 8192                   -- cells per continent row (64 tiles x 128)
-local COST = { [1] = 1.0, [2] = 1.3, [3] = 4.5, [4] = 0.8, [5] = 2.0, [6] = 40 }
-local MIN_COST = 0.8
-local DEFAULT_ROAD = 0.8    -- road cost vs open ground 1.0: a route walks up to 25% further to stay on a road
+local COST = { [1] = 1.0, [2] = 1.6, [3] = 4.5, [4] = 0.55, [5] = 4.0, [6] = 40 }
+local MIN_COST = 0.55
+local DEFAULT_ROAD = 0.55    -- road cost vs open ground 1.0: routes strongly prefer roads and stay off steep hills
 
--- how much routes favour roads (SLG_DB.roadCost, 0.5 strong .. 1.0 none)
+-- how much routes favour roads (SLG_DB.roadCost, 0.45 strong .. 1.0 none)
 local function UseRoadCost()
     local rc = tonumber(SLG_DB and SLG_DB.roadCost) or DEFAULT_ROAD
-    rc = math.max(0.5, math.min(1.0, rc))
+    rc = math.max(0.45, math.min(1.0, rc))
     COST[4] = rc
     MIN_COST = rc
 end
-local HW = 1.2                   -- heuristic weight: slightly longer routes, far fewer cells searched
+local HW = 1.25                  -- heuristic weight: admissible off-road (1.25 * 0.55 < 1.0) so A* hugs roads instead of cutting across hills
 local PER_FRAME = 500            -- fallback cells per frame when debugprofilestop is unavailable
-local MAIN_BUDGET_MS = 2.0       -- max ms/frame for the player's active route (keeps 60-120 FPS smooth)
+local MAIN_BUDGET_MS = 4.5       -- max ms/frame out of combat for the player's active route (~1s for full STV)
+local COMBAT_BUDGET_MS = 1.5     -- tighter budget in combat so FPS stays locked
 local LEG_BUDGET_MS = 0.8        -- max ms/frame for background upcoming grey route legs
 local MAX_EXPAND = 400000        -- give up past this (falls back to the straight line)
 local SQ2 = math.sqrt(2)
@@ -613,7 +614,7 @@ runner:Hide()
 runner:SetScript("OnUpdate", function()
     local job = Nav.job
     if not job then runner:Hide(); return end
-    BeginSlice(MAIN_BUDGET_MS)
+    BeginSlice((InCombatLockdown and InCombatLockdown()) and COMBAT_BUDGET_MS or MAIN_BUDGET_MS)
     local ok, res = coroutine.resume(job.co)
     EndSlice()
     if not ok then
@@ -655,8 +656,11 @@ end
 -- Choose the most likely surface on a stacked cell when exact Z height isn't known:
 --  * swimming: prefer water or the lowest walkable surface (e.g. inside a canal or under a bridge)
 --  * underground (a walkable floor sits strictly below S.ground, e.g. Ironforge / mines): highest floor below S.ground
---  * otherwise (bridges, canal banks, docks, multi-floor streets): highest non-wall dry surface
-local function PickPreferredSurface(S, swimming)
+--  * over water (bridges, docks, canal banks): lowest dry walkable surface above water
+--  * normal multi-story building (Northshire Abbey, inns, keeps — all dry floors):
+--      - forGoal = true  -> nil (let A* reach whichever walkable floor is closest to the player's floor!)
+--      - forGoal = false -> lowest dry walkable floor (Ground Floor / Floor 1, never the 2nd floor or roof!)
+local function PickPreferredSurface(S, swimming, forGoal)
     local ns = min(#S / 2, MAXS)
     if ns <= 0 then return nil end
     if swimming then
@@ -690,22 +694,31 @@ local function PickPreferredSurface(S, swimming)
         end
         if bestUnder then return bestUnder end
     end
-    -- Bridge / elevated street / canal bank: highest dry non-wall surface
-    local bestDry, bestDryZ = nil, -math.huge
-    local bestAny, bestAnyZ = nil, -math.huge
+    -- Check for water (bridge / dock / canal bank) vs normal multi-story building (all dry floors)
+    local hasWater = false
+    local bestDry, bestDryZ = nil, math.huge
+    local bestNonSwim, bestNonSwimZ = nil, math.huge
+    local bestAny, bestAnyZ = nil, math.huge
     for k = 1, ns do
         local cls = S[2 * k]
         local z = S[2 * k - 1]
+        if cls == 3 then hasWater = true end
         if COST[cls] and cls ~= 6 then
-            if cls ~= 3 and z > bestDryZ then
+            if cls ~= 3 and cls ~= 2 and z < bestDryZ then
                 bestDry, bestDryZ = k, z
             end
-            if z > bestAnyZ then
+            if cls ~= 3 and z < bestNonSwimZ then
+                bestNonSwim, bestNonSwimZ = k, z
+            end
+            if z < bestAnyZ then
                 bestAny, bestAnyZ = k, z
             end
         end
     end
-    return bestDry or bestAny
+    -- On a normal dry multi-story building (no water, no underground terrain), don't force a specific
+    -- goal floor so A* never detours up stairs to a 2nd floor/roof above a ground-floor NPC.
+    if forGoal and not hasWater then return nil end
+    return bestDry or bestNonSwim or bestAny
 end
 
 -- the work of one route, as a coroutine: points { {X, Y}, ... } from start to goal, or nil
@@ -757,11 +770,11 @@ local function RouteJob(cont, sx, sy, tx, ty, sz, swimming)
         end
         if #starts == 0 then return nil end
         -- on stacked target cells, aim for the underground floor below terrain (cities/mines)
-        -- or the elevated dry bank/bridge above water (canals/docks); fall back to any surface if unreachable
+        -- or the lowest dry bridge/dock deck above water; on normal multi-story buildings, accept any floor
         local goalSurf
         if Cell(cont, r2, c2) == LAYERED then
             local S = Surfaces(cont, r2, c2)
-            local pref = PickPreferredSurface(S, false)
+            local pref = PickPreferredSurface(S, false, true)
             if pref then goalSurf = pref - 1 end
         end
         local path, n, g, _, expanded = Search(cont, starts, r2 * W + c2, goalSurf, goalRadius)
@@ -881,6 +894,53 @@ local function BuildRemainingTable(pts)
     return rem
 end
 
+local function SameWp(a, b)
+    if a == b then return true end
+    if not (a and b) then return false end
+    return a.zone == b.zone and math.abs((a.x or 0) - (b.x or 0)) < 0.05 and math.abs((a.y or 0) - (b.y or 0)) < 0.05
+end
+
+-- Fast splice: when you stray off a long route (>500 yd left), route only to the nearest
+-- forward corner on the existing route (~0.25s) instead of recomputing 3,000+ yd (~7s)!
+function Nav:TrySplice(wp, R, px, py)
+    local pts = R and R.pts
+    if not (pts and #pts >= 4 and R.rem and (R.rem[R.idx] or 0) > 500) then return false end
+    local bestIdx, bestD2 = nil, 800 * 800
+    local startK = math.min(#pts - 1, R.idx)
+    for k = startK, #pts - 1 do
+        local dx, dy = pts[k][1] - px, pts[k][2] - py
+        local d2 = dx * dx + dy * dy
+        if d2 < bestD2 then
+            bestD2 = d2
+            bestIdx = k
+        end
+    end
+    if not bestIdx or bestIdx >= #pts then return false end
+    local jx, jy = pts[bestIdx][1], pts[bestIdx][2]
+    local pz
+    if UnitPosition then
+        local ok, _, _, z = pcall(UnitPosition, "player")
+        if ok and type(z) == "number" and z ~= 0 then pz = z end
+    end
+    local swimming = (IsSwimming and IsSwimming()) and true or false
+    self.lastPlan = GetTime()
+    self:Request(R.cont, px, py, jx, jy, function(sPts)
+        if not SameWp(self.wantWp, wp) then return end
+        if sPts and #sPts >= 2 and self.route == R then
+            local merged = {}
+            for i = 1, #sPts do merged[#merged + 1] = sPts[i] end
+            for i = bestIdx + 1, #pts do merged[#merged + 1] = pts[i] end
+            self.route = { wp = wp, cont = R.cont, pts = merged, rem = BuildRemainingTable(merged), idx = 2 }
+            self.failed = nil
+            BumpRev()
+            if SLG.Pins then SLG.Pins:Layout() end
+        else
+            self:Plan(wp)
+        end
+    end, pz, swimming)
+    return true
+end
+
 function Nav:Plan(wp)
     self.wantWp = wp
     self.lastPlan = GetTime()
@@ -889,11 +949,28 @@ function Nav:Plan(wp)
         self.route, self.journey = nil, nil
         return
     end
+    -- Mid-flight: never compute a walking route backwards to a flight master!
+    -- Keep the active flight journey's destination for display and replan once landed.
+    if UnitOnTaxi and UnitOnTaxi("player") then
+        self.onTaxi = true
+        self.job = nil
+        if self.route then
+            self.route = nil
+            BumpRev()
+        end
+        if self.journey then
+            self.journey.wp = wp
+        end
+        if SLG.Pins then SLG.Pins:Layout() end
+        return
+    end
     local pCont, px, py = SLG.MapData:GetPlayerWorldPos()
     local tCont, tx, ty = SLG.MapData:GetWaypointWorldPos(wp.zone, wp.x, wp.y)
     if not (pCont and tCont and px and tx) then
         if self.route or self.journey then BumpRev() end
         self.route, self.journey = nil, nil
+        -- Position wasn't ready yet (e.g. first frame of /reload): don't lock out replanning for 9s!
+        self.lastPlan = 0
         return
     end
     if self.lastPos then
@@ -905,7 +982,8 @@ function Nav:Plan(wp)
     self:DataLoaded()
     self.journey = nil
     local gx, gy, gCont = tx, ty, tCont
-    if SLG.Travel then
+    local allowTravel = not wp.isCorpse and not (UnitIsGhost and UnitIsGhost("player"))
+    if allowTravel and SLG.Travel then
         local J = SLG.Travel:Plan(pCont, px, py, tCont, tx, ty)
         if J then
             J.wp = wp
@@ -918,7 +996,7 @@ function Nav:Plan(wp)
         return
     end
     -- keep the old route on screen while the new one is worked out
-    if self.route and self.route.wp ~= wp then self.route = nil; BumpRev() end
+    if self.route and not SameWp(self.route.wp, wp) then self.route = nil; BumpRev() end
     local pz
     if UnitPosition then
         local ok, _, _, z = pcall(UnitPosition, "player")
@@ -926,13 +1004,25 @@ function Nav:Plan(wp)
     end
     local swimming = (IsSwimming and IsSwimming()) and true or false
     local straight = math.sqrt((tx - px) * (tx - px) + (ty - py) * (ty - py))
+    -- Already standing right beside the target: skip A* so indoor multi-floor cells never loop!
+    if not self.journey and straight <= 8 then
+        local pts = { { px, py }, { gx, gy } }
+        self.job = nil
+        self.route = { wp = wp, cont = pCont, pts = pts, rem = BuildRemainingTable(pts), idx = 2 }
+        self.failed = nil
+        BumpRev()
+        if SLG.Pins then SLG.Pins:Layout() end
+        return
+    end
     self:Request(pCont, px, py, gx, gy, function(pts)
-        if self.wantWp ~= wp then return end
+        if not SameWp(self.wantWp, wp) then return end
         -- If Travel initially picked walking, verify against the REAL A* walking distance (or failure!)
         -- so thin mountain/canyon walls still switch to a known flight/boat/tram automatically.
-        if not self.journey and SLG.Travel then
+        -- Recheck whenever the real walk is longer than Travel's 1.3x straight-line guess: at 1.8x
+        -- (the old bar) Ironforge -> south Wetlands (1.7x, ~8 min) walked past a quicker Thelsamar flight.
+        if allowTravel and not self.journey and SLG.Travel then
             local realWalk = pts and BuildRemainingTable(pts)[1] or math.huge
-            if realWalk == math.huge or realWalk > straight * 1.8 then
+            if realWalk == math.huge or realWalk > straight * 1.35 then
                 local J2 = SLG.Travel:Plan(pCont, px, py, tCont, tx, ty, realWalk)
                 if J2 then
                     J2.wp = wp
@@ -941,7 +1031,7 @@ function Nav:Plan(wp)
                     BumpRev()
                     if J2.first.cont == pCont then
                         self:Request(pCont, px, py, J2.first.x, J2.first.y, function(pts2)
-                            if self.wantWp ~= wp then return end
+                            if not SameWp(self.wantWp, wp) then return end
                             if pts2 then
                                 self.route = { wp = wp, cont = pCont, pts = pts2, rem = BuildRemainingTable(pts2), idx = 2 }
                                 self.failed = nil
@@ -979,11 +1069,23 @@ function Nav:Update(wp)
         self.route, self.journey = nil, nil
         return nil
     end
-    if wp ~= self.wantWp then self:Plan(wp); return nil end
-    -- on a flight: wait. Landed, through a portal, off a boat on another continent: plan again from here
+    if not SameWp(wp, self.wantWp) then
+        self:Plan(wp)
+        return nil
+    end
+    self.wantWp = wp
+    if self.route and SameWp(self.route.wp, wp) then self.route.wp = wp end
+    if self.journey and SameWp(self.journey.wp, wp) then self.journey.wp = wp end
+    -- on a flight: drop the pre-flight walk line immediately and wait. Landed: plan again from here
     if UnitOnTaxi and UnitOnTaxi("player") then
         if not self.onTaxi then
             self.onTaxi = true
+            self.job = nil
+            if self.route then
+                self.route = nil
+                BumpRev()
+                if SLG.Pins then SLG.Pins:Layout() end
+            end
             if SLG.Travel then SLG.Travel:TookOff(self.journey) end
         elseif SLG.Travel and SLG.Travel.TickFlight then
             SLG.Travel:TickFlight()
@@ -1012,11 +1114,12 @@ function Nav:Update(wp)
         end
     end
     local R = self.route
-    if not R or R.wp ~= wp then
-        if wp and not self.job and GetTime() - (self.lastPlan or 0) > REPLAN_GAP * 3 then
-            local F = self.failed
+    if not R or not SameWp(R.wp, wp) then
+        local F = self.failed
+        local waitGap = (F and SameWp(F.wp, wp)) and (REPLAN_GAP * 3) or 1.0
+        if wp and not self.job and GetTime() - (self.lastPlan or 0) > waitGap then
             local moved = true
-            if F and F.wp == wp then
+            if F and SameWp(F.wp, wp) then
                 moved = px and ((px - F.x) * (px - F.x) + (py - F.y) * (py - F.y)) > 80 * 80
             end
             if moved then self:Plan(wp) end
@@ -1026,6 +1129,13 @@ function Nav:Update(wp)
     if pCont ~= R.cont or not px then return nil end
     local pts = R.pts
     local oldIdx = R.idx
+    -- Already arrived at the final destination: collapse any leftover indoor/stair loop immediately
+    if not self.journey and R.idx < #pts then
+        local gdx, gdy = pts[#pts][1] - px, pts[#pts][2] - py
+        if gdx * gdx + gdy * gdy <= 8 * 8 then
+            R.idx = #pts
+        end
+    end
     -- reached corners drop off
     while R.idx < #pts do
         local c = pts[R.idx]
@@ -1033,17 +1143,43 @@ function Nav:Update(wp)
         if dx * dx + dy * dy > REACH * REACH then break end
         R.idx = R.idx + 1
     end
+    -- If player cut slightly wide past a corner and is now closer to a later segment on the route,
+    -- jump R.idx forward immediately so the line never tethers backwards!
+    local curD = SegDist(px, py, pts[R.idx - 1][1], pts[R.idx - 1][2], pts[R.idx][1], pts[R.idx][2])
+    if curD > REACH and R.idx < #pts then
+        local bestK, bestD = nil, curD
+        local limit = math.min(#pts, R.idx + 12)
+        for k = R.idx + 1, limit do
+            local sd = SegDist(px, py, pts[k - 1][1], pts[k - 1][2], pts[k][1], pts[k][2])
+            if sd < bestD - 4 and sd <= STRAY then
+                bestD = sd
+                bestK = k
+            end
+        end
+        if bestK then
+            R.idx = bestK
+            curD = bestD
+        end
+    end
     if R.idx ~= oldIdx then BumpRev() end
-    local a, b = pts[R.idx - 1], pts[R.idx]
-    if SegDist(px, py, a[1], a[2], b[1], b[2]) > STRAY and GetTime() - (self.lastPlan or 0) > REPLAN_GAP and not self.job then
-        self:Plan(wp)
+    if curD > STRAY and GetTime() - (self.lastPlan or 0) > REPLAN_GAP and not self.job then
+        if not self:TrySplice(wp, R, px, py) then
+            self:Plan(wp)
+        end
     end
     return R, px, py
 end
 
--- the travel step to show under the arrow ("Fly: Rut'theran Village to Auberdine")
+-- the travel step to show under the arrow ("Fly: Rut'theran Village to Auberdine" or "In flight -> Menethil Harbor")
 function Nav:JourneyHint(wp)
     local J = self.journey
+    if UnitOnTaxi and UnitOnTaxi("player") then
+        if J and J.flyTo then
+            local dest = J.flyTo:match("^([^,]+)") or J.flyTo
+            return "In flight -> " .. dest
+        end
+        return "In flight"
+    end
     if J and J.wp == wp then return J.hint end
 end
 

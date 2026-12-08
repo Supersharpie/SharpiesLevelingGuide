@@ -19,11 +19,13 @@ local MINIMAP_YARDS = {
 }
 
 -- pin size on the world map; the minimap uses 75% of it
-local SIZE = { active = 18, camp = 14, visited = 11, path = 10, sticky = 12, next = 12 }
+local SIZE = { active = 18, camp = 14, visited = 11, path = 10, sticky = 12, next = 12, pool = 9 }
 
 Pins.entries = {}
 Pins.world = {}
 Pins.mini = {}
+Pins.worldPools = {}
+Pins.miniPools = {}
 Pins._rev = 0
 Pins._chain = {}
 Pins._wPts = {}
@@ -138,7 +140,7 @@ function Pins:Rebuild()
     local count = #wps
     if count >= 2 and SamePlace(wps[1], wps[count]) then count = count - 1 end
     for i = 1, count do
-        AddEntry(list, wps[i], "camp", { gid = gid, stepIdx = sIdx, idx = i, total = count, label = label })
+        AddEntry(list, wps[i], "camp", { gid = gid, stepIdx = sIdx, idx = i, total = count, label = wps[i].label or label })
     end
 
     -- objectives with a spot of their own (act.at or ObjectiveSpots), while still open
@@ -209,11 +211,12 @@ local function Style(p, e, state, mult)
     local col = (state == "active" or state == "camp") and T.Accent
         or (state == "path") and T.Value
         or (state == "sticky") and T.Section.Gold
+        or (state == "pool") and T.Section.Teal
         or T.Muted
     local sz = math.floor(SIZE[state] * mult + 0.5)
     p:SetSize(sz, sz)
     p.edge:SetVertexColor(T.Window[1], T.Window[2], T.Window[3], 0.95)
-    p.dot:SetVertexColor(col[1], col[2], col[3], (state == "visited" or state == "next") and 0.75 or 1)
+    p.dot:SetVertexColor(col[1], col[2], col[3], (state == "visited" or state == "next" or state == "pool") and 0.75 or 1)
     if state == "active" then
         p.halo:SetSize(sz * 1.9, sz * 1.9)
         p.halo:SetVertexColor(col[1], col[2], col[3], 0.30)
@@ -251,8 +254,12 @@ local function PolyLine(P, parent, anchor, ax, ay, bx, by, thick, col, alpha, ed
             l:SetDrawLayer("OVERLAY", pass == 1 and 1 or 3)
             P.lines[P.n] = l
         end
-        l:SetStartPoint(anchor, parent, ax, ay)
-        l:SetEndPoint(anchor, parent, bx, by)
+        if l._ax ~= ax or l._ay ~= ay or l._bx ~= bx or l._by ~= by or l._anchor ~= anchor then
+            l._ax, l._ay, l._bx, l._by, l._anchor = ax, ay, bx, by, anchor
+            if l.ClearAllPoints then l:ClearAllPoints() end
+            l:SetStartPoint(anchor, parent, ax, ay)
+            l:SetEndPoint(anchor, parent, bx, by)
+        end
         local t = (pass == 1) and (thick + 3) or thick
         if l._thick ~= t then
             l._thick = t
@@ -389,6 +396,36 @@ local function DrawRoute(P, parent, anchor, pts, nPts, theme, thick, clip)
 end
 
 -- ----------------------------------------------------------------------------
+-- Saved fishing pools: a faint layer under the step's pins, on every character
+-- ----------------------------------------------------------------------------
+local poolEntry = setmetatable({}, { __mode = "k" })
+
+local function PoolEntry(pool, mapID)
+    local e = poolEntry[pool]
+    if not e then
+        e = { kind = "pool", pool = pool }
+        poolEntry[pool] = e
+    end
+    e.mapID = mapID or e.mapID
+    return e
+end
+
+-- a pool the current step's route already pins
+local function OnRoute(pool)
+    for _, e in ipairs(Pins.entries) do
+        if e.wp and e.wp.pool and e.cont == pool.cont and e.wx
+            and math.abs(e.wx - pool.wx) < 8 and math.abs(e.wy - pool.wy) < 8 then
+            return true
+        end
+    end
+    return false
+end
+
+local function PoolsOn()
+    return SLG_DB.showFishPools and SLG.FishPools ~= nil
+end
+
+-- ----------------------------------------------------------------------------
 -- World map
 -- ----------------------------------------------------------------------------
 local function MapPosFor(e, mapID)
@@ -462,6 +499,66 @@ function Pins:RouteChain(pCont, px, py)
         end
     end
 
+    local onTaxi = (UnitOnTaxi and UnitOnTaxi("player")) and true or false
+    if onTaxi then
+        -- Airborne on a flight path: never draw a backwards blue walk line to the departure FP!
+        -- Show only the dashed gold flight path + post-flight grey walk legs cleanly.
+        if J and J.stops and #J.stops > 0 then
+            n = 0
+            local lastCont = nil
+            for _, s in ipairs(J.stops) do
+                if n == 0 or chain[n].cont ~= s.ac or math.abs(chain[n].wx - s.ax) > 2 or math.abs(chain[n].wy - s.ay) > 2 then
+                    n = PushChain(chain, n, s.ac, s.ax, s.ay, "break")
+                end
+                if s.kind == "walk" then
+                    local leg = (s.ac == s.bc) and Nv and Nv:Leg(s.ac, s.ax, s.ay, s.bx, s.by)
+                    if leg then
+                        for i = 2, #leg - 1 do
+                            local lp = leg[i]
+                            n = PushChain(chain, n, s.bc, lp[1], lp[2], "later")
+                        end
+                    end
+                    n = PushChain(chain, n, s.bc, s.bx, s.by, "later")
+                else
+                    local curve = (s.kind == "Fly") and s.pts
+                    if curve and #curve >= 6 then
+                        for i = 3, #curve - 2, 2 do
+                            n = PushChain(chain, n, s.bc, curve[i], curve[i + 1], "travel")
+                        end
+                    end
+                    n = PushChain(chain, n, s.bc, s.bx, s.by, "travel")
+                end
+                lastCont = s.bc
+            end
+            return chain, n
+        end
+        -- Manual flight without a planned journey: dashed gold line from gryphon to target
+        for _, e in ipairs(self.entries) do
+            if e.kind == "camp" and StateOf(e) == "active" and e.wx and e.cont == pCont then
+                n = PushChain(chain, n, e.cont, e.wx, e.wy, "travel")
+                break
+            end
+        end
+        return chain, n
+    end
+
+    local arrowWp = SLG.Arrow and SLG.Arrow.currentTarget
+    if arrowWp and arrowWp.isCorpse then
+        if R then
+            local rpts = R.pts
+            for i = R.idx, #rpts do
+                local rp = rpts[i]
+                n = PushChain(chain, n, R.cont, rp[1], rp[2], "now")
+            end
+        else
+            local cCont, cx, cy = SLG.MapData:GetWaypointWorldPos(arrowWp.zone, arrowWp.x, arrowWp.y)
+            if cCont and cx and cCont == pCont then
+                n = PushChain(chain, n, cCont, cx, cy, "now")
+            end
+        end
+        return chain, n
+    end
+
     if R then
         local rpts = R.pts
         for i = R.idx, #rpts do
@@ -505,16 +602,28 @@ function Pins:RouteChain(pCont, px, py)
         local lastP = R.pts[#R.pts]
         prevCont, prevX, prevY = R.cont, lastP[1], lastP[2]
     end
+    -- the next steps, along their walking routes once those are worked out (only within local walking range so
+    -- cross-continent jumps like Wetlands -> Booty Bay don't draw a giant straight laser beam across 6 zones)
+    local NEXT_MAX_YD_SQ = 1500 * 1500
     for _, e in ipairs(self.entries) do
         if e.kind == "next" and e.wx then
-            local leg = prevCont and prevCont == e.cont and Nv and Nv:Leg(e.cont, prevX, prevY, e.wx, e.wy)
-            if leg then
-                for i = 2, #leg - 1 do
-                    local lp = leg[i]
-                    n = PushChain(chain, n, e.cont, lp[1], lp[2], "later")
+            if prevCont and prevCont == e.cont then
+                local dx, dy = e.wx - prevX, e.wy - prevY
+                if dx * dx + dy * dy <= NEXT_MAX_YD_SQ then
+                    local leg = Nv and Nv:Leg(e.cont, prevX, prevY, e.wx, e.wy)
+                    if leg then
+                        for i = 2, #leg - 1 do
+                            local lp = leg[i]
+                            n = PushChain(chain, n, e.cont, lp[1], lp[2], "later")
+                        end
+                    end
+                    n = PushChain(chain, n, e.cont, e.wx, e.wy, "later")
+                else
+                    n = PushChain(chain, n, e.cont, e.wx, e.wy, "break")
                 end
+            else
+                n = PushChain(chain, n, e.cont, e.wx, e.wy, "break")
             end
-            n = PushChain(chain, n, e.cont, e.wx, e.wy, "later")
             prevCont, prevX, prevY = e.cont, e.wx, e.wy
         end
     end
@@ -566,7 +675,9 @@ function Pins:LayoutRoute(mapID, canvas, cs, w, h, level, pCont, px, py)
         rf:SetFrameLevel(level)
         rf:Show()
 
-        -- the points, in route order, as offsets in the route frame (y runs down from TOPLEFT)
+        -- the points, in route order, as offsets in the route frame (y runs down from TOPLEFT).
+        -- Thin dense sub-pixel corners (< 4 px apart on screen) so WoW's Line renderer never drops
+        -- microscopic slivers into visible gaps on long multi-zone routes.
         local pts = self._wPts
         local nPts = 0
         local W, H = w * cs, h * cs
@@ -576,7 +687,22 @@ function Pins:LayoutRoute(mapID, canvas, cs, w, h, level, pCont, px, py)
             local q = chain[i]
             local mx, my = WorldToMap(q.cont, q.wx, q.wy, mapID)
             if mx then
-                nPts = PushPt(pts, nPts, mx * W, -my * H, skipped and "break" or q.kind)
+                local sx, sy = mx * W, -my * H
+                local kind = skipped and "break" or q.kind
+                local keep = true
+                if nPts > 0 and i < cn and kind ~= "break" then
+                    local prev = pts[nPts]
+                    local nextQ = chain[i + 1]
+                    if prev[3] == kind and nextQ and nextQ.kind == kind then
+                        local dx, dy = sx - prev[1], sy - prev[2]
+                        if dx * dx + dy * dy < 16 then
+                            keep = false
+                        end
+                    end
+                end
+                if keep then
+                    nPts = PushPt(pts, nPts, sx, sy, kind)
+                end
                 skipped = false
             else
                 skipped = true
@@ -627,6 +753,25 @@ function Pins:LayoutWorld(force)
     if w and w > 0 then
         self:LayoutRoute(showPins and mapID, canvas, cs, w, h, canvas:GetFrameLevel() + 2400, pCont, px, py)
     end
+    local usedPools = 0
+    if showPins and PoolsOn() and mapID and w and w > 0 then
+        local pools = SLG.FishPools:MapPools(mapID)
+        local base = canvas:GetFrameLevel() + 2450
+        for _, pool in ipairs(pools or {}) do
+            if not OnRoute(pool) then
+                usedPools = usedPools + 1
+                local p = GetPin(self.worldPools, usedPools, canvas)
+                Style(p, PoolEntry(pool, mapID), "pool", 1)
+                p:SetScale(1 / cs)
+                p:ClearAllPoints()
+                p:SetPoint("CENTER", canvas, "TOPLEFT", pool.x / 100 * w * cs, -pool.y / 100 * h * cs)
+                p:SetFrameLevel(base + (usedPools % 40))
+                p:Show()
+            end
+        end
+    end
+    HideFrom(self.worldPools, usedPools + 1)
+
     local used = 0
     if showPins then
         local base = canvas:GetFrameLevel() + 2500
@@ -760,8 +905,9 @@ function Pins:LayoutMinimap(force)
     local showPins = SLG_DB.showMinimapPins and true or false
     local showRoute = SLG_DB.showRoute and true or false
     local hasEntries = #self.entries > 0
+    local poolsOn = showPins and PoolsOn() or false
     local pCont, px, py, pMapID
-    if hasEntries and (showPins or showRoute) then
+    if (hasEntries or poolsOn) and (showPins or showRoute) then
         pCont, px, py, pMapID = SLG.MapData:GetPlayerWorldPos()
     end
     local zoom = mm:GetZoom() or 0
@@ -775,7 +921,7 @@ function Pins:LayoutMinimap(force)
     -- Dirty-check: skip minimap line & pin redraws completely when standing still!
     local lm = self._lastMini
     if not force and lm
-        and lm.hasEntries == hasEntries and lm.showPins == showPins and lm.showRoute == showRoute
+        and lm.hasEntries == hasEntries and lm.poolsOn == poolsOn and lm.showPins == showPins and lm.showRoute == showRoute
         and lm.rev == self._rev and lm.navRev == navRev and lm.wp == arrowWp
         and lm.pCont == pCont and lm.zoom == zoom and lm.viewRadius == viewRadius
         and lm.radius == radius and lm.square == square
@@ -785,12 +931,38 @@ function Pins:LayoutMinimap(force)
         return
     end
     if not lm then lm = {}; self._lastMini = lm end
-    lm.hasEntries, lm.showPins, lm.showRoute = hasEntries, showPins, showRoute
+    lm.hasEntries, lm.poolsOn, lm.showPins, lm.showRoute = hasEntries, poolsOn, showPins, showRoute
     lm.rev, lm.navRev, lm.wp = self._rev, navRev, arrowWp
     lm.pCont, lm.px, lm.py = pCont, px, py
     lm.zoom, lm.viewRadius, lm.radius, lm.square, lm.facing = zoom, viewRadius, radius, square, facing
 
-    local used, routeDrawn = 0, false
+    local used, routeDrawn, usedPools = 0, false, 0
+    if poolsOn and pCont and px then
+        local pools = SLG.FishPools:ContinentPools(pCont)
+        if pools then
+            local scale = radius / viewRadius
+            local sinF, cosF = math.sin(facing), math.cos(facing)
+            local reach = viewRadius * 1.5
+            local reach2 = reach * reach
+            for _, pool in ipairs(pools) do
+                local dx, dy = pool.wx - px, pool.wy - py
+                if dx * dx + dy * dy <= reach2 and not OnRoute(pool) then
+                    local sx, sy = MinimapOffsetXY(pool.wx, pool.wy, px, py, scale, sinF, cosF)
+                    if Inside(sx, sy, radius, square) then
+                        usedPools = usedPools + 1
+                        local p = GetPin(self.miniPools, usedPools, mm)
+                        Style(p, PoolEntry(pool), "pool", 0.75)
+                        p:ClearAllPoints()
+                        p:SetPoint("CENTER", mm, "CENTER", sx, sy)
+                        p:SetFrameLevel(mm:GetFrameLevel() + 5)
+                        p:Show()
+                    end
+                end
+            end
+        end
+    end
+    HideFrom(self.miniPools, usedPools + 1)
+
     if hasEntries and (showPins or showRoute) and pCont and px then
         local scale = radius / viewRadius
         local sinF, cosF = math.sin(facing), math.cos(facing)
@@ -877,7 +1049,7 @@ function Pins:ApplyGameWaypoint(force)
     local m, x, y = GetGameWaypoint()
     if not force and m and not IsOurs(m, x, y) then return end   -- someone else's waypoint
 
-    local map = wp and SLG_DB.useGameMarker and SLG.MapData:GetMapID(wp.zone)
+    local map = wp and not wp.isCorpse and SLG_DB.useGameMarker and SLG.MapData:GetMapID(wp.zone)
     if not map then
         if m then pcall(C_Map.ClearUserWaypoint) end
         SLG_CharDB.gameWp = nil
@@ -939,10 +1111,18 @@ function Pins:ShowTooltip(p)
     if not e then return end
     local T = self.theme
     GameTooltip:SetOwner(p, "ANCHOR_RIGHT")
+    if e.kind == "pool" then
+        local pool = e.pool
+        GameTooltip:AddLine(SLG.FishPools:PoolLabel(pool), T.Section.Teal[1], T.Section.Teal[2], T.Section.Teal[3])
+        GameTooltip:AddLine(string.format("Saved fishing pool · fished %d time%s", pool.n or 1, (pool.n or 1) == 1 and "" or "s"),
+            T.Text[1], T.Text[2], T.Text[3])
+        GameTooltip:Show()
+        return
+    end
     GameTooltip:AddLine(e.label or "", T.Accent[1], T.Accent[2], T.Accent[3], true)
     local what
     if e.kind == "camp" then
-        what = (e.total > 1) and string.format("Camp %d of %d", e.idx, e.total) or "Current step"
+        what = (e.total > 1) and string.format((e.wp and e.wp.pool) and "Pool %d of %d" or "Camp %d of %d", e.idx, e.total) or "Current step"
         if p.state == "visited" then what = what .. " (visited)" end
         if p.state == "active" then what = what .. " (arrow)" end
     elseif e.kind == "path" then

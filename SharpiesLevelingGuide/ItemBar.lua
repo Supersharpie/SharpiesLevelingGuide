@@ -596,7 +596,10 @@ function ItemBar:Init()
         accum = 0
         if SLG_DB.showItemBar == false and not self.testMode then return end
         if InCombatLockdown and InCombatLockdown() then return end
-        if GetUnitSpeed and (GetUnitSpeed("player") or 0) <= 0 then return end
+        if GetUnitSpeed then
+            local spd = SLG.SafeNumber and SLG.SafeNumber(GetUnitSpeed("player"))
+            if spd and spd <= 0 then return end
+        end
         self:Refresh()
     end)
     self.eventFrame = evF

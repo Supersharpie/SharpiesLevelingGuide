@@ -7,13 +7,14 @@ local addonName, SLG = ...
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.3.0"
+SLG.VERSION = "1.4.0"
 
 -- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
 _G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"
 _G["BINDING_NAME_CLICK SLG_TargetButton:LeftButton"] = "Target Current Step NPC / Mob"
 _G["BINDING_NAME_CLICK SLG_ActionButton:LeftButton"] = "Use Current Step Action Button"
 _G.BINDING_NAME_SLG_NEXT_STEP = "Next / Skip Step"
+_G.BINDING_NAME_SLG_MARK_POOL = "Mark Fishing Pool (controller / keybind fishing)"
 SLG.Guides = {}          -- ordered list of registered guide tables
 SLG.GuidesById = {}      -- id -> guide table
 SLG.GuidesByName = {}    -- name -> guide table
@@ -26,6 +27,14 @@ SLG.PendingPacks = {}    -- deferred faction/completionist loaders run at PLAYER
 -- ============================================================================
 -- WoW Classic / Forever 16001 API Compatibility Wrappers
 -- ============================================================================
+-- WoW Forever / 12.0+ secret-value guard: returns nil if v is non-numeric or a secret number.
+function SLG.SafeNumber(v)
+    if type(v) ~= "number" then return nil end
+    if issecretvalue and issecretvalue(v) then return nil end
+    if canaccessvalue and not canaccessvalue(v) then return nil end
+    return v
+end
+
 SLG.IsQuestCompleted = (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) or IsQuestFlaggedCompleted or function() return false end
 SLG.GetQuestObjectives = (C_QuestLog and C_QuestLog.GetQuestObjectives) or function() return nil end
 SLG.GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount or function() return 0 end
@@ -99,6 +108,7 @@ local DEFAULT_PROFILE = {
     showArrow = true,
     showMapPins = true,
     showMinimapPins = true,
+    showFishPools = true,
     showRoute = true,
     useGameMarker = true,
     useNav = true,
@@ -578,17 +588,17 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
     elseif cmd == "navcheck" then
         if SLG.Nav then SLG.Nav:Check() end
     elseif cmd == "roads" then
-        -- /slg roads <0.5-1>: how much routes favour roads (lower = stick to roads more, 1 = no preference)
+        -- /slg roads <0.45-1>: how much routes favour roads (lower = stick to roads more, 1 = no preference)
         local v = tonumber(string.match(raw or "", "^%s*%S+%s+([%d%.]+)"))
         if v then
-            SLG_DB.roadCost = math.max(0.5, math.min(1.0, v))
+            SLG_DB.roadCost = math.max(0.45, math.min(1.0, v))
             if SLG.Nav then
                 SLG.Nav:ClearLegs()
                 SLG.Nav:Plan(SLG.Arrow and SLG.Arrow.currentTarget)
             end
         end
-        SLG:Print(string.format("Road preference: %.2f (0.5 sticks to roads, 1.0 ignores them; default 0.8). Use |cffffff00/slg roads <0.5-1>|r",
-            SLG_DB.roadCost or 0.8))
+        SLG:Print(string.format("Road preference: %.2f (0.45 sticks to roads, 1.0 ignores them; default 0.55). Use |cffffff00/slg roads <0.45-1>|r",
+            SLG_DB.roadCost or 0.55))
     elseif cmd == "travel" then
         SLG_DB.useTravel = not SLG_DB.useTravel
         if SLG.Nav then SLG.Nav:Plan(SLG.Arrow and SLG.Arrow.currentTarget) end
@@ -605,6 +615,28 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
         SLG_DB.showMinimapPins = not SLG_DB.showMinimapPins
         if SLG.Pins then SLG.Pins:RefreshVisibility() end
         SLG:Print("Minimap pins: " .. (SLG_DB.showMinimapPins and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "pools" or cmd == "fishpools" then
+        SLG_DB.showFishPools = not SLG_DB.showFishPools
+        if SLG.Pins then SLG.Pins:RefreshVisibility() end
+        SLG:Print("Saved fishing pools on maps: " .. (SLG_DB.showFishPools and "|cff00ff00ON|r" or "|cffff5555OFF|r"))
+    elseif cmd == "markpool" then
+        if SLG.FishPools then SLG.FishPools:MarkPool() end
+    elseif cmd == "run" then
+        -- /slg run <questID> starts an upgrade run; /slg run stop leaves it
+        local arg = string.match(raw or "", "^%s*%S+%s+(%S+)")
+        if not SLG.UpgradeRun then return end
+        if arg and string.lower(arg) == "stop" then
+            if SLG.UpgradeRun.IsActive() then SLG.UpgradeRun.Stop(false) else SLG:Print("No upgrade run.") end
+        elseif tonumber(arg) then
+            SLG.UpgradeRun.Start(tonumber(arg))
+        else
+            SLG:Print("Usage: |cffffff00/slg run <questID>|r or |cffffff00/slg run stop|r")
+        end
+    elseif cmd == "pooldebug" then
+        if SLG.FishPools then
+            SLG.FishPools.debug = not SLG.FishPools.debug
+            SLG:Print("Fishing pool debug: " .. (SLG.FishPools.debug and "|cff00ff00ON|r (fish a pool)" or "|cffff5555OFF|r"))
+        end
     elseif cmd == "auto" then
         local newState = not SLG_DB.autoAccept
         SLG_DB.autoAccept = newState
@@ -691,7 +723,7 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
             SLG.Options:Toggle(cmd == "profiles" or cmd == "profile")
         end
     else
-        SLG:Print("Commands: |cffffff00/slg|r (toggle), |cffffff00options|r, |cffffff00opacity <20-100>|r, |cffffff00profiles|r, |cffffff00prof [refresh|shop]|r, |cffffff00shop|r, |cffffff00swap|r, |cffffff00upcoming|r, |cffffff00itembar [test]|r, |cffffff00comp|r, |cffffff00show|r, |cffffff00hide|r, |cffffff00arrow|r, |cffffff00pins|r, |cffffff00route|r, |cffffff00marker|r, |cffffff00nav|r, |cffffff00travel|r, |cffffff00roads|r, |cffffff00minimap|r, |cffffff00auto|r, |cffffff00lock|r, |cffffff00skip|r, |cffffff00prev|r, |cffffff00reset|r")
+        SLG:Print("Commands: |cffffff00/slg|r (toggle), |cffffff00options|r, |cffffff00opacity <20-100>|r, |cffffff00profiles|r, |cffffff00prof [refresh|shop]|r, |cffffff00shop|r, |cffffff00swap|r, |cffffff00upcoming|r, |cffffff00itembar [test]|r, |cffffff00comp|r, |cffffff00show|r, |cffffff00hide|r, |cffffff00arrow|r, |cffffff00pins|r, |cffffff00route|r, |cffffff00marker|r, |cffffff00nav|r, |cffffff00travel|r, |cffffff00roads|r, |cffffff00minimap|r, |cffffff00pools|r, |cffffff00markpool|r, |cffffff00run|r, |cffffff00auto|r, |cffffff00lock|r, |cffffff00skip|r, |cffffff00prev|r, |cffffff00reset|r")
     end
 end
 

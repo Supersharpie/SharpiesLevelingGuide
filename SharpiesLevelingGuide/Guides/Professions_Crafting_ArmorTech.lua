@@ -42,8 +42,8 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Leatherworking", maxRank = 75, text = "Learn Apprentice Leatherworking" } },
         } },
 
-        { kind = "bracket", fromSkill = 1, toSkill = 55, charLvl = { 1, 14 },
-          headerNote = "|cSLG_WARN_1-55 (APPRENTICE — SCRAPS, LIGHT LEATHER & ARMOR KITS):|r",
+        { kind = "bracket", fromSkill = 1, toSkill = 50, charLvl = { 1, 14 },
+          headerNote = "|cSLG_WARN_1-50 (APPRENTICE — SCRAPS, LIGHT LEATHER & ARMOR KITS):|r",
           milestone = "Light Armor Kit (+8 Armor on Chest/Legs/Hands/Feet) & Handstitched Leather gear for L5-15!",
           farm = {
               Alliance = {
@@ -60,7 +60,7 @@ SLG.Professions:RegisterDynamicGuide({
           options = {
               { name = "Light Armor Kit (1x Light Leather)", crafts = 60, tip = "Apply Light Armor Kits directly to your leveling gear! Convert Ruined Scraps first if you have them.",
                 mats = { { itemId = 2318, name = "Light Leather", perCraft = 1 } } },
-              { name = "Light Leather (from 3x Ruined Leather Scraps)", crafts = 60, tip = "Turns Ruined Leather Scraps into Light Leather for armor kits & belts!",
+              { name = "Light Leather (1-30, from Ruined Scraps) -> Light Armor Kit (30-50)", crafts = 55, tip = "Light Leather from scraps turns grey at 40 — turn the resulting Light Leather straight into Light Armor Kits (grey at 60)!",
                 produces = { itemId = 2318, perCraft = 1 },
                 mats = { { itemId = 2934, name = "Ruined Leather Scraps", perCraft = 3 } } },
           } },
@@ -90,9 +90,9 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Leatherworking", maxRank = 150, text = "Train Journeyman Leatherworking" } },
         } },
 
-        { kind = "bracket", fromSkill = 55, toSkill = 100, charLvl = { 14, 22 },
-          headerNote = "|cSLG_WARN_55-100 (JOURNEYMAN — CURED HIDE OR LEATHER GEAR!):|r",
-          milestone = "Fine Leather Belt / Embossed Leather Boots & Gloves (equip upgrades while leveling through L14-22!)",
+        { kind = "bracket", fromSkill = 50, toSkill = 90, charLvl = { 14, 21 },
+          headerNote = "|cSLG_WARN_50-90 (JOURNEYMAN — CURED LIGHT HIDE & EMBOSSED / FINE LEATHER!):|r",
+          milestone = "Cured Light Hide (yel 50, grey 70 on Forever) -> Embossed Leather Gloves (yel 70) & Fine Leather Belt (yel 85)!",
           farm = {
               Alliance = {
                   { zone = "Loch Modan", x = 52.0, y = 56.0, radius = 60, short = "Bears/Crocs", note = "Loch Bears, Boars & Crocolisks (L14-18) — Light Leather + Hides!" },
@@ -106,33 +106,33 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Black Whelp Cloak", skill = 100, itemId = 7289, npc = "Stuart Fleming", zone = "Wetlands", x = 8.3, y = 58.6, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Black Whelp Cloak", skill = 100, itemId = 7289, npc = "Banalash", zone = "Swamp of Sorrows", x = 44.7, y = 56.7, limited = true },
-              { kind = "drop", name = "Pattern: Deviate Scale Belt / Gloves", skill = 105, itemId = 6474, source = "Wailing Caverns Drops", note = "strong L18 leather!" },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Black Whelp Cloak", skill = 75, itemId = 7289, npc = "Stuart Fleming", zone = "Wetlands", x = 8.3, y = 58.6, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Black Whelp Cloak", skill = 75, itemId = 7289, npc = "Banalash", zone = "Swamp of Sorrows", x = 44.7, y = 56.7, limited = true },
+              { kind = "drop", name = "Pattern: Deviate Scale Belt", skill = 90, itemId = 6476, source = "Wailing Caverns Drops", note = "strong L18 leather!" },
           },
           options = {
-              { name = "Cured Light Hide (1x Light Hide + 1x Salt)", crafts = 48, tip = "Save Cured Light Hides to craft belts/boots right away!",
+              { name = "Cured Light Hide (50-65) -> Embossed Leather Boots / Fine Leather Belt (65-90)", crafts = 44, tip = "Cured Light Hide turns grey at 70 on Forever — cure hides to 65, then spend them on Embossed Leather Boots (yel 80) / Fine Leather Belt (yel 85)!",
                 produces = { itemId = 4231, perCraft = 1 },
                 mats = {
                     { itemId = 783,  name = "Light Hide", perCraft = 1 },
                     { itemId = 4289, name = "Salt", perCraft = 1, vendorCost = 50 },
                 } },
-              { name = "Fine Leather Belt / Embossed Leather Boots (from Cured Light Hide)", crafts = 35, tip = "Uses Cured Light Hides ALREADY in your bags — craft wearable gear & vendor extras for silver!",
+              { name = "Embossed Leather Boots / Fine Leather Belt (from Cured Light Hide)", crafts = 32, tip = "Uses Cured Light Hides ALREADY in your bags — craft wearable gear & vendor extras for silver!",
                 mats = {
                     { itemId = 4231, name = "Cured Light Hide", perCraft = 1 },
                     { itemId = 2318, name = "Light Leather", perCraft = 2 },
                     { itemId = 2320, name = "Coarse Thread", perCraft = 2, vendorCost = 10 },
                 } },
-              { name = "Embossed Leather Gloves / Handstitched Belt (4x Light Leather)", crafts = 48,
+              { name = "Embossed Leather Gloves (50-75) -> Fine Leather Belt (75-90)", crafts = 44, tip = "Embossed Gloves (yel 70) -> Fine Leather Belt (yel 85, grey 115) — stays orange/yellow straight to 90!",
                 mats = {
                     { itemId = 2318, name = "Light Leather", perCraft = 4 },
                     { itemId = 2320, name = "Coarse Thread", perCraft = 2, vendorCost = 10 },
                 } },
           } },
 
-        { kind = "bracket", fromSkill = 100, toSkill = 150, charLvl = { 20, 30 },
-          headerNote = "|cSLG_WARN_100-150 (MEDIUM LEATHER / HIDE & GEAR!):|r",
-          milestone = "Medium Armor Kit (+16 Armor), Dark Leather Boots/Gloves, & Hillman's Shoulders (130, L21 leather upgrade!)",
+        { kind = "bracket", fromSkill = 90, toSkill = 135, charLvl = { 20, 28 },
+          headerNote = "|cSLG_WARN_90-135 (MEDIUM LEATHER / HIDE & DARK LEATHER!):|r",
+          milestone = "Cured Medium Hide / Medium Armor Kit (yel 90, grey 105) -> Dark Leather Boots/Belt & trainer-learned Hillman's Shoulders (yel 130)!",
           farm = {
               Alliance = {
                   { zone = "Wetlands", x = 28.0, y = 46.0, radius = 60, short = "Crocs/Raptors", note = "Wetlands Crocolisks & Raptors (L20-26) — nonstop Medium Leather!" },
@@ -146,25 +146,22 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Hillman's Cloak", skill = 150, itemId = 4296, npc = "Micha Yance", zone = "Hillsbrad Foothills", x = 49.0, y = 55.1, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Hillman's Cloak", skill = 150, itemId = 4296, npc = "Zixil", zone = "Hillsbrad Foothills", x = 53.5, y = 56.2, limited = true },
-              { kind = "drop", name = "Pattern: Hillman's Shoulders", skill = 130, itemId = 4294, source = "World Drop L18-28" },
-              { kind = "drop", name = "Pattern: Dark Leather Shoulders", skill = 140, itemId = 4297, source = "World Drop L20-30" },
+              { kind = "drop", name = "Pattern: Dark Leather Shoulders", skill = 115, itemId = 4296, source = "World Drop L20-30" },
           },
           options = {
-              { name = "Cured Medium Hide (1x Medium Hide + 1x Salt)", crafts = 55, tip = "Save Cured Medium Hides for Dark Leather / Hillman's gear!",
+              { name = "Cured Medium Hide (90-100) -> Dark Leather Boots (100-115) -> Dark Leather Belt / Hillman's Shoulders (115-135)", crafts = 48, tip = "Cured Medium Hide turns grey at 105 on Forever — spend hides on Dark Leather Belt (yel 125) & trainer-learned Hillman's Shoulders (yel 130)!",
                 produces = { itemId = 4233, perCraft = 1 },
                 mats = {
                     { itemId = 4232, name = "Medium Hide", perCraft = 1 },
                     { itemId = 4289, name = "Salt", perCraft = 1, vendorCost = 50 },
                 } },
-              { name = "Dark Leather Gloves / Hillman's Shoulders (from Cured Medium Hide)", crafts = 40, tip = "Uses Cured Medium Hides ALREADY in your bags — zero extra raw hides needed!",
+              { name = "Dark Leather Belt / Hillman's Shoulders (from Cured Medium Hide)", crafts = 36, tip = "Uses Cured Medium Hides ALREADY in your bags — Hillman's Shoulders & Cloak are trainable at the trainer on Forever!",
                 mats = {
                     { itemId = 4233, name = "Cured Medium Hide", perCraft = 1 },
                     { itemId = 2319, name = "Medium Leather", perCraft = 2 },
                     { itemId = 2321, name = "Fine Thread", perCraft = 1, vendorCost = 100 },
                 } },
-              { name = "Medium Armor Kit -> Dark Leather Boots (4x Medium Leather)", crafts = 55,
+              { name = "Medium Armor Kit (90-100) -> Dark Leather Boots (100-115) -> Dark Leather Belt (115-135)", crafts = 48,
                 mats = {
                     { itemId = 2319, name = "Medium Leather", perCraft = 4 },
                     { itemId = 2321, name = "Fine Thread", perCraft = 1, vendorCost = 100 },
@@ -184,9 +181,9 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Leatherworking", maxRank = 225, text = "Train Expert Leatherworking (cap 225)" } },
         } },
 
-        { kind = "bracket", fromSkill = 150, toSkill = 205, charLvl = { 28, 40 },
-          headerNote = "|cSLG_WARN_150-205 (HEAVY LEATHER / CURED HEAVY HIDE!):|r",
-          milestone = "Heavy Armor Kit (+24 Armor), Barbaric Shoulders (175), & Guardian Pants/Gloves (160-190)!",
+        { kind = "bracket", fromSkill = 135, toSkill = 185, charLvl = { 26, 38 },
+          headerNote = "|cSLG_WARN_135-185 (HEAVY LEATHER / CURED HEAVY HIDE & BARBARIC / GUARDIAN!):|r",
+          milestone = "Cured Heavy Hide (yel 135, grey 145) -> Heavy Armor Kit (yel 145) -> Barbaric Shoulders (yel 170) -> Guardian Gloves (yel 185)!",
           farm = {
               { zone = "Stranglethorn Vale", x = 34.0, y = 18.0, radius = 60, short = "Panthers/Raptors", note = "Northern STV Tigers, Panthers & Raptors (L30-38, EK) — best Heavy Leather!" },
               { zone = "Arathi Highlands", x = 52.3, y = 68.1, radius = 60, short = "Highland Raptors", note = "Highland Raptors (L32-36, EK) — fast Heavy Leather!" },
@@ -194,25 +191,25 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Thousand Needles", x = 78.0, y = 74.0, radius = 60, short = "Shimmering Flats", note = "Shimmering Flats Basilisks, Scorpids & Turtles (L30-34, Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Barbaric Bracers", skill = 155, itemId = 18949, npc = "Lardan", zone = "Ashenvale", x = 34.8, y = 49.8, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Barbaric Bracers", skill = 155, itemId = 18949, npc = "Jandia", zone = "Thousand Needles", x = 46.1, y = 51.5, limited = true },
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Raptor Hide Harness", skill = 165, itemId = 13287, npc = "Hammon Karwn", zone = "Arathi Highlands", x = 46.5, y = 47.4, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Raptor Hide Belt", skill = 165, itemId = 13288, npc = "Tunkk", zone = "Arathi Highlands", x = 74.8, y = 36.4, limited = true },
-              { kind = "drop", name = "Pattern: Dusky Boots / Belt", skill = 195, itemId = 7364, source = "World Drop L30-42" },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Barbaric Bracers", skill = 130, itemId = 18949, npc = "Lardan", zone = "Ashenvale", x = 34.8, y = 49.8, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Barbaric Bracers", skill = 130, itemId = 18949, npc = "Jandia", zone = "Thousand Needles", x = 46.1, y = 51.5, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Raptor Hide Harness", skill = 140, itemId = 13287, npc = "Hammon Karwn", zone = "Arathi Highlands", x = 46.5, y = 47.4, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Raptor Hide Belt", skill = 140, itemId = 13288, npc = "Tunkk", zone = "Arathi Highlands", x = 74.8, y = 36.4, limited = true },
+              { kind = "drop", name = "Pattern: Dusky Boots", skill = 175, itemId = 7452, source = "World Drop L30-42" },
           },
           options = {
-              { name = "Heavy Armor Kit -> Barbaric Shoulders / Guardian Gloves", crafts = 60,
+              { name = "Heavy Armor Kit (135-155) -> Barbaric Shoulders (155-175) -> Guardian Gloves (175-185)", crafts = 55,
                 mats = {
                     { itemId = 4234, name = "Heavy Leather", perCraft = 5 },
                     { itemId = 2321, name = "Fine Thread", perCraft = 1, vendorCost = 100 },
                 } },
-              { name = "Cured Heavy Hide (1x Heavy Hide + 3x Salt)", crafts = 60, tip = "Save Cured Heavy Hides for Barbaric/Guardian gear!",
+              { name = "Cured Heavy Hide (135-145) -> Barbaric Shoulders / Guardian Gloves (145-185)", crafts = 55, tip = "Cured Heavy Hide turns grey at 145 on Forever — cure hides early, then spend them on Barbaric/Guardian gear to 185!",
                 produces = { itemId = 4236, perCraft = 1 },
                 mats = {
                     { itemId = 4235, name = "Heavy Hide", perCraft = 1 },
                     { itemId = 4289, name = "Salt", perCraft = 3, vendorCost = 50 },
                 } },
-              { name = "Barbaric Belt / Guardian Armor (from Cured Heavy Hide)", crafts = 45, tip = "Uses Cured Heavy Hides ALREADY in your bags!",
+              { name = "Barbaric Belt / Guardian Armor (from Cured Heavy Hide)", crafts = 42, tip = "Uses Cured Heavy Hides ALREADY in your bags!",
                 mats = {
                     { itemId = 4236, name = "Cured Heavy Hide", perCraft = 1 },
                     { itemId = 4234, name = "Heavy Leather", perCraft = 3 },
@@ -233,42 +230,32 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Leatherworking", maxRank = 300, text = "Train Artisan Leatherworking (cap 300)" } },
         } },
 
-        { kind = "bracket", fromSkill = 205, toSkill = 250, charLvl = { 38, 50 },
-          headerNote = "|cSLG_WARN_205-250 (THICK HIDE vs THICK LEATHER & NIGHTSCAPE!):|r",
-          milestone = "Thick Armor Kit (+32 Armor) & Nightscape Tunic/Headband/Boots (205-235, strong L35-45 Agi/Sta leather!)",
+        { kind = "bracket", fromSkill = 185, toSkill = 235, charLvl = { 36, 48 },
+          headerNote = "|cSLG_WARN_185-235 (THICK ARMOR KIT & NIGHTSCAPE SET!):|r",
+          milestone = "Thick Armor Kit (yel 195) -> Nightscape Headband/Tunic (yel 200) -> Nightscape Pants/Boots (yel 225-230, trainable!) & Wolfshead Helm (Tribal LW Trainer)!",
           farm = {
               { zone = "Feralas", x = 54.0, y = 54.0, radius = 60, short = "Yetis/Bears", note = "Feralas Yeti Cave & Bears (L42-46, Kalimdor) — nonstop Thick Leather!" },
               { zone = "Tanaris", x = 44.0, y = 42.0, radius = 60, short = "Hyenas/Rocs", note = "Tanaris Hyenas, Rocs & Basilisks (L41-45, Kalimdor)!" },
               { zone = "The Hinterlands", x = 36.8, y = 51.7, radius = 60, short = "Wolves/Owlbeasts", note = "Silvermane Wolves & Owlbeasts (L44-48, EK)!" },
               { zone = "Swamp of Sorrows", x = 64.0, y = 52.0, radius = 60, short = "Crocs/Panthers", note = "Swamp Crocolisks & Shadow Panthers (L38-42, EK)!" },
           },
-          recipes = {
-              { kind = "vendor", name = "Pattern: Nightscape Boots", skill = 235, itemId = 8409, npc = "Gigget Zipcoil", zone = "The Hinterlands", x = 34.5, y = 38.5, limited = true },
-              { kind = "drop", name = "Pattern: Wolfshead Helm", skill = 225, itemId = 8345, source = "Tribal LW Trainer (Feralas)", note = "Feral Druid BiS!" },
-          },
           options = {
-              { name = "Cured Thick Hide (1x Thick Hide + 1x Curing Salt)", crafts = 48, tip = "Thick Hide (~6s) is often cheaper than crafting 5x Thick Leather items — save Cured Thick Hides for Nightscape gear!",
-                produces = { itemId = 8172, perCraft = 1 },
+              { name = "Thick Armor Kit (185-205) -> Nightscape Tunic / Headband (205-220) -> Nightscape Pants / Boots (220-235)", crafts = 55, tip = "All trainer-learned on WoW Forever (Nightscape Boots & Wolfshead Helm are trainable!)!",
                 mats = {
-                    { itemId = 8169, name = "Thick Hide", perCraft = 1 },
-                    { itemId = 4290, name = "Curing Salt", perCraft = 1, vendorCost = 250 },
+                    { itemId = 4304, name = "Thick Leather", perCraft = 5 },
+                    { itemId = 4291, name = "Silken Thread", perCraft = 2, vendorCost = 500 },
                 } },
-              { name = "Nightscape Boots / Pants (from Cured Thick Hide)", crafts = 36, tip = "Uses Cured Thick Hides ALREADY in your bags!",
+              { name = "Nightscape Boots / Pants (from Cured Thick Hide in bags)", crafts = 40, tip = "Uses Cured Thick Hides ALREADY in your bags!",
                 mats = {
                     { itemId = 8172, name = "Cured Thick Hide", perCraft = 1 },
                     { itemId = 4304, name = "Thick Leather", perCraft = 4 },
                     { itemId = 4291, name = "Silken Thread", perCraft = 2, vendorCost = 500 },
                 } },
-              { name = "Thick Armor Kit -> Nightscape Headband / Tunic (5x Thick Leather)", crafts = 48,
-                mats = {
-                    { itemId = 4304, name = "Thick Leather", perCraft = 5 },
-                    { itemId = 4291, name = "Silken Thread", perCraft = 2, vendorCost = 500 },
-                } },
           } },
 
-        { kind = "bracket", fromSkill = 250, toSkill = 300, charLvl = { 50, 60 },
-          headerNote = "|cSLG_WARN_250-300 (RUGGED HIDE vs RUGGED LEATHER — HUGE SAVINGS!):|r",
-          milestone = "Rugged Armor Kit (+40 Armor), Wicked Leather gear, & Devilsaur Gauntlets/Leggings (290-300 pre-BiS!)",
+        { kind = "bracket", fromSkill = 235, toSkill = 300, charLvl = { 48, 60 },
+          headerNote = "|cSLG_WARN_235-300 (RUGGED LEATHER -> WICKED & RUNIC LEATHER TO 300!):|r",
+          milestone = "Rugged Armor Kit (yel 225, grey 245) -> Wicked Leather Gauntlets/Bracers (yel 255-260) -> Wicked/Runic Pants & Headband (yel 285-295, grey 305-315)!",
           farm = {
               { zone = "Un'Goro Crater", x = 62.0, y = 42.0, radius = 60, short = "Raptors/Gorillas", note = "Un'Goro Raptors, Gorillas & Devilsaurs (L50-55, Kalimdor) — best Rugged Leather!" },
               { zone = "Winterspring", x = 66.0, y = 44.0, radius = 60, short = "Yetis/Sabers", note = "Ice Thistle Yetis & Frostsabers (L55-59, Kalimdor)!" },
@@ -276,25 +263,19 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Felwood", x = 44.0, y = 68.0, radius = 60, short = "Bears/Wolves", note = "Angerclaw Bears & Felpaw Wolves (L48-54, Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Pattern: Wicked Leather Bracers / Gauntlets", skill = 265, itemId = 15724, npc = "Jase Farlane", zone = "Eastern Plaguelands", x = 74.8, y = 51.8, limited = true },
-              { kind = "drop", name = "Pattern: Devilsaur Gauntlets / Leggings", skill = 290, itemId = 15758, source = "Un'Goro Oozes (Un'Goro Crater)", note = "melee pre-BiS!" },
+              { kind = "vendor", name = "Pattern: Wicked Leather Bracers", skill = 240, itemId = 15728, npc = "Jase Farlane", zone = "Eastern Plaguelands", x = 74.8, y = 51.8, limited = true },
+              { kind = "drop", name = "Pattern: Devilsaur Gauntlets", skill = 265, itemId = 15758, source = "Un'Goro Oozes (Un'Goro Crater)", note = "melee pre-BiS!" },
           },
           options = {
-              { name = "Cured Rugged Hide -> Wicked Leather Gauntlets / Bracers", crafts = 55, tip = "Rugged Hide (~7s) is ~3x cheaper than Rugged Leather (~19s) — cure hides as far as they stay yellow/green, then finish on Wicked Leather!",
-                produces = { itemId = 15407, perCraft = 1 },
+              { name = "Rugged Armor Kit (235-245) -> Wicked Gauntlets/Bracers (245-275) -> Wicked Pants / Belt (275-300)", crafts = 70, tip = "Wicked Leather Headband turns grey at 295 on Forever — finish 285-300 on Wicked Leather Pants (yel 285, grey 305), Wicked Belt (yel 295), or Runic Headband/Pants!",
                 mats = {
-                    { itemId = 8171, name = "Rugged Hide", perCraft = 1 },
-                    { itemId = 4290, name = "Curing Salt", perCraft = 1, vendorCost = 250 },
+                    { itemId = 8170,  name = "Rugged Leather", perCraft = 6 },
+                    { itemId = 14341, name = "Rune Thread", perCraft = 1, vendorCost = 5000 },
                 } },
-              { name = "Runic Leather / Wicked Armor (from Cured Rugged Hide)", crafts = 55, tip = "Uses Cured Rugged Hides ALREADY in your bags!",
+              { name = "Runic Leather / Wicked Armor (from Cured Rugged Hide)", crafts = 55, tip = "Uses Cured Rugged Hides ALREADY in your bags — Wicked/Runic Pants & Armor stay orange straight to 300!",
                 mats = {
                     { itemId = 15407, name = "Cured Rugged Hide", perCraft = 1 },
                     { itemId = 8170,  name = "Rugged Leather", perCraft = 4 },
-                    { itemId = 14341, name = "Rune Thread", perCraft = 1, vendorCost = 5000 },
-                } },
-              { name = "Rugged Armor Kit -> Wicked Leather Bracers (6x Rugged Leather)", crafts = 55,
-                mats = {
-                    { itemId = 8170,  name = "Rugged Leather", perCraft = 6 },
                     { itemId = 14341, name = "Rune Thread", perCraft = 1, vendorCost = 5000 },
                 } },
           } },
@@ -407,12 +388,11 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           recipes = {
-              { kind = "vendor", name = "Plans: Silvered Bronze Shoulders", skill = 125, itemId = 6044, npc = "Zarena Cromwind", zone = "Stranglethorn Vale", x = 28.4, y = 75.5, limited = true },
-              { kind = "drop", name = "Plans: Runed Copper Breastplate", skill = 90, itemId = 2881, source = "World Drop L12-22" },
-              { kind = "drop", name = "Plans: Heavy Copper Broadsword", skill = 95, itemId = 3609, source = "World Drop L12-22" },
+              { kind = "vendor", name = "Plans: Silvered Bronze Shoulders", skill = 100, itemId = 2882, npc = "Zarena Cromwind", zone = "Stranglethorn Vale", x = 28.4, y = 75.5, limited = true },
+              { kind = "drop", name = "Plans: Runed Copper Breastplate", skill = 55, itemId = 2881, source = "World Drop L12-22" },
           },
           options = {
-              { name = "Coarse Grinding Stone (65-90) -> Rough Bronze Leggings (90-125)", crafts = 65, tip = "Save Coarse Grinding Stones for Bronze gear crafts!",
+              { name = "Coarse Grinding Stone (65-70) -> Runed Copper Belt/Bracers (70-100) -> Heavy Grinding Stone (100-115) -> Rough Bronze Leggings (115-125)", crafts = 65, tip = "On Forever, Coarse Grinding Stone turns grey at 75 and Heavy Grinding Stone unlocks early (yel 100, grey 125) — save Grinding Stones for Bronze gear!",
                 produces = { itemId = 3478, perCraft = 1 },
                 mats = {
                     { itemId = 2836, name = "Coarse Stone", perCraft = 2 },
@@ -440,9 +420,9 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Blacksmithing", maxRank = 225, text = "Train Expert Blacksmithing (cap 225)" } },
         } },
 
-        { kind = "bracket", fromSkill = 125, toSkill = 200, charLvl = { 24, 38 },
-          headerNote = "|cSLG_WARN_125-200 (HEAVY STONE, GRINDING STONES & IRON GEAR!):|r",
-          milestone = "Heavy Sharpening/Weightstones (+4 dmg), Green Iron Helm/Bracers (165-175), & Golden Scale Bracers (185)!",
+        { kind = "bracket", fromSkill = 125, toSkill = 185, charLvl = { 24, 38 },
+          headerNote = "|cSLG_WARN_125-185 (SILVERED BRONZE, GREEN IRON & SOLID GRINDING STONES!):|r",
+          milestone = "Green Iron Helm/Hauberk (trainable on Forever!), Green Iron Bracers (yel 165), Solid Grinding Stone (yel 175), & Golden Scale Bracers (yel 185)!",
           farm = {
               { zone = "Arathi Highlands", x = 48.0, y = 44.0, radius = 60, short = "Iron Veins", note = "Arathi perimeter Iron & Heavy Stone loop (EK)!" },
               { zone = "Thousand Needles", x = 44.0, y = 44.0, radius = 60, short = "Iron Veins", note = "Thousand Needles canyon walls Iron & Heavy Stone (Kalimdor)!" },
@@ -450,24 +430,23 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Desolace", x = 52.0, y = 46.0, radius = 60, short = "Iron Veins", note = "Desolace hills Iron & Heavy Stone (Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Plans: Solid Iron Maul", skill = 155, itemId = 10858, npc = "Jannos Ironwill", zone = "Arathi Highlands", x = 45.9, y = 47.7, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Plans: Solid Iron Maul", skill = 155, itemId = 10858, npc = "Muuran", zone = "Desolace", x = 55.6, y = 56.5, limited = true },
-              { kind = "vendor", name = "Plans: Moonsteel Broadsword / Frost Tiger Blade", skill = 180, itemId = 3868, npc = "Zarena Cromwind", zone = "Stranglethorn Vale", x = 28.4, y = 75.5, limited = true },
-              { kind = "drop", name = "Plans: Green Iron Helm / Hauberk", skill = 170, itemId = 3866, source = "World Drop L25-38" },
+              { kind = "vendor", faction = "Alliance", name = "Plans: Solid Iron Maul", skill = 130, itemId = 10858, npc = "Jannos Ironwill", zone = "Arathi Highlands", x = 45.9, y = 47.7, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Plans: Solid Iron Maul", skill = 130, itemId = 10858, npc = "Muuran", zone = "Desolace", x = 55.6, y = 56.5, limited = true },
+              { kind = "vendor", name = "Plans: Moonsteel Broadsword", skill = 155, itemId = 12163, npc = "Zarena Cromwind", zone = "Stranglethorn Vale", x = 28.4, y = 75.5, limited = true },
           },
           options = {
-              { name = "Heavy Grinding Stone (125-150) -> Green Iron Bracers / Golden Scale Bracers (150-200)", crafts = 80, tip = "Save Heavy Grinding Stones for Green Iron / Golden Scale crafts!",
-                produces = { itemId = 3486, perCraft = 1 },
+              { name = "Silvered Bronze Shoulders (125-145) -> Green Iron Leggings / Bracers (145-175) -> Solid Grinding Stone / Golden Scale Bracers (175-185)", crafts = 65, tip = "Stays orange/yellow on WoW Forever — Green Iron Helm & Hauberk are trainable at the trainer!",
+                produces = { itemId = 7966, perCraft = 1 },
                 mats = {
-                    { itemId = 2838, name = "Heavy Stone", perCraft = 2 },
+                    { itemId = 7912, name = "Solid Stone", perCraft = 2 },
                     { itemId = 3575, name = "Iron Bar", perCraft = 3 },
                 } },
-              { name = "Green Iron Bracers / Heavy Bronze Mace (from Heavy Grinding Stone in bags)", crafts = 55, tip = "Uses Heavy Grinding Stones ALREADY in your bags!",
+              { name = "Green Iron Bracers / Golden Scale Bracers (from Heavy Grinding Stones in bags)", crafts = 50, tip = "Uses Heavy Grinding Stones ALREADY in your bags!",
                 mats = {
                     { itemId = 3486, name = "Heavy Grinding Stone", perCraft = 1 },
                     { itemId = 3575, name = "Iron Bar", perCraft = 4 },
                 } },
-              { name = "Iron Buckle -> Steel Plate Helm (Iron/Steel Bars)", crafts = 80,
+              { name = "Green Iron Leggings / Hauberk (Iron Bars)", crafts = 65,
                 mats = { { itemId = 3575, name = "Iron Bar", perCraft = 5 } } },
           } },
 
@@ -478,9 +457,9 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Blacksmithing", maxRank = 300, text = "Train Artisan Blacksmithing (cap 300)" } },
         } },
 
-        { kind = "bracket", fromSkill = 200, toSkill = 250, charLvl = { 38, 50 },
-          headerNote = "|cSLG_WARN_200-250 (SOLID STONE, GRINDING STONES & MITHRIL GEAR!):|r",
-          milestone = "Solid Sharpening/Weightstones (+6 dmg), Mithril Spurs (+4% mount speed!), & Heavy Mithril Gauntlets/Helm!",
+        { kind = "bracket", fromSkill = 185, toSkill = 240, charLvl = { 36, 48 },
+          headerNote = "|cSLG_WARN_185-240 (MITHRIL GEAR, SPURS & DENSE GRINDING STONES!):|r",
+          milestone = "Mithril Spurs (sk 210, +4% mount speed!), Heavy Mithril Boots (trainable on Forever!), & Dense Grinding/Sharpening Stones (yel 230)!",
           farm = {
               { zone = "Badlands", x = 52.0, y = 44.0, radius = 60, short = "Mithril Loop", note = "Badlands outer ring — fastest Mithril + Solid Stone loop in EK!" },
               { zone = "Tanaris", x = 45.5, y = 42.0, radius = 60, short = "Mithril Loop", note = "Tanaris dunes & cliff walls Mithril + Solid Stone (Kalimdor)!" },
@@ -488,29 +467,23 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Feralas", x = 52.0, y = 46.0, radius = 60, short = "Mithril", note = "Feralas mountains Mithril + Solid Stone (Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Plans: Heavy Mithril Boots", skill = 235, itemId = 7995, npc = "Harggan", zone = "The Hinterlands", x = 13.4, y = 44.0, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Plans: Heavy Mithril Boots", skill = 235, itemId = 7995, npc = "Gharash", zone = "Swamp of Sorrows", x = 45.5, y = 51.6, limited = true },
-              { kind = "drop", name = "Plans: Mithril Spurs", skill = 215, itemId = 7989, source = "World Drop / AH Watch", note = "+4% mount speed!" },
+              { kind = "drop", name = "Plans: Mithril Spurs", skill = 210, itemId = 7989, source = "World Drop / AH Watch", note = "+4% mount speed!" },
           },
           options = {
-              { name = "Solid Grinding Stone (200-215) -> Heavy Mithril Gauntlets / Spurs (215-250)", crafts = 55, tip = "Solid Grinding Stone (~7.8s/craft) is ~5x cheaper than pure Mithril early in this bracket — save them for Mithril gear!",
-                produces = { itemId = 7966, perCraft = 1 },
+              { name = "Heavy Mithril Gauntlets (185-210) -> Mithril Coif (210-230) -> Heavy Mithril Boots / Helm (230-240)", crafts = 60, tip = "Heavy Mithril Boots are trainable on WoW Forever (yel 230, grey 250)! Dense Sharpening/Grinding Stones also give easy cheap points at 225-235.",
                 mats = {
-                    { itemId = 7912, name = "Solid Stone", perCraft = 4 },
-                    { itemId = 3860, name = "Mithril Bar", perCraft = 3 },
+                    { itemId = 3860, name = "Mithril Bar", perCraft = 6 },
                 } },
-              { name = "Heavy Mithril Gauntlets / Mithril Spurs (from Solid Grinding Stone in bags)", crafts = 40, tip = "Uses Solid Grinding Stones ALREADY in your bags — zero extra Solid Stone needed!",
+              { name = "Heavy Mithril Gauntlets (185-215) -> Mithril Coif / Boots (215-240, from Solid Grinding Stones)", crafts = 45, tip = "Uses Solid Grinding Stones ALREADY in your bags — zero extra Solid Stone needed!",
                 mats = {
                     { itemId = 7966, name = "Solid Grinding Stone", perCraft = 1 },
                     { itemId = 3860, name = "Mithril Bar", perCraft = 4 },
                 } },
-              { name = "Mithril Scale Bracers / Mithril Coif (8x Mithril Bar)", crafts = 55,
-                mats = { { itemId = 3860, name = "Mithril Bar", perCraft = 8 } } },
           } },
 
-        { kind = "bracket", fromSkill = 250, toSkill = 300, charLvl = { 50, 60 },
-          headerNote = "|cSLG_WARN_250-300 (DENSE STONE + THORIUM BRACERS/BELT/BOOTS):|r",
-          milestone = "Dense Sharpening/Weightstones (+8 dmg), Imperial Plate Belt/Bracers, & Thorium Boots/Helm!",
+        { kind = "bracket", fromSkill = 240, toSkill = 300, charLvl = { 48, 60 },
+          headerNote = "|cSLG_WARN_240-300 (THORIUM BRACERS -> IMPERIAL PLATE -> THORIUM / RADIANT TO 300!):|r",
+          milestone = "Imperial Plate Belt/Bracers (sk 240), Thorium Boots/Helm (yel 275), & Imperial Plate Boots/Helm (yel 290, grey 310)!",
           farm = {
               { zone = "Un'Goro Crater", x = 52.0, y = 50.0, radius = 60, short = "Thorium Loop", note = "Un'Goro crater wall Thorium + Dense Stone loop (Kalimdor)!" },
               { zone = "Eastern Plaguelands", x = 54.0, y = 50.0, radius = 60, short = "Rich Thorium", note = "EPL Rich Thorium + Dense Stone loop (EK)!" },
@@ -518,18 +491,15 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Burning Steppes", x = 51.2, y = 42.9, radius = 60, short = "Thorium", note = "Burning Steppes northern ridge Thorium + Dense Stone (EK)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Plans: Imperial Plate Belt / Bracers", skill = 265, itemId = 12687, npc = "Derotain Mudsipper", zone = "Tanaris", x = 51.4, y = 28.7, note = "Gadgetzan Thorium quests" },
-              { kind = "drop", name = "Plans: Lionheart Helm", skill = 300, itemId = 12699, source = "World Drop L55-60", note = "Warrior BiS!" },
-              { kind = "drop", name = "Plans: Arcanite Reaper", skill = 300, itemId = 12821, source = "Bannok Grimaxe (LBRS)" },
+              { kind = "vendor", name = "Plans: Imperial Plate Belt", skill = 240, itemId = 12688, npc = "Derotain Mudsipper", zone = "Tanaris", x = 51.4, y = 28.7, note = "Gadgetzan Thorium quests" },
+              { kind = "drop", name = "Plans: Lionheart Helm", skill = 300, itemId = 12717, source = "World Drop L55-60", note = "Warrior BiS!" },
+              { kind = "drop", name = "Plans: Arcanite Reaper", skill = 300, itemId = 12838, source = "Bannok Grimaxe (LBRS)" },
           },
           options = {
-              { name = "Dense Sharpening Stone (250-265) -> Imperial Plate Belt/Bracers -> Thorium Boots", crafts = 55, tip = "Use Dense Stone (250-265) before switching to Thorium Bars (265-300)!",
-                mats = {
-                    { itemId = 12365, name = "Dense Stone", perCraft = 2 },
-                    { itemId = 12359, name = "Thorium Bar", perCraft = 6 },
-                } },
-              { name = "Thorium Bracers -> Thorium Helm -> Radiant Leggings (12x Thorium Bar)", crafts = 55,
-                mats = { { itemId = 12359, name = "Thorium Bar", perCraft = 12 } } },
+              { name = "Thorium Bracers (240-260) -> Imperial Plate Belt/Bracers (260-275) -> Thorium Boots (275-290) -> Imperial Plate Boots (290-300)", crafts = 65, tip = "All orange/yellow on WoW Forever (Imperial Plate Boots/Helm yel 290, grey 310)!",
+                mats = { { itemId = 12359, name = "Thorium Bar", perCraft = 8 } } },
+              { name = "Radiant Belt (245-265) -> Radiant Breastplate (265-280) -> Radiant Boots / Leggings (280-300)", crafts = 65,
+                mats = { { itemId = 12359, name = "Thorium Bar", perCraft = 10 } } },
           } },
     },
 })
@@ -644,20 +614,20 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 14639, npc = "Gearcutter Cogspinner", zone = "Ironforge", x = 68.0, y = 43.1, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 14639, npc = "Sovik", zone = "Orgrimmar", x = 75.6, y = 25.2, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 10601, npc = "Gearcutter Cogspinner", zone = "Ironforge", x = 68.0, y = 43.1, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 10601, npc = "Sovik", zone = "Orgrimmar", x = 75.6, y = 25.2, limited = true },
               { kind = "vendor", name = "Schematic: Gnomish Universal Remote", skill = 125, itemId = 7560, npc = "Jinky Twizzlefixxit", zone = "Thousand Needles", x = 77.7, y = 77.8, limited = true },
               { kind = "drop", name = "Schematic: Shadow Goggles", skill = 120, itemId = 4410, source = "World Drop L18-28", note = "+9 Shadow SP!" },
               { kind = "drop", name = "Schematic: Goblin Jumper Cables", skill = 165, itemId = 7561, source = "World Drop / AH Watch", note = "out-of-combat ress!" },
           },
           options = {
-              { name = "Coarse Blasting Powder (75-90) -> Silver Contact (90-105) -> Bronze Tube / Explosive Sheep (105-150)", crafts = 80, tip = "Every component chains directly into bombs, goggles & the next bracket!",
+              { name = "Coarse Blasting Powder (75-90) -> Silver Contact (90-105) -> Bronze Tube (105-125) -> Heavy Powder / Gizmo (125-150)", crafts = 80, tip = "Bronze Tube turns grey at 135 — switch to Heavy Blasting Powder (125) & Whirring Bronze Gizmo (125-150) at 125!",
                 produces = { itemId = 4364, perCraft = 1 },
                 mats = {
                     { itemId = 2836, name = "Coarse Stone", perCraft = 1 },
                     { itemId = 2841, name = "Bronze Bar", perCraft = 2 },
                 } },
-              { name = "Coarse Dynamite / Small Bronze Bomb (from Coarse Powder in bags)", crafts = 55, tip = "Uses Coarse Blasting Powder ALREADY in your bags — craft bombs & Target Dummies!",
+              { name = "Coarse Dynamite (75-90) -> Small Bronze Bomb (120-145) -> Bronze Framework (145-150)", crafts = 55, tip = "Coarse Dynamite turns grey at 95 — bridge 90-120 with Silver Contact / Bronze Tube, then use Powder on Small Bronze Bombs!",
                 mats = {
                     { itemId = 4364, name = "Coarse Blasting Powder", perCraft = 3 },
                     { itemId = 2589, name = "Linen Cloth", perCraft = 1 },
@@ -695,23 +665,23 @@ SLG.Professions:RegisterDynamicGuide({
           },
           recipes = {
               { kind = "vendor", name = "Schematic: Deadly Scope", skill = 210, itemId = 10602, npc = "Mazk Snipeshot", zone = "Stranglethorn Vale", x = 28.5, y = 75.1, limited = true },
-              { kind = "drop", name = "Schematic: Parachute Cloak", skill = 225, itemId = 10607, source = "World Drop / AH Watch", note = "fall-damage lifesaver!" },
+              { kind = "drop", name = "Schematic: Parachute Cloak", skill = 225, itemId = 10606, source = "World Drop / AH Watch", note = "fall-damage lifesaver!" },
               { kind = "drop", name = "Schematic: Catseye Ultra Goggles", skill = 220, itemId = 10603, source = "World Drop L35-48" },
           },
           options = {
-              { name = "Solid Blasting Powder (175-195) -> Gold Power Core / Iron Strut -> Mithril Tube", crafts = 60, tip = "Solid Stone (~1.9s) is super cheap — craft Solid Blasting Powder as soon as you hit 175 and save it!",
+              { name = "Gold Power Core (150-160) -> Iron Strut (160-175) -> Solid Blasting Powder (175-195) -> Mithril Tube (195-205)", crafts = 60, tip = "Craft Gold Power Core / Iron Strut from 150-175, then Solid Blasting Powder (175-195, grey at 195) -> Mithril Tube (195-205)!",
                 produces = { itemId = 10505, perCraft = 1 },
                 mats = {
                     { itemId = 7912, name = "Solid Stone", perCraft = 2 },
                     { itemId = 3575, name = "Iron Bar", perCraft = 1 },
                 } },
-              { name = "Iron Grenade (from Heavy Blasting Powder in bags)", crafts = 55, tip = "Uses Heavy Blasting Powder ALREADY in your bags — awesome PvP/leveling stun bombs!",
+              { name = "Bronze Framework (150-175) -> Iron Grenade (175-205, from Heavy Powder in bags)", crafts = 55, tip = "Iron Grenade unlocks at 175 — uses Heavy Blasting Powder ALREADY in your bags!",
                 mats = {
                     { itemId = 3575, name = "Iron Bar", perCraft = 1 },
                     { itemId = 4377, name = "Heavy Blasting Powder", perCraft = 1 },
                     { itemId = 4306, name = "Silk Cloth", perCraft = 1 },
                 } },
-              { name = "Solid Dynamite (from Solid Blasting Powder in bags)", crafts = 50, tip = "Uses Solid Blasting Powder ALREADY in your bags — zero extra Solid Stone needed!",
+              { name = "Iron Strut (160-175) -> Solid Dynamite (175-195) -> Mithril Tube (195-205)", crafts = 50, tip = "Solid Dynamite turns grey at 195 — finish 195-205 with Mithril Tube!",
                 mats = {
                     { itemId = 10505, name = "Solid Blasting Powder", perCraft = 1 },
                     { itemId = 4306,  name = "Silk Cloth", perCraft = 1 },
@@ -753,7 +723,7 @@ SLG.Professions:RegisterDynamicGuide({
                     { itemId = 10560, name = "Unstable Trigger", perCraft = 1 },
                     { itemId = 10505, name = "Solid Blasting Powder", perCraft = 2 },
                 } },
-              { name = "Mithril Frag Bomb (Mithril Bar + Solid Stone)", crafts = 60,
+              { name = "Mithril Frag Bomb (215-240) -> Hi-Explosive Bomb (235-250) -> Dense Powder (250-260)", crafts = 60, tip = "Mithril Frag Bomb turns grey at 245 — finish with Hi-Explosive Bomb & Dense Blasting Powder!",
                 mats = {
                     { itemId = 3860, name = "Mithril Bar", perCraft = 3 },
                     { itemId = 7912, name = "Solid Stone", perCraft = 2 },
@@ -770,7 +740,7 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Burning Steppes", x = 51.2, y = 42.9, radius = 60, short = "Thorium", note = "Burning Steppes Thorium + Dense Stone (EK)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Schematic: Thorium Widget / Tube / Masterwork Dummy", skill = 260, itemId = 16046, npc = "Xizzer Fizzbolt", zone = "Winterspring", x = 60.8, y = 38.6, limited = true },
+              { kind = "vendor", name = "Schematic: Thorium Widget", skill = 260, itemId = 16042, npc = "Xizzer Fizzbolt", zone = "Winterspring", x = 60.8, y = 38.6, limited = true },
               { kind = "vendor", name = "Schematic: Gyrofreeze Ice Reflector", skill = 260, itemId = 18652, npc = "Xizzer Fizzbolt", zone = "Winterspring", x = 60.8, y = 38.6, limited = true, note = "PvP trinket!" },
               { kind = "drop", name = "Schematic: Arcanite Dragonling", skill = 300, itemId = 16054, source = "Cobalt Mageweaver (Winterspring)" },
           },
@@ -788,7 +758,7 @@ SLG.Professions:RegisterDynamicGuide({
                     { itemId = 15992, name = "Dense Blasting Powder", perCraft = 3 },
                     { itemId = 14047, name = "Runecloth", perCraft = 3 },
                 } },
-              { name = "Dense Dynamite (2x Dense Blasting Powder + 3x Runecloth)", crafts = 45, tip = "Great AoE/raid bombs if Dense Stone is cheap!",
+              { name = "Dense Dynamite (260-265) -> Thorium Widget (265-285) -> Thorium Shells (285-300)", crafts = 45, tip = "Dense Dynamite turns grey at 270 — craft to 265, then switch to Thorium Widget & Thorium Shells/Tube to 300!",
                 produces = { itemId = 15992, perCraft = 1 },
                 mats = {
                     { itemId = 12365, name = "Dense Stone", perCraft = 4 },

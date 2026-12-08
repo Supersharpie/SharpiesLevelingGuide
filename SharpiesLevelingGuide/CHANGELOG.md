@@ -1,5 +1,30 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.4.0
+
+### Added
+- **AoE Mage camp check:** a banner on each AoE camp and farm step checks your level, Mana, Health, Frost Spell Power, gear, key spells, talents and mount. Hover for details; click to open Gear Judge.
+- **Upgrade runs:** click a quest in Gear Judge Roadmap's Quests tab and the guide walks its chain to the reward, then back to your chapter. Also `/slg run <questID>` and `/slg run stop`.
+- **Fishing (1-300, Gold + Cooking):** rebuilt with live Auction House fish prices, the closest spot picked for you, pole and lure tips, and `[GOLD]` / `[COOK]` pins.
+- **Fishing pool routes:** pools you fish are saved for all your characters. With two or more in a zone, a `[POOLS]` pin loops them nearest first. Mark a pool with the new key binding or `/slg markpool`.
+- **Saved pools on your maps:** teal dots on the world map and minimap. Hover for what a pool gives. Toggle in Options or with `/slg pools`.
+
+### Changed
+- **Human AoE Mage:** quest turn-ins now ding 21 and 23 (camps show the XP to stop at), camps show their mob levels, the Wetlands loop runs Thelgen Rock before Rethiel, Mage spells are trained in Stormwind at 23 and Frostbolt Rank 5 at 26, and the Tailoring notes cover Spidersilk Boots, Azure Silk and Robe of Power.
+
+### Fixed
+- **Flights:** known flight paths are checked against the real walking route, so walks around mountains (Ironforge to south Wetlands) fly when quicker.
+- **Off-route:** straying from a long route rejoins the road ahead at once instead of recalculating the zone.
+- **Map lines:** no walking line back to the flight master while flying, and no grey line across zones to distant pins.
+- **Starting zones:** your class letter comes as soon as it unlocks; in Elwynn Forest and Dun Morogh the first trainer visit is at level 4.
+- **Auto-train:** now works. It trains every class spell you can afford and moves on when you close the trainer.
+- **Class quest chains:** Paladin, Rogue, Druid and Warlock chains include their earlier quests. Horde Warlocks get one city's level 20 chain; High Elf Druids get Trial of the Lake.
+- **Human, Dwarf and Gnome route:** goes to Darkshore after the starting zone, like Night Elves (skipping it left you 2-3 levels behind). Hunters still go straight to Westfall.
+- **Quest levels:** quests you couldn't take yet now come later, and short grind steps get you to the level you need. Two Horde quests that needed a long grind were removed.
+- **Linen Cloth class quests:** Gathering Materials (Mage) and the Paladin Tome quests no longer send you to Alterac Mountains.
+- **HUD:** tall profession steps no longer overlap the target button. Section labels and objective counts no longer show on target buttons.
+- **Crafting 1-300:** all professions match Forever's skill levels. Recipes Forever's trainers teach are no longer listed as drops or vendor buys.
+
 ## v1.3.0
 
 ### Added

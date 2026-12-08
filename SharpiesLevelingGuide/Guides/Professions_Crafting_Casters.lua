@@ -46,7 +46,7 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_1-45 (LINEN BOLTS OR GEAR FROM BOLTS):|r",
           milestone = "Linen Bag (6-slot, Skill 45) & Heavy Linen Gloves (Skill 35) — turn looted Linen into Bolts, or craft gear directly if you already have Linen Bolts!",
           recipes = {
-              { kind = "drop", name = "Pattern: Red Linen Bag", skill = 40, itemId = 4292, source = "World Drop L5-15", note = "6-slot bag" },
+              { kind = "drop", name = "Pattern: Red Linen Bag", skill = 50, itemId = 5771, source = "World Drop L5-15", note = "6-slot bag" },
           },
           farm = {
               Alliance = {
@@ -97,35 +97,47 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Tailoring", maxRank = 150, text = "Train Journeyman Tailoring" } },
         } },
 
-        { kind = "bracket", fromSkill = 45, toSkill = 75, charLvl = { 10, 16 },
-          headerNote = "|cSLG_WARN_45-75 (LINEN CRAFTS):|r",
-          milestone = "Linen Bags (6-slot, Skill 45) for extra bag space & Heavy Linen Gloves / Linen Belt (disenchant extras if Enchanting!).",
+        { kind = "bracket", fromSkill = 45, toSkill = 70, charLvl = { 10, 16 },
+          headerNote = "|cSLG_WARN_45-70 (LINEN CRAFTS):|r",
+          milestone = "Linen Bags (6-slot) for extra bag space & Heavy Linen Gloves / Reinforced Linen Cape (Barbaric Linen Vest is trainable at the trainer!).",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Linen Robe", skill = 70, itemId = 6270, npc = "Rann Flamespinner", zone = "Loch Modan", x = 36.0, y = 46.0, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Blue Linen Robe", skill = 70, itemId = 6270, npc = "Borya", zone = "Orgrimmar", x = 63.0, y = 51.2, limited = true },
-              { kind = "drop", name = "Pattern: Barbaric Linen Vest", skill = 70, itemId = 5771, source = "World Drop L10-20", note = "easy 70-85 craft" },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Linen Robe", skill = 45, itemId = 6272, npc = "Rann Flamespinner", zone = "Loch Modan", x = 36.0, y = 46.0, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Blue Linen Robe", skill = 45, itemId = 6272, npc = "Borya", zone = "Orgrimmar", x = 63.0, y = 51.2, limited = true },
+          },
+          farm = {
+              Alliance = {
+                  { zone = "Westfall", x = 44.0, y = 68.5, radius = 50, short = "Defias", note = "Moonbrook / Gold Coast Defias (L11-16 melee) — fast Linen + raw silver!" },
+                  { zone = "Loch Modan", x = 36.5, y = 19.5, radius = 50, short = "Troggs/Kobolds", note = "Stonesplinter Troggs & Kobolds (L11-16) — fast Linen Cloth!" },
+                  { zone = "Darkshore", x = 41.0, y = 58.0, radius = 50, short = "Grells/Satyr", note = "Darkshore Greymist & Blackwood humanoids (L11-16, Kalimdor)!" },
+                  { zone = "Redridge Mountains", x = 27.4, y = 82.8, radius = 55, short = "Redridge Gnolls", note = "Redridge Gnolls (L16-20) — Linen + early Wool Cloth!" },
+              },
+              Horde = {
+                  { zone = "The Barrens", x = 57.0, y = 24.5, radius = 50, short = "Quilboars", note = "Razormane Quilboars (L11-16 melee) — fast Linen + silver!" },
+                  { zone = "Silverpine Forest", x = 61.0, y = 62.0, radius = 50, short = "Dalaran", note = "Ambermill / Dalaran humanoids (L12-16, EK)!" },
+                  { zone = "Stonetalon Mountains", x = 64.0, y = 56.0, radius = 55, short = "Venture Co.", note = "Windshear Crag Venture Co. (L15-20, Kalimdor) — Linen + Wool!" },
+              },
           },
           options = {
-              { name = "Linen Belt / Heavy Linen Gloves", crafts = 35, tip = "Disenchant green crafts if you have Enchanting!",
+              { name = "Heavy Linen Gloves / Linen Belt (45-60) -> Reinforced Linen Cape (60-70)", crafts = 30, tip = "Stays orange/yellow straight to 70 on WoW Forever! Disenchant green crafts if you have Enchanting.",
                 mats = {
                     { itemId = 2996, name = "Bolt of Linen Cloth", perCraft = 2 },
                     { itemId = 2320, name = "Coarse Thread", perCraft = 1, vendorCost = 10 },
                 } },
-              { name = "Linen Bag (6-slot)", crafts = 35, tip = "Sells well or handy for bank alts!",
+              { name = "Linen Bag (45-60) -> Reinforced Linen Cape (60-70)", crafts = 30, tip = "Linen Bag turns grey at 65 on Forever — switch to Reinforced Linen Cape at 60!",
                 mats = {
                     { itemId = 2996, name = "Bolt of Linen Cloth", perCraft = 3 },
                     { itemId = 2320, name = "Coarse Thread", perCraft = 3, vendorCost = 10 },
                 } },
           } },
 
-        { kind = "bracket", fromSkill = 75, toSkill = 105, charLvl = { 16, 23 },
-          headerNote = "|cSLG_WARN_75-105 (WOOL BOLTS OR GEAR FROM BOLTS!):|r",
-          milestone = "Pearl-clasped Cloak (Skill 90) & Green Woolen Vest (85) right now, then Double-stitched Woolen Shoulders at 110 (L17: +4 Sta, +4 SP) & Spidersilk Boots at 125!",
+        { kind = "bracket", fromSkill = 70, toSkill = 85, charLvl = { 15, 20 },
+          headerNote = "|cSLG_WARN_70-85 (WOOL BOLTS OR EARLY WOOL CRAFTS):|r",
+          milestone = "Weave Wool Cloth into Bolts right to 85 (Bolt of Woolen Cloth turns grey at 85 on WoW Forever!), then use them immediately for 85-125!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Overalls", skill = 100, itemId = 6274, npc = "Sheri Zipstitch", zone = "Duskwood", x = 75.7, y = 45.5, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Blue Overalls", skill = 100, itemId = 6274, npc = "Werg Thickblade", zone = "Tirisfal Glades", x = 83.2, y = 69.7, limited = true },
-              { kind = "drop", name = "Pattern: Red Woolen Boots", skill = 95, itemId = 4345, source = "World Drop L15-25", note = "+2 Sta/+2 Spi" },
-              { kind = "drop", name = "Pattern: Heavy Woolen Cloak", skill = 100, itemId = 4346, source = "World Drop L15-25" },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Overalls", skill = 75, itemId = 6274, npc = "Sheri Zipstitch", zone = "Duskwood", x = 75.7, y = 45.5, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Blue Overalls", skill = 75, itemId = 6274, npc = "Werg Thickblade", zone = "Tirisfal Glades", x = 83.2, y = 69.7, limited = true },
+              { kind = "drop", name = "Pattern: Red Woolen Boots", skill = 75, itemId = 4345, source = "World Drop L15-25", note = "+2 Sta/+2 Spi" },
+              { kind = "drop", name = "Pattern: Heavy Woolen Cloak", skill = 80, itemId = 4346, source = "World Drop L15-25" },
           },
           farm = {
               Alliance = {
@@ -143,37 +155,49 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           options = {
-              { name = "Bolt of Woolen Cloth", crafts = 45, tip = "Turn raw Wool Cloth into Bolts (or craft Woolen Cape / Green Woolen Vest / Pearl-clasped Cloak directly if you already have Wool Bolts!).",
+              { name = "Bolt of Woolen Cloth", crafts = 22, tip = "Turn raw Wool Cloth into Bolts up to 85 (yellow 70, grey at 85 on Forever — save all Bolts for 85-125!).",
                 produces = { itemId = 2997, perCraft = 1 },
                 mats = { { itemId = 2592, name = "Wool Cloth", perCraft = 3 } } },
-              { name = "Woolen Cape (75) -> Green Woolen Vest (85) / Heavy Woolen Cloak", crafts = 26, tip = "Uses the Bolts of Woolen Cloth ALREADY in your bags — zero extra Wool Cloth! Craft 1x Pearl-clasped Cloak (90) if it's an upgrade, and vendor/disenchant extra capes & vests for silver back!",
+              { name = "Woolen Cape (70-80) -> Green Woolen Vest (80-85)", crafts = 18, tip = "Uses Bolts of Woolen Cloth ALREADY in your bags — both stay orange/yellow through 85!",
                 mats = {
                     { itemId = 2997, name = "Bolt of Woolen Cloth", perCraft = 2 },
                     { itemId = 2321, name = "Fine Thread", perCraft = 2, vendorCost = 100 },
                 } },
           } },
 
-        { kind = "bracket", fromSkill = 105, toSkill = 125, charLvl = { 18, 24 },
-          headerNote = "|cSLG_WARN_105-125 (WOOL CRAFTS — CASTER GEAR UPGRADES!):|r",
-          milestone = "EQUIP 1x Double-stitched Woolen Shoulders (Skill 110, L17: +4 Sta, +4 SP) & Spidersilk Boots (125, L20: +4 Int, +4 Sta, +7 Spi) — or Woolen Bags (8-slot) for bag space!",
+        { kind = "bracket", fromSkill = 85, toSkill = 125, charLvl = { 18, 24 },
+          headerNote = "|cSLG_WARN_85-125 (ORANGE WOOL CRAFTS & EARLY SILK BOLTS!):|r",
+          milestone = "Pearl-clasped Cloak (yel 95) -> Heavy Woolen Cloak (yel 105) -> EQUIP Double-stitched Woolen Shoulders (yel 110, +4 Sta/+4 SP) & Spidersilk Boots (trainable at trainer!)!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Greater Adept's Robe", skill = 115, itemId = 6275, npc = "Micha Yance", zone = "Hillsbrad Foothills", x = 49.0, y = 55.1, limited = true, note = "+4 Int/+4 Spi" },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Greater Adept's Robe", skill = 115, itemId = 6275, npc = "Borya", zone = "Orgrimmar", x = 63.0, y = 51.2, limited = true, note = "+4 Int/+4 Spi" },
-              { kind = "vendor", name = "Pattern: Stylish Blue Shirt", skill = 120, itemId = 6390, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
-              { kind = "drop", name = "Pattern: Spidersilk Boots", skill = 125, itemId = 4349, source = "World Drop / AH Watch", note = "BiS L20 caster boots!" },
-              { kind = "drop", name = "Pattern: Phoenix Gloves / Pants", skill = 125, itemId = 4348, source = "World Drop L18-28", note = "+9 Fire SP" },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Greater Adept's Robe", skill = 90, itemId = 6275, npc = "Micha Yance", zone = "Hillsbrad Foothills", x = 49.0, y = 55.1, limited = true, note = "+4 Int/+4 Spi" },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Greater Adept's Robe", skill = 90, itemId = 6275, npc = "Borya", zone = "Orgrimmar", x = 63.0, y = 51.2, limited = true, note = "+4 Int/+4 Spi" },
+              { kind = "vendor", name = "Pattern: Stylish Blue Shirt", skill = 95, itemId = 6390, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
+              { kind = "drop", name = "Pattern: Phoenix Gloves / Pants", skill = 100, itemId = 4348, source = "World Drop L18-28", note = "+9 Fire SP" },
+          },
+          farm = {
+              Alliance = {
+                  { zone = "Wetlands", x = 47.5, y = 46.5, radius = 55, short = "Dragonmaw Orcs", note = "Dragonmaw Orcs (L22-26 melee) — drops both Wool & early Silk + silver!" },
+                  { zone = "Wetlands", x = 61.6, y = 73.0, radius = 55, short = "Mosshide Gnolls", note = "Mosshide Gnolls (L20-22 melee) — fast Wool Cloth + AoE XP!" },
+                  { zone = "Duskwood", x = 18.0, y = 42.0, radius = 55, short = "Raven Hill", note = "Raven Hill Undead & Worgen (L24-29) — steady Silk + Wool!" },
+                  { zone = "Duskwood", x = 22.0, y = 70.7, radius = 55, short = "Defias/Worgen", note = "Defias Night Runners & Nightbane Worgen (L20-23) — fast Wool!" },
+                  { zone = "Thousand Needles", x = 32.0, y = 36.0, radius = 55, short = "Galak Centaur", note = "Galak Centaur & Grimtotem (L25-30, Kalimdor) — steady Silk!" },
+              },
+              Horde = {
+                  { zone = "Hillsbrad Foothills", x = 78.7, y = 43.5, radius = 55, short = "Durnholde", note = "Durnholde Keep Syndicate (L24-28 melee) — drops Wool & Silk!" },
+                  { zone = "The Barrens", x = 44.5, y = 80.5, radius = 55, short = "Bristlebacks", note = "Southern Barrens Bristleback Quilboars (L18-22) — fast Wool!" },
+                  { zone = "Thousand Needles", x = 32.0, y = 36.0, radius = 55, short = "Galak Centaur", note = "Galak Centaur camps (L25-30, Kalimdor) — fast Silk!" },
+                  { zone = "Stonetalon Mountains", x = 64.0, y = 56.0, radius = 55, short = "Venture Co.", note = "Windshear Crag Venture Co. (L19-23, Kalimdor) — Wool + early Silk!" },
+              },
           },
           options = {
-              { name = "Double-stitched Woolen Shoulders (110) / Gray Woolen Shirt", crafts = 24, tip = "EQUIP 1x Double-stitched Woolen Shoulders (Skill 110, L17: +4 Sta, +4 SP — fills empty Shoulders!) & optional Spidersilk Boots (Skill 125, L20: +4 Int, +4 Sta, +7 Spi)! Disenchant extras for Strange Dust & Essences.",
+              { name = "Pearl-clasped Cloak (85-95) -> Heavy Woolen Cloak (95-105) -> Double-stitched Woolen Shoulders (105-125)", crafts = 44, tip = "100% orange/yellow on WoW Forever! Equip 1x Double-stitched Woolen Shoulders (+4 Sta, +4 SP) & Reinforced Woolen Shoulders (120) — Spidersilk Boots are trainable at the trainer too!",
                 mats = {
                     { itemId = 2997, name = "Bolt of Woolen Cloth", perCraft = 3 },
                     { itemId = 2321, name = "Fine Thread", perCraft = 2, vendorCost = 100 },
                 } },
-              { name = "Woolen Bag (8-slot)", crafts = 24,
-                mats = {
-                    { itemId = 2997, name = "Bolt of Woolen Cloth", perCraft = 3 },
-                    { itemId = 2321, name = "Fine Thread", perCraft = 1, vendorCost = 100 },
-                } },
+              { name = "Bolt of Silk Cloth (100-120) -> Reinforced Woolen Shoulders (120-125)", crafts = 30, tip = "Bolt of Silk Cloth turns yellow at 110 and grey at 120 on WoW Forever — weave Silk early if you already have Silk Cloth!",
+                produces = { itemId = 4305, perCraft = 1 },
+                mats = { { itemId = 4306, name = "Silk Cloth", perCraft = 4 } } },
           } },
 
         { kind = "step", faction = "Alliance",
@@ -201,13 +225,14 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Tailoring", maxRank = 225, text = "Train Expert Tailoring" } },
         } },
 
-        { kind = "bracket", fromSkill = 125, toSkill = 145, charLvl = { 23, 30 },
-          headerNote = "|cSLG_WARN_125-145 (SILK BOLTS OR GEAR FROM BOLTS!):|r",
-          milestone = "Azure Silk Pants (140, L23: +6 Int, +10 Frost SP), Azure Silk Hood (145, L24: +8 Int), & Azure Silk Vest (150, L25: +9 Int, +7 Frost SP) = +345 Mana & +17 Frost SP!",
+        { kind = "bracket", fromSkill = 125, toSkill = 150, charLvl = { 23, 30 },
+          headerNote = "|cSLG_WARN_125-150 (AZURE SILK SET & MAGEWEAVE BOLTS!):|r",
+          milestone = "EQUIP trainer-learned Spidersilk Boots (yel 125), Azure Silk Pants (yel 135, +10 Frost SP), Azure Silk Hood (yel 130, +8 Int), & Azure Silk Vest (yel 145, +7 Frost SP)!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Azure Silk Cloak", skill = 175, itemId = 7088, npc = "Neal Allen", zone = "Wetlands", x = 10.7, y = 56.8, limited = true, note = "grab right in Menethil!" },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Azure Silk Cloak", skill = 175, itemId = 7088, npc = "Jun'ha", zone = "Arathi Highlands", x = 72.7, y = 36.5, limited = true },
-              { kind = "drop", name = "Pattern: Gloves of Meditation", skill = 140, itemId = 4351, source = "World Drop L22-32", note = "+7 Spi" },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Enchanter's Cowl", skill = 130, itemId = 14630, npc = "Dalria", zone = "Ashenvale", x = 35.1, y = 52.1, limited = true, note = "+8 Int/+9 Spi" },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Enchanter's Cowl", skill = 130, itemId = 14630, npc = "Millie Gregorian", zone = "Undercity", x = 70.6, y = 30.1, limited = true, note = "+8 Int/+9 Spi" },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Azure Silk Cloak", skill = 140, itemId = 7089, npc = "Neal Allen", zone = "Wetlands", x = 10.7, y = 56.8, limited = true, note = "grab right in Menethil!" },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Azure Silk Cloak", skill = 140, itemId = 7089, npc = "Jun'ha", zone = "Arathi Highlands", x = 72.7, y = 36.5, limited = true },
           },
           farm = {
               Alliance = {
@@ -226,61 +251,65 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           options = {
-              { name = "Bolt of Silk Cloth", crafts = 35, tip = "Turn raw Silk Cloth into Bolts (or craft Azure Silk Pants / Reinforced Woolen Shoulders directly if you already have Bolts!).",
-                produces = { itemId = 4305, perCraft = 1 },
-                mats = { { itemId = 4306, name = "Silk Cloth", perCraft = 4 } } },
-              { name = "Reinforced Woolen Shoulders (120) -> Azure Silk Pants (140)", crafts = 24, tip = "Uses Bolts of Silk Cloth ALREADY in your bags! Equip 1x Azure Silk Pants at 140 (+6 Int, +10 Frost SP)!",
+              { name = "Azure Silk Hood / Pants (125-140) -> Azure Silk Vest / Formal White Shirt (140-150)", crafts = 28, tip = "All trainer-learned on WoW Forever! Equip Azure Silk Pants (+10 Frost SP), Hood (+8 Int), & Vest (+7 Frost SP), and weave Silk Cloth into Bolts as needed!",
                 mats = {
                     { itemId = 4305, name = "Bolt of Silk Cloth", perCraft = 3 },
                     { itemId = 2321, name = "Fine Thread", perCraft = 2, vendorCost = 100 },
                 } },
-          } },
-
-        { kind = "bracket", fromSkill = 145, toSkill = 185, charLvl = { 25, 35 },
-          headerNote = "|cSLG_WARN_145-185 (SILK CRAFTS — MASSIVE FROST MAGE AZURE SILK SET + 150 LEGACY!):|r",
-          milestone = "EQUIP Azure Silk Pants (140, +10 Frost SP), Azure Silk Hood (145, +8 Int) & Azure Silk Vest (150, +9 Int, +7 Frost SP) — all straight from the trainer!",
-          recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Enchanter's Cowl", skill = 165, itemId = 14630, npc = "Dalria", zone = "Ashenvale", x = 35.1, y = 52.1, limited = true, note = "+8 Int/+9 Spi" },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Enchanter's Cowl", skill = 165, itemId = 14630, npc = "Millie Gregorian", zone = "Undercity", x = 70.6, y = 30.1, limited = true, note = "+8 Int/+9 Spi" },
-              { kind = "vendor", name = "Pattern: Crimson Silk Shoulders", skill = 190, itemId = 7087, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
-              { kind = "drop", name = "Pattern: Robe of Power", skill = 190, itemId = 7092, source = "World Drop / AH Watch", note = "+14 SP L33 chest!" },
-          },
-          options = {
-              { name = "Azure Silk Hood -> Silk Headband -> Formal White Shirt", crafts = 45, tip = "CASTER GEAR SPIKE (ALL TRAINER!): Craft & EQUIP 1x Azure Silk Pants (140, L23: +6 Int, +10 Frost SP), Azure Silk Hood (145, L24: +8 Int — fills empty Head!), and Azure Silk Vest (150, L25: +9 Int, +7 Frost SP) = +345 Mana & +17 Frost SP! Disenchant extra Hoods/Headbands for Soul Dust.",
-                mats = {
-                    { itemId = 4305, name = "Bolt of Silk Cloth", perCraft = 3 },
-                    { itemId = 2321, name = "Fine Thread", perCraft = 2, vendorCost = 100 },
-                } },
-              { name = "Small Silk Pack (10-slot)", crafts = 45,
-                mats = {
-                    { itemId = 4305, name = "Bolt of Silk Cloth", perCraft = 3 },
-                    { itemId = 4234, name = "Heavy Leather", perCraft = 2 },
-                    { itemId = 2321, name = "Fine Thread", perCraft = 3, vendorCost = 100 },
-                } },
-          } },
-
-        { kind = "bracket", fromSkill = 185, toSkill = 205, charLvl = { 35, 42 },
-          headerNote = "|cSLG_WARN_185-205 (MAGEWEAVE BOLTS OR SILK GEAR!):|r",
-          milestone = "Dreamweave Gloves (225, L40: +4 Int, +18 SP), Dreamweave Vest (225, L40: +9 Int, +18 SP) & Dreamweave Circlet (250, L45: +12 Int, +21 SP)!",
-          recipes = {
-              { kind = "vendor", name = "Pattern: Crimson Silk Robe", skill = 215, itemId = 7084, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
-              { kind = "drop", name = "Pattern: Red Mageweave Vest / Pants", skill = 215, itemId = 10301, source = "World Drop L38-48", note = "great skill-up + DE!" },
-          },
-          farm = {
-              { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, short = "Wastewanders", note = "Wastewander Bandits (L40-44 melee) — fast Mageweave + gold (or Zul'Farrak AoE!)!" },
-              { zone = "Badlands", x = 42.0, y = 26.0, radius = 55, short = "Shadowforge", note = "Angor Fortress Shadowforge Dwarves (L38-42, EK) — dense Mageweave!" },
-              { zone = "Feralas", x = 72.0, y = 56.0, radius = 55, short = "Woodpaw Gnolls", note = "Woodpaw Gnolls (L41-45, Kalimdor) — pure melee Mageweave!" },
-              { zone = "The Hinterlands", x = 62.0, y = 65.0, radius = 55, short = "Witherbark Trolls", note = "Witherbark / Vilebranch Trolls (L43-48, EK)!" },
-              { zone = "Swamp of Sorrows", x = 48.0, y = 38.0, radius = 55, short = "Lost Ones", note = "Lost One camps (L38-42, EK) — steady Mageweave!" },
-          },
-          options = {
-              { name = "Bolt of Mageweave", crafts = 30, tip = "Turn raw Mageweave into Bolts (or craft Crimson Silk Vest/Pantaloons if you still have leftover Silk Bolts!).",
+              { name = "Bolt of Mageweave (135-150)", crafts = 22, tip = "Bolt of Mageweave turns yellow at 145 and grey at 150 on WoW Forever — weave Mageweave Bolts early and save them for 185-215!",
                 produces = { itemId = 4339, perCraft = 1 },
                 mats = { { itemId = 4338, name = "Mageweave Cloth", perCraft = 5 } } },
-              { name = "Crimson Silk Vest (185) -> Crimson Silk Pantaloons (195)", crafts = 24, tip = "Uses leftover Bolts of Silk Cloth ALREADY in your bags — no Mageweave needed yet!",
+          } },
+
+        { kind = "bracket", fromSkill = 150, toSkill = 205, charLvl = { 28, 40 },
+          headerNote = "|cSLG_WARN_150-205 (CRIMSON SILK -> BLACK MAGEWEAVE & DREAMWEAVE!):|r",
+          milestone = "EQUIP trainer-learned Robe of Power & Dreamweave Gloves/Vest (yel 205, +18 SP each!)!",
+          recipes = {
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Tuxedo Jacket", skill = 140, itemId = 10326, npc = "Outfitter Eric", zone = "Ironforge", x = 43.2, y = 29.3, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Tuxedo Jacket", skill = 140, itemId = 10326, npc = "Millie Gregorian", zone = "Undercity", x = 70.6, y = 30.1, limited = true },
+              { kind = "vendor", name = "Pattern: Crimson Silk Shoulders", skill = 155, itemId = 7084, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
+              { kind = "vendor", name = "Pattern: Crimson Silk Robe", skill = 170, itemId = 7088, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
+              { kind = "drop", name = "Pattern: Red Mageweave Vest", skill = 180, itemId = 10300, source = "World Drop L35-45", note = "great skill-up + DE!" },
+          },
+          farm = {
+              { zone = "Arathi Highlands", x = 26.0, y = 62.0, radius = 55, short = "Stromgarde", note = "Stromgarde Syndicate (L31-36) — dense Silk + early Mageweave (or SM Library/Armory!)!" },
+              { zone = "Stranglethorn Vale", x = 35.0, y = 24.0, radius = 55, short = "Kurzen/Trolls", note = "Kurzen Rebels & Bloodscalp Trolls (L30-35) — fast Silk!" },
+              { zone = "Badlands", x = 42.0, y = 26.0, radius = 55, short = "Shadowforge", note = "Angor Fortress Shadowforge Dwarves (L38-42, EK) — Silk + Mageweave!" },
+              { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, short = "Wastewanders", note = "Wastewander Bandits (L40-44 melee) — fast Mageweave + gold (or Zul'Farrak AoE!)!" },
+              { zone = "Desolace", x = 71.0, y = 75.1, radius = 55, short = "Centaur", note = "Magram / Gelkis Centaur (L32-36, Kalimdor) — Silk + early Mageweave!" },
+              { zone = "Feralas", x = 72.0, y = 56.0, radius = 55, short = "Woodpaw Gnolls", note = "Woodpaw Gnolls (L41-45, Kalimdor) — pure melee Mageweave!" },
+          },
+          options = {
+              { name = "Crimson Silk Belt (150-165) -> Crimson Silk Vest (165-180) -> Black Mageweave Vest/Leggings (180-205)", crafts = 60, tip = "100% trainer orange/yellow on WoW Forever! Crimson Silk Belt (yel 160), Vest (yel 170), Black Mageweave Vest/Leggings (yel 185), Black Mageweave Gloves (yel 195), & Dreamweave Gloves/Vest (yel 205)!",
                 mats = {
-                    { itemId = 4305, name = "Bolt of Silk Cloth", perCraft = 4 },
-                    { itemId = 2321, name = "Fine Thread", perCraft = 2, vendorCost = 100 },
+                    { itemId = 4305, name = "Bolt of Silk Cloth", perCraft = 3 },
+                    { itemId = 4291, name = "Silken Thread", perCraft = 2, vendorCost = 500 },
+                } },
+              { name = "Small Silk Pack (150-165) -> Black Silk Pack (165-190) -> Mageweave Bag (190-205)", crafts = 55, tip = "Useful bags that sell back on AH — Small Silk Pack (grey 175) -> Black Silk Pack (grey 200) -> Mageweave Bag (yel 205, grey 235)!",
+                mats = {
+                    { itemId = 4339, name = "Bolt of Mageweave", perCraft = 4 },
+                    { itemId = 4291, name = "Silken Thread", perCraft = 2, vendorCost = 500 },
+                } },
+          } },
+
+        { kind = "bracket", fromSkill = 205, toSkill = 215, charLvl = { 38, 46 },
+          headerNote = "|cSLG_WARN_205-215 (RUNECLOTH BOLTS OR DREAMWEAVE / MAGEWEAVE BAGS!):|r",
+          milestone = "Bolt of Runecloth turns grey at 215 on WoW Forever — weave your Runecloth into Bolts right here and save them for 215-300!",
+          farm = {
+              { zone = "Western Plaguelands", x = 50.5, y = 78.5, radius = 60, short = "Sorrow Hill", note = "Sorrow Hill Undead (L51-55, EK) — fast Runecloth + gold!" },
+              { zone = "Felwood", x = 40.0, y = 56.0, radius = 55, short = "Jadefire Satyrs", note = "Jadefire Satyrs (L50-55, Kalimdor) — Runecloth + Felcloth!" },
+              { zone = "The Hinterlands", x = 62.0, y = 65.0, radius = 55, short = "Vilebranch Trolls", note = "Vilebranch Trolls (L45-50, EK) — Mageweave + early Runecloth!" },
+              { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, short = "Wastewanders", note = "Wastewander Bandits (L40-44 melee) — fast Mageweave (or Zul'Farrak AoE!)!" },
+              { zone = "Feralas", x = 72.0, y = 56.0, radius = 55, short = "Woodpaw Gnolls", note = "Woodpaw Gnolls (L41-45, Kalimdor) — pure melee Mageweave!" },
+          },
+          options = {
+              { name = "Bolt of Runecloth (205-215)", crafts = 18, tip = "Bolt of Runecloth turns yellow at 210 and grey at 215 on WoW Forever — save every Bolt for 215-300!",
+                produces = { itemId = 14048, perCraft = 1 },
+                mats = { { itemId = 14047, name = "Runecloth", perCraft = 5 } } },
+              { name = "Black Mageweave Headband / Dreamweave Gloves & Vest / Mageweave Bag", crafts = 14, tip = "All yellow at 205 (grey 235) — uses Mageweave Bolts ALREADY in your bags!",
+                mats = {
+                    { itemId = 4339, name = "Bolt of Mageweave", perCraft = 3 },
+                    { itemId = 4291, name = "Silken Thread", perCraft = 2, vendorCost = 500 },
                 } },
           } },
 
@@ -297,30 +326,9 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Tailoring", maxRank = 300, text = "Train Artisan Tailoring (cap 300)" } },
         } },
 
-        { kind = "bracket", fromSkill = 205, toSkill = 250, charLvl = { 38, 48 },
-          headerNote = "|cSLG_WARN_205-250 (MAGEWEAVE CRAFTS — DREAMWEAVE L40-45 BiS!):|r",
-          milestone = "EQUIP Dreamweave Gloves (225, +18 SP), Dreamweave Vest (225, +18 SP) & Dreamweave Circlet (250, +21 SP) — massive L40-45 caster power spike!",
-          recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Tuxedo Jacket / Pants", skill = 245, itemId = 10326, npc = "Outfitter Eric", zone = "Ironforge", x = 43.2, y = 29.3, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Tuxedo Jacket / Pants", skill = 245, itemId = 10326, npc = "Millie Gregorian", zone = "Undercity", x = 70.6, y = 30.1, limited = true },
-              { kind = "drop", name = "Pattern: Cindercloth Robe / Boots", skill = 245, itemId = 14466, source = "Searing Gorge / BRD Drops", note = "+27 Fire SP" },
-          },
-          options = {
-              { name = "Crimson Silk Vest -> Black Mageweave Leggings -> Gloves/Headband", crafts = 52, tip = "CASTER GEAR SPIKE: Craft & EQUIP Dreamweave Gloves (225, L40: +4 Int, +18 SP), Dreamweave Vest (225, L40: +9 Int, +14 Spi, +18 SP) & Dreamweave Circlet (250, L45: +12 Int, +21 SP)! Disenchant Black Mageweave extras for Vision Dust.",
-                mats = {
-                    { itemId = 4339, name = "Bolt of Mageweave", perCraft = 3 },
-                    { itemId = 4291, name = "Silken Thread", perCraft = 3, vendorCost = 500 },
-                } },
-              { name = "Mageweave Bag (12-slot)", crafts = 52, tip = "Easy to sell back on AH to recoup cost!",
-                mats = {
-                    { itemId = 4339, name = "Bolt of Mageweave", perCraft = 4 },
-                    { itemId = 4291, name = "Silken Thread", perCraft = 2, vendorCost = 500 },
-                } },
-          } },
-
-        { kind = "bracket", fromSkill = 250, toSkill = 265, charLvl = { 48, 55 },
-          headerNote = "|cSLG_WARN_250-265 (RUNECLOTH BOLTS OR RUNECLOTH BELT!):|r",
-          milestone = "Runecloth Bags (14-slot, Skill 260) & Robe of the Archmage / Felcloth pre-BiS at 300!",
+        { kind = "bracket", fromSkill = 215, toSkill = 265, charLvl = { 44, 54 },
+          headerNote = "|cSLG_WARN_215-265 (DREAMWEAVE CIRCLET & RUNECLOTH BELT / BAG / GLOVES!):|r",
+          milestone = "EQUIP Dreamweave Circlet (yel 220, +21 SP) & craft Runecloth Bag (14-slot, sk 215) -> Runecloth Gloves (yel 245) -> Runecloth Boots (yel 250)!",
           farm = {
               { zone = "Western Plaguelands", x = 50.5, y = 78.5, radius = 60, short = "Sorrow Hill", note = "Sorrow Hill Undead / Scarlet Crusade (L51-56, EK) — fast Runecloth + gold!" },
               { zone = "Azshara", x = 54.0, y = 28.0, radius = 55, short = "Blood Elves", note = "Legash / Blood Elf camps (L52-55, Kalimdor) — great Runecloth!" },
@@ -328,34 +336,46 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Eastern Plaguelands", x = 75.1, y = 71.5, radius = 55, short = "Tyr's Hand", note = "Tyr's Hand / Corin's Crossing (L55-60, EK)!" },
               { zone = "Felwood", x = 40.0, y = 56.0, radius = 55, short = "Jadefire Satyrs", note = "Jadefire Satyrs (L50-55, Kalimdor) — Runecloth + Felcloth!" },
           },
+          recipes = {
+              { kind = "vendor", name = "Pattern: Runecloth Bag", skill = 215, itemId = 14468, npc = "Qia", zone = "Winterspring", x = 61.2, y = 37.2, limited = true },
+              { kind = "vendor", name = "Pattern: Mooncloth", skill = 230, itemId = 14526, npc = "Qia", zone = "Winterspring", x = 61.2, y = 37.2, note = "4-day gold cooldown!" },
+              { kind = "drop", name = "Pattern: Cindercloth Vest / Pants", skill = 215, itemId = 14471, source = "Searing Gorge / BRD Drops", note = "+27 Fire SP" },
+          },
           options = {
-              { name = "Bolt of Runecloth", crafts = 30, tip = "Turn raw Runecloth into Bolts (or craft Runecloth Belt directly if you already have Runecloth Bolts!).",
-                produces = { itemId = 14048, perCraft = 1 },
-                mats = { { itemId = 14047, name = "Runecloth", perCraft = 5 } } },
-              { name = "Runecloth Belt (255)", crafts = 18, tip = "Uses Bolts of Runecloth ALREADY in your bags — disenchant extras for Illusion Dust!",
+              { name = "Runecloth Belt (215-235) -> Runecloth Gloves (235-250) -> Runecloth Boots (250-265)", crafts = 55, tip = "All orange/yellow on WoW Forever (Belt yel 225, Gloves yel 245, Boots yel 250)! Disenchant extras for Illusion Dust.",
                 mats = {
                     { itemId = 14048, name = "Bolt of Runecloth", perCraft = 3 },
                     { itemId = 14341, name = "Rune Thread", perCraft = 1, vendorCost = 5000 },
                 } },
+              { name = "Runecloth Bag (215-245, 14-slot) -> Runecloth Boots (245-265)", crafts = 55, tip = "Runecloth Bag (Qia in Everlook, sk 215, grey 260 on Forever) sells back well on AH!",
+                mats = {
+                    { itemId = 14048, name = "Bolt of Runecloth", perCraft = 5 },
+                    { itemId = 8170,  name = "Rugged Leather", perCraft = 2 },
+                    { itemId = 14341, name = "Rune Thread", perCraft = 1, vendorCost = 5000 },
+                } },
           } },
 
-        { kind = "bracket", fromSkill = 265, toSkill = 300, charLvl = { 52, 60 },
-          headerNote = "|cSLG_WARN_265-300 (FINAL PUSH — PATTERN: RUNECLOTH BAG/GLOVES AT QIA IN EVERLOOK!):|r",
-          milestone = "Runecloth Bag (14-slot), Felcloth Gloves (+33 Shadow SP), & Robe of the Archmage (Mage pre-BiS!)",
+        { kind = "bracket", fromSkill = 265, toSkill = 300, charLvl = { 54, 60 },
+          headerNote = "|cSLG_WARN_265-300 (FINAL PUSH — RUNECLOTH SHOULDERS, MOONCLOTH & PRE-BiS!):|r",
+          milestone = "Runecloth Shoulders (yel 275, grey 305), Mooncloth Bag (sk 255, yel 270), Felcloth Gloves (+33 Shadow SP), & Robe of the Archmage!",
+          farm = {
+              { zone = "Western Plaguelands", x = 50.5, y = 78.5, radius = 60, short = "Sorrow Hill", note = "Sorrow Hill Undead / Scarlet Crusade (L51-56, EK) — fast Runecloth + gold!" },
+              { zone = "Eastern Plaguelands", x = 75.1, y = 71.5, radius = 55, short = "Tyr's Hand", note = "Tyr's Hand / Corin's Crossing (L55-60, EK) — rich Runecloth + gold!" },
+              { zone = "Winterspring", x = 64.0, y = 40.0, radius = 55, short = "Winterfall", note = "Winterfall Furbolgs (L55-59, Kalimdor) — Runecloth + Firewater!" },
+              { zone = "Azshara", x = 54.0, y = 28.0, radius = 55, short = "Blood Elves", note = "Legash / Blood Elf camps (L52-55, Kalimdor) — great Runecloth!" },
+              { zone = "Felwood", x = 40.0, y = 56.0, radius = 55, short = "Jadefire Satyrs", note = "Jadefire Satyrs (L50-55, Kalimdor) — Runecloth + Felcloth!" },
+          },
           recipes = {
-              { kind = "vendor", name = "Pattern: Runecloth Bag & Gloves", skill = 260, itemId = 14468, npc = "Qia", zone = "Winterspring", x = 61.2, y = 37.2, limited = true },
-              { kind = "vendor", name = "Pattern: Mooncloth", skill = 250, itemId = 14526, npc = "Qia", zone = "Winterspring", x = 61.2, y = 37.2, note = "4-day gold cooldown!" },
-              { kind = "drop", name = "Pattern: Robe of the Archmage", skill = 300, itemId = 14512, source = "Firebrand Pyromancer (LBRS)", note = "Mage pre-BiS!" },
-              { kind = "drop", name = "Pattern: Mooncloth Bag", skill = 300, itemId = 14510, source = "World Drop L55-60", note = "16-slot bag!" },
+              { kind = "drop", name = "Pattern: Mooncloth Bag", skill = 255, itemId = 14499, source = "World Drop L52-60", note = "16-slot bag!" },
+              { kind = "drop", name = "Pattern: Robe of the Archmage", skill = 295, itemId = 14513, source = "Firebrand Pyromancer (LBRS)", note = "Mage pre-BiS!" },
           },
           options = {
-              { name = "Runecloth Belt -> Runecloth Gloves -> Runecloth Headband", crafts = 42, tip = "Belt (265-275), Gloves (275-285, Pattern at Qia in Everlook 61.2, 37.2), Headband (285-300). Disenchant extras for Illusion Dust!",
-                vendor = { npc = "Qia", zone = "Winterspring", x = 61.2, y = 37.2, note = "Pattern: Runecloth Bag & Gloves (limited supply)" },
+              { name = "Runecloth Headband (265-275) -> Runecloth Shoulders (275-295) -> Mooncloth Boots / Felcloth Gloves (295-300)", crafts = 42, tip = "Runecloth Shoulders stay yellow to 275 & green to 305 on WoW Forever — finish 295-300 on orange Mooncloth Boots/Vest or Felcloth Gloves!",
                 mats = {
                     { itemId = 14048, name = "Bolt of Runecloth", perCraft = 4 },
                     { itemId = 14341, name = "Rune Thread", perCraft = 1, vendorCost = 5000 },
                 } },
-              { name = "Runecloth Bag (14-slot)", crafts = 42, tip = "Requires Rugged Leather — sells well on AH!",
+              { name = "Mooncloth (265-285) / Mooncloth Bag (265-295) -> Mooncloth Boots (295-300)", crafts = 38, tip = "Mooncloth & Mooncloth Bag stay yellow/green all the way to 300 on Forever!",
                 mats = {
                     { itemId = 14048, name = "Bolt of Runecloth", perCraft = 5 },
                     { itemId = 8170,  name = "Rugged Leather", perCraft = 2 },
@@ -405,15 +425,15 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_1-75 (APPRENTICE — DISENCHANT GREENS TO 50 FOR FREE!):|r",
           milestone = "Lesser Magic Wand (Skill 10, L5 BiS caster wand!), {spell:7418|Enchant Bracer - Inferior Stamina} (+2 Sta), & {spell:7443|Enchant Chest - Minor Intellect} (+2 Int)!",
           recipes = {
-              { kind = "drop", name = "Formula: Enchant Chest - Minor Absorption", skill = 40, itemId = 6342, source = "World Drop L5-18" },
+              { kind = "drop", name = "Formula: Enchant Chest - Minor Intellect", skill = 20, itemId = 6342, source = "World Drop L5-18" },
               { kind = "drop", name = "Formula: Enchant Bracer - Minor Spirit", skill = 60, itemId = 6344, source = "World Drop L10-20" },
           },
           options = {
-              { name = "{spell:7418|Enchant Bracer - Inferior Stamina}", crafts = 78, tip = "Re-enchant the same white bracer over and over using Strange Dust! Train Journeyman at 50.",
+              { name = "{spell:7418|Enchant Bracer - Minor Health} (1-20) -> {spell:7420|Enchant Chest - Minor Health} (20-75)", crafts = 78, tip = "Bracer - Minor Health turns grey at 25 on Forever — switch to Chest - Minor Health (1x Strange Dust, orange straight to 70, yellow to 75)!",
                 mats = { { itemId = 10940, name = "Strange Dust", perCraft = 1 } } },
-              { name = "Lesser Magic Wand (10-50) / {spell:7443|Enchant Chest - Minor Intellect} (20)", crafts = 40, tip = "Trainer recipes! Uses Lesser Magic Essences ALREADY in your bags from disenchanting — craft 1x Lesser Magic Wand at 10 for casters!",
+              { name = "Lesser Magic Wand (10-75) / {spell:7443|Enchant Chest - Minor Mana} (20-75)", crafts = 40, tip = "Lesser Magic Wand stays orange straight to 75 on Forever — great for using Lesser Magic Essences from disenchanting!",
                 mats = { { itemId = 10938, name = "Lesser Magic Essence", perCraft = 1 } } },
-              { name = "{spell:7420|Enchant Chest - Inferior Stamina}", crafts = 78,
+              { name = "{spell:7420|Enchant Chest - Minor Health} (20-75)", crafts = 78,
                 mats = { { itemId = 10940, name = "Strange Dust", perCraft = 1 } } },
           } },
 
@@ -446,9 +466,7 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_75-110 (JOURNEYMAN — CRAFT RUNED SILVER ROD AT 100!):|r",
           milestone = "Greater Magic Wand (Skill 70, L13 BiS!), Runed Silver Rod at 100, & {spell:7748|Enchant Chest - Lesser Stamina} (+3 Sta)!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Formula: Enchant Bracer - Minor Agility", skill = 80, itemId = 6349, npc = "Dalria", zone = "Ashenvale", x = 35.1, y = 52.1, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Formula: Enchant Bracer - Minor Agility", skill = 80, itemId = 6349, npc = "Kulwia", zone = "Stonetalon Mountains", x = 45.4, y = 59.4, limited = true },
-              { kind = "drop", name = "Formula: Enchant Chest - Minor Intellect (+3 Int)", skill = 80, itemId = 6346, source = "World Drop L12-22", note = "+3 Int on Forever!" },
+              { kind = "drop", name = "Formula: Enchant Chest - Lesser Intellect", skill = 80, itemId = 6346, source = "World Drop L12-22" },
           },
           options = {
               { name = "{spell:7457|Enchant Bracer - Minor Stamina} (75-90) -> {spell:7782|Enchant Bracer - Minor Strength} (80-110)", crafts = 40, tip = "100% trainer Strange Dust path — avoids expensive Essences!",
@@ -469,10 +487,8 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_110-135 (JOURNEYMAN -> EXPERT — REQUIRES RUNED SILVER ROD!):|r",
           milestone = "{spell:7857|Enchant Chest - Stamina} (+4 Sta on Forever!), {spell:13380|Enchant Shield - Minor Spirit}, & {spell:7863|Enchant Boots - Minor Stamina} (125) — all from trainer!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Formula: Enchant Shield - Minor Stamina", skill = 105, itemId = 6377, npc = "Mythrin'dir", zone = "Darnassus", x = 60.7, y = 19.3, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Formula: Enchant Shield - Minor Stamina", skill = 105, itemId = 6377, npc = "Daniel Bartlett", zone = "Undercity", x = 64.2, y = 37.5, limited = true },
               { kind = "drop", name = "Formula: Enchant Cloak - Minor Agility", skill = 110, itemId = 11039, source = "World Drop L18-28", note = "1x Lesser Astral!" },
-              { kind = "drop", name = "Formula: Enchant Boots - Minor Agility", skill = 125, itemId = 6375, source = "World Drop L18-28" },
+              { kind = "drop", name = "Formula: Enchant Boots - Minor Agility", skill = 125, itemId = 6377, source = "World Drop L18-28" },
           },
           options = {
               { name = "{spell:13380|Enchant Shield - Minor Spirit} (105-125) -> {spell:7863|Enchant Boots - Minor Stamina} (125-135)", crafts = 30, tip = "100% trainer Dust + Lesser Magic Essence path — no Astral Essences needed!",
@@ -508,14 +524,14 @@ SLG.Professions:RegisterDynamicGuide({
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Formula: Enchant Bracer - Lesser Strength", skill = 140, itemId = 11101, npc = "Dalria", zone = "Ashenvale", x = 35.1, y = 52.1, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Formula: Enchant Bracer - Lesser Strength", skill = 140, itemId = 11101, npc = "Kulwia", zone = "Stonetalon Mountains", x = 45.4, y = 59.4, limited = true },
-              { kind = "drop", name = "Formula: Enchant Weapon - Lesser Beastslayer", skill = 175, itemId = 11150, source = "World Drop L25-35" },
+              { kind = "drop", name = "Formula: Enchant Weapon - Lesser Beastslayer", skill = 175, itemId = 11164, source = "World Drop L25-35" },
           },
           options = {
               { name = "{spell:13501|Enchant Bracer - Lesser Stamina} (130) -> {spell:13640|Enchant Chest - Greater Stamina} (160)", crafts = 35, tip = "100% trainer Soul Dust path (2x Soul Dust -> 3x Soul Dust)!",
                 mats = { { itemId = 11083, name = "Soul Dust", perCraft = 2 } } },
               { name = "{spell:7863|Enchant Boots - Minor Stamina} (125) -> {spell:13501|Enchant Bracer - Lesser Stamina} (130)", crafts = 35,
                 mats = { { itemId = 10940, name = "Strange Dust", perCraft = 8 } } },
-              { name = "{spell:7857|Enchant Chest - Stamina} -> {spell:7859|Enchant Bracer - Lesser Spirit}", crafts = 35,
+              { name = "{spell:7859|Enchant Bracer - Lesser Spirit} (135-150) -> {spell:13501|Enchant Bracer - Lesser Stamina} (150-165)", crafts = 35, tip = "Chest - Stamina turns grey at 160 — switch to Bracer - Lesser Stamina (2x Soul Dust) once Lesser Spirit turns green!",
                 mats = {
                     { itemId = 10998, name = "Lesser Astral Essence", perCraft = 1 },
                     { itemId = 10940, name = "Strange Dust", perCraft = 2 },
@@ -546,11 +562,10 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "bracket", fromSkill = 200, toSkill = 250, charLvl = { 38, 48 },
           headerNote = "|cSLG_WARN_200-250 (VISION DUST BRACKET):|r",
-          milestone = "Enchant Boots - Minor Speed (225, permanent +8% run speed — huge leveling QOL!) & Bracer - Intellect/Strength!",
+          milestone = "Enchant Boots - Minor Speed (trainable at trainer on Forever — permanent +8% run speed!) & Bracer - Intellect/Strength!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Formula: Enchant Bracer - Greater Stamina", skill = 245, itemId = 11223, npc = "Mythrin'dir", zone = "Darnassus", x = 60.7, y = 19.3, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Formula: Enchant Bracer - Greater Stamina", skill = 245, itemId = 11223, npc = "Daniel Bartlett", zone = "Undercity", x = 64.2, y = 37.5, limited = true },
-              { kind = "drop", name = "Formula: Enchant Boots - Minor Speed", skill = 225, itemId = 11164, source = "World Drop / AH Watch", note = "+8% run speed!" },
+              { kind = "vendor", faction = "Alliance", name = "Formula: Enchant Bracer - Greater Stamina", skill = 245, itemId = 11225, npc = "Mythrin'dir", zone = "Darnassus", x = 60.7, y = 19.3, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Formula: Enchant Bracer - Greater Stamina", skill = 245, itemId = 11225, npc = "Daniel Bartlett", zone = "Undercity", x = 64.2, y = 37.5, limited = true },
               { kind = "drop", name = "Formula: Enchant Weapon - Fiery Weapon", skill = 265, itemId = 11207, source = "Pyromancer Loregrain (BRD)", note = "iconic glow!" },
           },
           options = {
@@ -569,15 +584,15 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_250-285 (DREAM DUST BRACKET):|r",
           milestone = "Lesser Mana Oil (250) & Bracer - Greater Intellect / Shield - Greater Stamina!",
           recipes = {
-              { kind = "vendor", name = "Formula: Lesser Mana Oil", skill = 250, itemId = 20753, npc = "Kania", zone = "Silithus", x = 52.0, y = 39.2 },
-              { kind = "drop", name = "Formula: Enchant Gloves - Riding Skill", skill = 250, itemId = 11163, source = "World Drop L45-55", note = "+2% mount speed!" },
+              { kind = "vendor", name = "Formula: Lesser Mana Oil", skill = 250, itemId = 20754, npc = "Kania", zone = "Silithus", x = 52.0, y = 39.2 },
+              { kind = "drop", name = "Formula: Enchant Gloves - Riding Skill", skill = 250, itemId = 11226, source = "World Drop L45-55", note = "+2% mount speed!" },
           },
           options = {
-              { name = "{spell:20020|Enchant Boots - Greater Stamina} (260) / {spell:20008|Enchant Bracer - Greater Intellect}", crafts = 40, tip = "100% trainer Dream Dust path — Dream Dust (~27s) beats Greater Nether Essence (~1g 28s) by ~5x!",
+              { name = "Enchant Bracer - Greater Stamina (245-260) -> {spell:20020|Enchant Boots - Greater Stamina} (260-275) -> Enchant Shield - Greater Stamina (265-285)", crafts = 40, tip = "100% Dream Dust path — stays orange/yellow all the way from 250 to 285!",
                 mats = { { itemId = 11176, name = "Dream Dust", perCraft = 5 } } },
-              { name = "{spell:13858|Enchant Chest - Superior Stamina} (6x Vision Dust)", crafts = 40,
+              { name = "{spell:13858|Enchant Chest - Superior Stamina} (250-265) -> Enchant Shield - Greater Stamina (265-285)", crafts = 40, tip = "Chest - Superior Stamina turns grey at 270 — switch to Shield - Greater Stamina (or Boots - Greater Stamina) at 265!",
                 mats = { { itemId = 11137, name = "Vision Dust", perCraft = 6 } } },
-              { name = "Lesser Mana Oil (3x Dream Dust + 2x Purple Lotus)", crafts = 40, tip = "Formula sold by Kania in Silithus — actually useful & sells on AH!",
+              { name = "Lesser Mana Oil (250-265) -> Enchant Shield - Greater Stamina (265-285)", crafts = 40, tip = "Lesser Mana Oil (Kania in Silithus) turns grey at 270 — craft to 265, then finish 265-285 with Shield - Greater Stamina!",
                 recipeItem = "Formula: Lesser Mana Oil", recipeItemId = 20753, recipeCost = 30000,
                 vendor = { npc = "Kania", zone = "Silithus", x = 52.0, y = 39.2, note = "Cenarion Hold" },
                 mats = {
@@ -592,7 +607,7 @@ SLG.Professions:RegisterDynamicGuide({
           milestone = "Runed Arcanite Rod (290) unlocks all endgame raid & BiS enchants!",
           recipes = {
               { kind = "vendor", name = "Formula: Enchant Cloak - Superior Defense", skill = 285, itemId = 16224, npc = "Lorelae Wintersong", zone = "Moonglade", x = 48.3, y = 40.1 },
-              { kind = "vendor", name = "Formula: Runed Arcanite Rod", skill = 290, itemId = 16221, npc = "Lorelae Wintersong", zone = "Moonglade", x = 48.3, y = 40.1, note = "required for 300 enchants!" },
+              { kind = "vendor", name = "Formula: Runed Arcanite Rod", skill = 290, itemId = 16243, npc = "Lorelae Wintersong", zone = "Moonglade", x = 48.3, y = 40.1, note = "required for 300 enchants!" },
               { kind = "drop", name = "Formula: Enchant Weapon - Crusader", skill = 300, itemId = 16252, source = "Scarlet Spellbinder (WPL)", note = "BiS melee enchant!" },
           },
           options = {
@@ -725,25 +740,25 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "drop", name = "Recipe: Elixir of Minor Agility", skill = 50, itemId = 2553, source = "World Drop L10-20" },
           },
           options = {
-              { name = "Elixir of Wisdom (Mageroyal + Briarthorn)", crafts = 55, tip = "Great leveling elixir (+Int) and avoids overpriced Swiftthistle!",
+              { name = "Elixir of Minor Agility / Swiftness (60-90) -> Elixir of Wisdom (90-110)", crafts = 55, tip = "Elixir of Wisdom unlocks at 90 (stays orange to 120!) — use Minor Agility / Minor Mana / Swiftness Potion from 60 to 90 first!",
                 mats = {
                     { itemId = 785,  name = "Mageroyal", perCraft = 1 },
                     { itemId = 2450, name = "Briarthorn", perCraft = 2 },
                     { itemId = 3371, name = "Empty Vial", perCraft = 1, vendorCost = 5 },
                 } },
-              { name = "Blackmouth Oil (2x Oily Blackmouth)", crafts = 55, tip = "Save Blackmouth Oil for Water Breathing / Free Action Potion!",
+              { name = "Elixir of Minor Agility (60-80) -> Blackmouth Oil (80-100) -> Water Breathing (90-110)", crafts = 55, tip = "Blackmouth Oil unlocks at 80 and turns grey at 110 — save the Oil for Elixir of Water Breathing (90) / Free Action Potion!",
                 produces = { itemId = 6370, perCraft = 1 },
                 mats = {
                     { itemId = 6358, name = "Oily Blackmouth", perCraft = 2 },
                     { itemId = 3371, name = "Empty Vial", perCraft = 1, vendorCost = 5 },
                 } },
-              { name = "Elixir of Water Breathing (90) / Swim Speed Potion (Blackmouth Oil)", crafts = 35, tip = "Uses Blackmouth Oil ALREADY in your bags — great utility pots!",
+              { name = "Elixir of Water Breathing (90-110) / Swim Speed Potion (100-110)", crafts = 35, tip = "Uses Blackmouth Oil ALREADY in your bags once you hit 90!",
                 mats = {
                     { itemId = 6370, name = "Blackmouth Oil", perCraft = 2 },
                     { itemId = 3820, name = "Stranglekelp", perCraft = 1 },
                     { itemId = 3371, name = "Empty Vial", perCraft = 1, vendorCost = 5 },
                 } },
-              { name = "Elixir of Minor Agility (Silverleaf + Swiftthistle)", crafts = 55,
+              { name = "Elixir of Minor Agility (60-95) -> Elixir of Wisdom (95-110)", crafts = 55, tip = "Minor Agility turns green at 95 and grey at 110 — switch to Elixir of Wisdom at 90-95!",
                 mats = {
                     { itemId = 765,  name = "Silverleaf", perCraft = 1 },
                     { itemId = 2452, name = "Swiftthistle", perCraft = 1 },
@@ -763,28 +778,27 @@ SLG.Professions:RegisterDynamicGuide({
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Recipe: Free Action Potion", skill = 150, itemId = 5642, npc = "Soolie Berryfizz", zone = "Ironforge", x = 66.6, y = 55.2, limited = true, note = "PvP/AoE lifesaver!" },
               { kind = "vendor", faction = "Horde",    name = "Recipe: Free Action Potion", skill = 150, itemId = 5642, npc = "Kor'geld", zone = "Orgrimmar", x = 55.6, y = 34.4, limited = true, note = "PvP/AoE lifesaver!" },
-              { kind = "drop", name = "Recipe: Elixir of Firepower", skill = 140, itemId = 6053, source = "World Drop L22-32", note = "+10 Fire SP!" },
           },
           options = {
-              { name = "Fire Oil (2x Firefin Snapper)", crafts = 50, tip = "Firefin Snapper is dirt cheap (~50c) — save Fire Oil for Elixir of Firepower!",
+              { name = "Elixir of Wisdom (110-130) -> Fire Oil (130-150) -> Elixir of Firepower (140-155)", crafts = 50, tip = "Elixir of Wisdom stays orange to 120 & yellow to 135 — then Fire Oil unlocks at 130 (grey at 160)! Save Fire Oil for Elixir of Firepower!",
                 produces = { itemId = 6371, perCraft = 1 },
                 mats = {
                     { itemId = 6359, name = "Firefin Snapper", perCraft = 2 },
                     { itemId = 3371, name = "Empty Vial", perCraft = 1, vendorCost = 5 },
                 } },
-              { name = "Elixir of Firepower (140) / Free Action Potion (from Oils in bags)", crafts = 40, tip = "Uses Fire Oil ALREADY in your bags — great caster DPS elixir!",
+              { name = "Elixir of Firepower (140-155) / Free Action Potion (150-155, from Oils in bags)", crafts = 22, tip = "Uses Fire Oil ALREADY in your bags once you hit 140!",
                 mats = {
                     { itemId = 6371, name = "Fire Oil", perCraft = 2 },
                     { itemId = 3356, name = "Kingsblood", perCraft = 1 },
                     { itemId = 3372, name = "Leaded Vial", perCraft = 1, vendorCost = 40 },
                 } },
-              { name = "Lesser Mana Potion (Mageroyal + Stranglekelp)", crafts = 50,
+              { name = "Elixir of Wisdom (110-120) -> Lesser Mana Potion (120-155)", crafts = 50, tip = "Craft Elixir of Wisdom to 120, then Lesser Mana Potion (orange to 145, yellow to 155)!",
                 mats = {
                     { itemId = 785,  name = "Mageroyal", perCraft = 1 },
                     { itemId = 3820, name = "Stranglekelp", perCraft = 1 },
                     { itemId = 3371, name = "Empty Vial", perCraft = 1, vendorCost = 5 },
                 } },
-              { name = "Elixir of Defense (Wild Steelbloom + Stranglekelp)", crafts = 50,
+              { name = "Elixir of Wisdom (110-130) -> Elixir of Defense (130-155)", crafts = 50, tip = "Elixir of Defense unlocks at 130 and stays orange all the way to 160!",
                 mats = {
                     { itemId = 3355, name = "Wild Steelbloom", perCraft = 1 },
                     { itemId = 3820, name = "Stranglekelp", perCraft = 1 },
@@ -817,9 +831,9 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Alchemy", maxRank = 225, text = "Train Expert Alchemy (cap 225)" } },
         } },
 
-        { kind = "bracket", fromSkill = 155, toSkill = 215, charLvl = { 30, 42 },
-          headerNote = "|cSLG_WARN_155-215 (EXPERT — MANA POTS, AGILITY & FIRE OIL):|r",
-          milestone = "Mana Potion (160), Elixir of Agility (185), & Greater Mana Potion (205) — use while questing or sell fast on AH!",
+        { kind = "bracket", fromSkill = 155, toSkill = 185, charLvl = { 30, 38 },
+          headerNote = "|cSLG_WARN_155-185 (EXPERT PT 1 — MANA POTIONS & FIREPOWER):|r",
+          milestone = "Mana Potion (160) & Elixir of Firepower (140-185) — all orange/yellow straight to 185!",
           farm = {
               { zone = "Arathi Highlands", x = 48.0, y = 52.0, radius = 60, short = "Herbs", note = "Kingsblood, Goldthorn & Wild Steelbloom loop!" },
               { zone = "Stranglethorn Vale", x = 36.0, y = 42.0, radius = 60, short = "Herbs", note = "Dense Kingsblood, Goldthorn & Stranglekelp!" },
@@ -827,32 +841,52 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Feralas", x = 58.0, y = 48.0, radius = 60, short = "Herbs", note = "Goldthorn, Kingsblood & Khadgar's Whisker (Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Recipe: Nature Protection Potion", skill = 190, itemId = 6056, npc = "Glyx Brewright", zone = "Stranglethorn Vale", x = 28.0, y = 78.0, limited = true },
+              { kind = "vendor", name = "Recipe: Nature Protection Potion", skill = 190, itemId = 6057, npc = "Glyx Brewright", zone = "Stranglethorn Vale", x = 28.0, y = 78.0, limited = true },
               { kind = "vendor", name = "Recipe: Frost Oil", skill = 200, itemId = 14634, npc = "Bro'kin", zone = "Alterac Mountains", x = 38.3, y = 38.8, limited = true },
-              { kind = "drop", name = "Recipe: Invisibility Potion", skill = 235, itemId = 9298, source = "World Drop L35-48" },
           },
           options = {
-              { name = "Mana Potion (Stranglekelp + Kingsblood)", crafts = 65, tip = "Kingsblood (~1.3s) is super cheap and Mana Potions sell fast!",
+              { name = "Elixir of Defense (155-160) -> Mana Potion (160-185)", crafts = 35, tip = "Mana Potion unlocks at 160 and stays orange all the way to 185!",
                 mats = {
                     { itemId = 3820, name = "Stranglekelp", perCraft = 1 },
                     { itemId = 3356, name = "Kingsblood", perCraft = 1 },
                     { itemId = 3372, name = "Leaded Vial", perCraft = 1, vendorCost = 40 },
                 } },
-              { name = "Elixir of Firepower / Oil of Immolation (Fire Oil in bags)", crafts = 55, tip = "Uses Fire Oil ALREADY in your bags from 110-155!",
+              { name = "Elixir of Firepower (155-185, from Fire Oil in bags)", crafts = 35, tip = "Uses Fire Oil ALREADY in your bags — stops cleanly at 185 before turning grey at 190!",
                 mats = {
                     { itemId = 6371, name = "Fire Oil", perCraft = 2 },
                     { itemId = 3356, name = "Kingsblood", perCraft = 1 },
                     { itemId = 3372, name = "Leaded Vial", perCraft = 1, vendorCost = 40 },
                 } },
-              { name = "Elixir of Greater Defense (Wild Steelbloom + Goldthorn)", crafts = 65,
+          } },
+
+        { kind = "bracket", fromSkill = 185, toSkill = 215, charLvl = { 34, 42 },
+          headerNote = "|cSLG_WARN_185-215 (EXPERT PT 2 — AGILITY, GREATER DEFENSE & GREATER MANA):|r",
+          milestone = "Elixir of Agility (185), Elixir of Greater Defense (195), & Greater Mana Potion (205)!",
+          farm = {
+              { zone = "Stranglethorn Vale", x = 36.0, y = 42.0, radius = 60, short = "Herbs", note = "Dense Goldthorn, Kingsblood & Stranglekelp!" },
+              { zone = "Arathi Highlands", x = 48.0, y = 52.0, radius = 60, short = "Herbs", note = "Goldthorn, Wild Steelbloom & Khadgar's Whisker!" },
+              { zone = "Swamp of Sorrows", x = 54.0, y = 48.0, radius = 60, short = "Herbs", note = "Goldthorn, Khadgar's Whisker & Fadeleaf!" },
+              { zone = "Feralas", x = 58.0, y = 48.0, radius = 60, short = "Herbs", note = "Goldthorn & Khadgar's Whisker (Kalimdor)!" },
+          },
+          recipes = {
+              { kind = "drop", name = "Recipe: Invisibility Potion", skill = 235, itemId = 9295, source = "World Drop L35-48" },
+          },
+          options = {
+              { name = "Elixir of Agility (185-215, Stranglekelp + Goldthorn)", crafts = 35, tip = "Orange 185-210 and yellow 210-215 — sells fast to Rogues/Hunters!",
+                mats = {
+                    { itemId = 3820, name = "Stranglekelp", perCraft = 1 },
+                    { itemId = 3821, name = "Goldthorn", perCraft = 1 },
+                    { itemId = 3372, name = "Leaded Vial", perCraft = 1, vendorCost = 40 },
+                } },
+              { name = "Elixir of Agility (185-195) -> Elixir of Greater Defense (195-215)", crafts = 35, tip = "Elixir of Greater Defense unlocks at 195 and stays orange past 215!",
                 mats = {
                     { itemId = 3355, name = "Wild Steelbloom", perCraft = 1 },
                     { itemId = 3821, name = "Goldthorn", perCraft = 1 },
                     { itemId = 3372, name = "Leaded Vial", perCraft = 1, vendorCost = 40 },
                 } },
-              { name = "Elixir of Agility (Stranglekelp + Goldthorn)", crafts = 65,
+              { name = "Mana Potion (185-205) -> Greater Mana Potion / Oil of Immolation (205-215)", crafts = 35, tip = "Mana Potion stays yellow/green to 205, then Greater Mana Potion & Oil of Immolation unlock at 205!",
                 mats = {
-                    { itemId = 3820, name = "Stranglekelp", perCraft = 1 },
+                    { itemId = 3358, name = "Khadgar's Whisker", perCraft = 1 },
                     { itemId = 3821, name = "Goldthorn", perCraft = 1 },
                     { itemId = 3372, name = "Leaded Vial", perCraft = 1, vendorCost = 40 },
                 } },
@@ -881,26 +915,25 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Azshara", x = 38.2, y = 42.8, radius = 60, short = "Herbs", note = "Purple Lotus, Sungrass & Golden Sansam (Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Recipe: Superior Mana Potion", skill = 260, itemId = 13478, npc = "Ulthir", zone = "Darnassus", x = 55.6, y = 24.4, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Recipe: Superior Mana Potion", skill = 260, itemId = 13478, npc = "Algernon", zone = "Undercity", x = 51.8, y = 74.6, limited = true },
-              { kind = "drop", name = "Recipe: Elixir of Greater Agility", skill = 240, itemId = 9301, source = "World Drop L42-52" },
+              { kind = "vendor", faction = "Alliance", name = "Recipe: Superior Mana Potion", skill = 260, itemId = 13477, npc = "Ulthir", zone = "Darnassus", x = 55.6, y = 24.4, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Recipe: Superior Mana Potion", skill = 260, itemId = 13477, npc = "Algernon", zone = "Undercity", x = 51.8, y = 74.6, limited = true },
           },
           options = {
-              { name = "Elixir of Detect Undead / Catseye Elixir (Purple Lotus / Khadgar's)", crafts = 55, tip = "Purple Lotus (~7s) + Khadgar's Whisker (~4s) beat Arthas' Tears/Sungrass by 3x!",
+              { name = "Catseye Elixir (215-230) -> Elixir of Detect Undead (230-265)", crafts = 55, tip = "Catseye Elixir turns grey at 250 — switch to Elixir of Detect Undead (1x Arthas' Tears, trainer at 230) or Greater Intellect at 235!",
                 mats = {
-                    { itemId = 8831, name = "Purple Lotus", perCraft = 1 },
+                    { itemId = 8836, name = "Arthas' Tears", perCraft = 1 },
                     { itemId = 3372, name = "Leaded Vial", perCraft = 1, vendorCost = 40 },
                 } },
-              { name = "Elixir of Greater Intellect (Blindweed + Khadgar's Whisker)", crafts = 55,
+              { name = "Elixir of Greater Defense (215-235) -> Elixir of Greater Intellect (235-265)", crafts = 55, tip = "Greater Intellect unlocks at 235 and stays orange to 260 / yellow to 272!",
                 mats = {
                     { itemId = 8839, name = "Blindweed", perCraft = 1 },
                     { itemId = 3358, name = "Khadgar's Whisker", perCraft = 1 },
                     { itemId = 8925, name = "Crystal Vial", perCraft = 1, vendorCost = 500 },
                 } },
-              { name = "Superior Mana Potion (2x Sungrass + 2x Blindweed)", crafts = 55, tip = "High AH resale value for raid healers/casters!",
+              { name = "Greater Mana Potion (215-240) -> Elixir of Greater Agility (240-265)", crafts = 55, tip = "Greater Agility unlocks at 240 (1x Sungrass + 1x Goldthorn) and stays orange straight to 265!",
                 mats = {
-                    { itemId = 8838, name = "Sungrass", perCraft = 2 },
-                    { itemId = 8839, name = "Blindweed", perCraft = 2 },
+                    { itemId = 8838, name = "Sungrass", perCraft = 1 },
+                    { itemId = 3821, name = "Goldthorn", perCraft = 1 },
                     { itemId = 8925, name = "Crystal Vial", perCraft = 1, vendorCost = 500 },
                 } },
           } },
@@ -915,19 +948,19 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Felwood", x = 44.0, y = 44.0, radius = 60, short = "Gromsblood/Sansam", note = "Golden Sansam, Gromsblood & Plaguebloom (Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Recipe: Transmute: Arcanite", skill = 275, itemId = 12958, npc = "Alchemist Pestlezugg", zone = "Tanaris", x = 50.9, y = 27.0, note = "daily gold cooldown!" },
-              { kind = "vendor", name = "Recipe: Major Mana Potion", skill = 295, itemId = 13480, npc = "Magnus Frostwake", zone = "Western Plaguelands", x = 68.1, y = 77.6 },
-              { kind = "drop", name = "Recipe: Elixir of the Mongoose", skill = 280, itemId = 13485, source = "Jadefire Satyrs (Felwood)", note = "raid BiS melee!" },
+              { kind = "vendor", name = "Recipe: Transmute Arcanite", skill = 275, itemId = 12958, npc = "Alchemist Pestlezugg", zone = "Tanaris", x = 50.9, y = 27.0, note = "daily gold cooldown!" },
+              { kind = "vendor", name = "Recipe: Major Mana Potion", skill = 295, itemId = 13501, npc = "Magnus Frostwake", zone = "Western Plaguelands", x = 68.1, y = 77.6 },
+              { kind = "drop", name = "Recipe: Elixir of the Mongoose", skill = 280, itemId = 13491, source = "Jadefire Satyrs (Felwood)", note = "raid BiS melee!" },
               { kind = "drop", name = "Recipe: Greater Fire Protection Potion", skill = 290, itemId = 13494, source = "Firebrand Pyromancer (LBRS)" },
           },
           options = {
-              { name = "Elixir of the Sages / Greater Agility (Sungrass + Goldthorn / Silversage)", crafts = 40, tip = "Golden Sansam & Mountain Silversage (~14.6s) beat Plaguebloom (~28s) by 2x!",
+              { name = "Superior Mana Potion (265-285) -> Greater Arcane Elixir / Major Mana Potion (285-300)", crafts = 40, tip = "Superior Mana Potion (recipe from Ulthir in Darnassus / Algernon in Undercity) is orange to 285 & yellow to 297 — finish 285-300 with Greater Arcane Elixir (285) or Major Mana Potion (295)!",
                 mats = {
-                    { itemId = 13464, name = "Golden Sansam", perCraft = 1 },
-                    { itemId = 13465, name = "Mountain Silversage", perCraft = 1 },
-                    { itemId = 8925,  name = "Crystal Vial", perCraft = 1, vendorCost = 500 },
+                    { itemId = 8838, name = "Sungrass", perCraft = 2 },
+                    { itemId = 8839, name = "Blindweed", perCraft = 2 },
+                    { itemId = 8925, name = "Crystal Vial", perCraft = 1, vendorCost = 500 },
                 } },
-              { name = "Major Mana Potion (3x Dreamfoil + 2x Icecap)", crafts = 40, tip = "Recipe sold by Magnus Frostwake (Scholomance/WPL) — sells back near cost!",
+              { name = "Elixir of the Sages (270-300) / Major Mana Potion (295-300)", crafts = 40, tip = "Elixir of the Sages (1x Dreamfoil + 2x Plaguebloom, 270-300) or Major Mana Potion (Magnus Frostwake at 295)!",
                 recipeItem = "Recipe: Major Mana Potion", recipeItemId = 13480, recipeCost = 40000,
                 vendor = { npc = "Magnus Frostwake", zone = "Western Plaguelands", x = 68.1, y = 77.6, note = "Caer Darrow" },
                 mats = {
@@ -935,7 +968,7 @@ SLG.Professions:RegisterDynamicGuide({
                     { itemId = 13467, name = "Icecap", perCraft = 2 },
                     { itemId = 8925,  name = "Crystal Vial", perCraft = 1, vendorCost = 500 },
                 } },
-              { name = "Elixir of the Mongoose (2x Mountain Silversage + 2x Plaguebloom)", crafts = 40,
+              { name = "Superior Mana Potion (265-280) -> Elixir of the Mongoose (280-300)", crafts = 40, tip = "Elixir of the Mongoose unlocks at 280 and stays orange all the way to 300!",
                 mats = {
                     { itemId = 13465, name = "Mountain Silversage", perCraft = 2 },
                     { itemId = 13466, name = "Plaguebloom", perCraft = 2 },

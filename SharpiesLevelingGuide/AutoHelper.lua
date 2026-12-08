@@ -10,14 +10,26 @@ local _, SLG = ...
 local AutoHelper = {}
 SLG.AutoHelper = AutoHelper
 
--- Collect all quest IDs & train actions relevant to the active step + active stickies + next 2 steps
-local function GetRelevantQuests()
-    local accepts, turnins, spells = {}, {}, {}
-    local g = SLG.Engine and SLG.Engine.currentGuide
-    if not g then return accepts, turnins, spells end
+-- A class trainer visit ("[Priest Trainer — L4-6 Northshire] Visit ..."): a note step for this class with the trainer
+-- as its target. At one of these the auto-trainer buys every class spell the trainer has for you.
+local function IsTrainerStep(step)
+    if not (step and step.target and step.classMask) then return false end
+    if step.actions and #step.actions > 0 then return false end
+    local n = step.notes and step.notes[1]
+    return type(n) == "string" and n:find("Trainer", 1, true) ~= nil
+end
 
-    local function scan(step)
-        if not step or not step.actions then return end
+-- Collect all quest IDs & train actions relevant to the active step + active stickies + next 2 steps for this
+-- character. trainers = { [lower trainer name] = step index } for class trainer visits among those steps.
+local function GetRelevantQuests()
+    local accepts, turnins, spells, trainers = {}, {}, {}, {}
+    local g = SLG.Engine and SLG.Engine.currentGuide
+    if not g then return accepts, turnins, spells, trainers end
+
+    local function scan(step, i)
+        if not step then return end
+        if i and IsTrainerStep(step) then trainers[string.lower(step.target)] = i end
+        if not step.actions then return end
         for _, act in ipairs(step.actions) do
             if act.type == "accept" and act.qid then accepts[act.qid] = true end
             if act.type == "turnin" and act.qid then turnins[act.qid] = true end
@@ -25,10 +37,51 @@ local function GetRelevantQuests()
         end
     end
 
-    local idx = SLG.Engine.stepIdx or 1
-    for i = idx, math.min(#g.steps, idx + 2) do scan(g.steps[i]) end
+    -- other classes' steps are skipped, so count only the steps this character sees
+    local idx, seen = SLG.Engine.stepIdx or 1, 0
+    for i = idx, #g.steps do
+        local st = g.steps[i]
+        if SLG.Engine:IsStepEligible(st) then
+            scan(st, i)
+            seen = seen + 1
+            if seen >= 3 then break end
+        end
+    end
     for _, st in ipairs(SLG.Engine.activeStickies or {}) do scan(st.step) end
-    return accepts, turnins, spells
+    return accepts, turnins, spells, trainers
+end
+
+-- The step index of the trainer visit for the NPC you are talking to, if the guide is sending you to them.
+local function TrainerStepForNpc(trainers)
+    local name = UnitName and UnitName("npc")
+    if type(name) ~= "string" or name == "" then return nil end
+    return trainers[string.lower(name)]
+end
+
+-- True when the active step wants a Hearthstone bind, or one of the next 2 eligible steps targets this NPC to bind.
+local function HasRelevantHomeStep()
+    local E = SLG.Engine
+    local g = E and E.currentGuide
+    if not (g and g.steps) then return false end
+    local npcLow = UnitName and UnitName("npc")
+    npcLow = (type(npcLow) == "string" and npcLow ~= "") and string.lower(npcLow) or nil
+    local idx, seen = E.stepIdx or 1, 0
+    for i = idx, #g.steps do
+        local st = g.steps[i]
+        if E:IsStepEligible(st) then
+            seen = seen + 1
+            if st.actions then
+                for _, a in ipairs(st.actions) do
+                    if a.type == "home" then
+                        if seen == 1 then return true end
+                        if npcLow and st.target and string.lower(st.target) == npcLow then return true end
+                    end
+                end
+            end
+            if seen >= 3 then break end
+        end
+    end
+    return false
 end
 
 -- Unpack GetTrainerServiceInfo(i) across both WoW Forever 16001 (name, status, _, _, subText)
@@ -173,12 +226,14 @@ function AutoHelper:StepAutoTrain()
         self._trainBusy = false
         return
     end
-    local _, _, trainSpells = GetRelevantQuests()
+    local _, _, trainSpells, trainers = GetRelevantQuests()
+    local trainAll = TrainerStepForNpc(trainers)
+    if trainAll then self._trainerStep = trainAll end
     local num = GetNumTrainerServices() or 0
-    if not next(trainSpells) or num <= 0 then
+    if (not next(trainSpells) and not trainAll) or num <= 0 then
         self._trainBusy = false
         if (self._trainedCount or 0) > 0 then
-            SLG:Print("Auto-trained |cff00ff00" .. self._trainedCount .. "|r exact guide spell(s) — zero wasted silver!")
+            SLG:Print("Auto-trained |cff00ff00" .. self._trainedCount .. "|r spell(s).")
             self._trainedCount = 0
         end
         return
@@ -205,7 +260,7 @@ function AutoHelper:StepAutoTrain()
             local sKey = string.lower(name) .. "|" .. string.lower(subText or "")
             if not asked[sKey] then
                 local spellId = GetTrainerServiceSpellID and GetTrainerServiceSpellID(i)
-                local match = spellId and trainSpells[spellId] and true or false
+                local match = trainAll and true or (spellId and trainSpells[spellId] and true or false)
                 if not match then
                     local lname = string.lower(name)
                     local ranks = wanted[lname]
@@ -237,7 +292,7 @@ function AutoHelper:StepAutoTrain()
     if not pickIdx then
         self._trainBusy = false
         if (self._trainedCount or 0) > 0 then
-            SLG:Print("Auto-trained |cff00ff00" .. self._trainedCount .. "|r exact guide spell(s) — zero wasted silver!")
+            SLG:Print("Auto-trained |cff00ff00" .. self._trainedCount .. "|r spell(s).")
             self._trainedCount = 0
         end
         return
@@ -262,11 +317,18 @@ function AutoHelper:OnEvent(event)
         self._trainBusy = false
         self._trainAsked = nil
         self._trainedCount = 0
+        -- the guide's trainer visit is done once you close that trainer
+        local stepIdx = self._trainerStep
+        self._trainerStep = nil
+        local E = SLG.Engine
+        if stepIdx and E and E.currentGuide and E.stepIdx == stepIdx then
+            E:AdvanceStep(true)
+        end
         return
     end
     if IsShiftKeyDown and IsShiftKeyDown() then return end
 
-    local accepts, turnins, trainSpells = GetRelevantQuests()
+    local accepts, turnins, trainSpells, trainers = GetRelevantQuests()
 
     if event == "GOSSIP_SHOW" then
         -- Auto-pick active/available quests in our guide!
@@ -288,25 +350,33 @@ function AutoHelper:OnEvent(event)
                 end
             end
         end
-        -- Auto-open binder or trainer or flight master if active step matches
+        -- Auto-open binder or trainer or flight master if active/upcoming step matches
         local g = SLG.Engine and SLG.Engine.currentGuide
         local step = g and g.steps[SLG.Engine.stepIdx]
-        if step and step.actions and C_GossipInfo and C_GossipInfo.GetOptions then
-            local wantHome, wantTrain, wantFly = false, false, false
-            for _, a in ipairs(step.actions) do
-                if a.type == "home" then wantHome = true end
-                if a.type == "train" then wantTrain = true end
-                if a.type == "fly" then wantFly = true end
+        if C_GossipInfo and C_GossipInfo.GetOptions then
+            local wantHome = SLG_DB.autoBind and HasRelevantHomeStep()
+            local wantFly = false
+            local wantTrain = SLG_DB.autoTrain and TrainerStepForNpc(trainers) == SLG.Engine.stepIdx
+            if step and step.actions then
+                for _, a in ipairs(step.actions) do
+                    if a.type == "train" and SLG_DB.autoTrain then wantTrain = true end
+                    if a.type == "fly" and SLG_DB.autoFly then wantFly = true end
+                end
             end
-            for _, opt in ipairs(C_GossipInfo.GetOptions() or {}) do
-                local t = opt.type or ""
-                local ic = opt.icon
-                local isBinder  = (t == "binder")  or (ic == 136458)
-                local isTrainer = (t == "trainer") or (ic == 132058)
-                local isTaxi    = (t == "taxi")    or (ic == 132057)
-                if (wantHome and isBinder) or (wantTrain and isTrainer) or (wantFly and isTaxi) then
-                    C_GossipInfo.SelectOption(opt.gossipOptionID)
-                    return
+            if wantHome or wantTrain or wantFly then
+                for i, opt in ipairs(C_GossipInfo.GetOptions() or {}) do
+                    local t = opt.type or ""
+                    local ic = opt.icon
+                    local nm = string.lower(opt.name or "")
+                    -- 132052 = BinderGossipIcon (WoW 10.0+/Forever); 136458 = Innkeeper tracking icon fallback
+                    local isBinder  = (t == "binder")  or (ic == 132052) or (ic == 136458)
+                        or (string.find(nm, "make this inn your home", 1, true) ~= nil)
+                    local isTrainer = (t == "trainer") or (ic == 132058)
+                    local isTaxi    = (t == "taxi")    or (ic == 132057)
+                    if (wantHome and isBinder) or (wantTrain and isTrainer) or (wantFly and isTaxi) then
+                        C_GossipInfo.SelectOption(opt.gossipOptionID or i)
+                        return
+                    end
                 end
             end
         end
@@ -364,28 +434,31 @@ function AutoHelper:OnEvent(event)
         self._trainOpen = true
         self._trainAsked = {}
         self._trainedCount = 0
-        if not SLG_DB.autoTrain or not next(trainSpells) then return end
+        self._trainerStep = TrainerStepForNpc(trainers)
+        if not SLG_DB.autoTrain or not (next(trainSpells) or self._trainerStep) then return end
         if not self._trainBusy then
             self._trainBusy = true
             self:StepAutoTrain()
         end
 
     elseif event == "TRAINER_UPDATE" then
-        if not self._trainOpen or not SLG_DB.autoTrain or not next(trainSpells) then return end
+        if not self._trainOpen or not SLG_DB.autoTrain or not (next(trainSpells) or self._trainerStep) then return end
         if not self._trainBusy then
             self._trainBusy = true
             self:StepAutoTrain()
         end
 
     elseif event == "CONFIRM_BINDER" then
-        local g = SLG.Engine and SLG.Engine.currentGuide
-        local step = g and g.steps[SLG.Engine.stepIdx]
-        if SLG_DB.autoBind and step and step.actions then
-            for _, a in ipairs(step.actions) do
-                if a.type == "home" and ConfirmBinder then
-                    ConfirmBinder()
-                    return
-                end
+        if SLG_DB.autoBind and HasRelevantHomeStep() then
+            if C_PlayerInteractionManager and C_PlayerInteractionManager.ConfirmationInteraction
+                and Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.Binder then
+                pcall(C_PlayerInteractionManager.ConfirmationInteraction, Enum.PlayerInteractionType.Binder)
+                if StaticPopup_Hide then pcall(StaticPopup_Hide, "CONFIRM_BINDER") end
+                return
+            elseif ConfirmBinder then
+                ConfirmBinder()
+                if StaticPopup_Hide then pcall(StaticPopup_Hide, "CONFIRM_BINDER") end
+                return
             end
         end
 

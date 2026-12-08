@@ -4,4 +4,7 @@
     <Binding name="SLG_NEXT_STEP" category="ADDONS">
         if SLG and SLG.Engine then SLG.Engine:AdvanceStep(true) end
     </Binding>
+    <Binding name="SLG_MARK_POOL" category="ADDONS">
+        if SLG and SLG.FishPools then SLG.FishPools:MarkPool() end
+    </Binding>
 </Bindings>

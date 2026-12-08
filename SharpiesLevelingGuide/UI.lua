@@ -272,11 +272,55 @@ function UI:Init()
     proseFS:SetTextColor(unpack(T.Text))
     f.proseFS = proseFS
 
-    local warnFS = body:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    warnFS:SetPoint("TOPLEFT", proseFS, "BOTTOMLEFT", 0, -6)
-    warnFS:SetPoint("RIGHT", body, "RIGHT", 0, 0)
+    local aoeBox = CreateFrame("Button", nil, body, "BackdropTemplate")
+    aoeBox:SetPoint("TOPLEFT", proseFS, "BOTTOMLEFT", 0, -6)
+    aoeBox:SetPoint("RIGHT", body, "RIGHT", 0, 0)
+    aoeBox:SetHeight(20)
+    aoeBox:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        edgeSize = 1,
+    })
+    aoeBox:SetBackdropColor(0.18, 0.06, 0.06, 0.85)
+    aoeBox:SetBackdropBorderColor(0.85, 0.30, 0.30, 0.65)
+    aoeBox:RegisterForClicks("LeftButtonUp")
+    local warnFS = aoeBox:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    warnFS:SetPoint("TOPLEFT", aoeBox, "TOPLEFT", 7, -5)
+    warnFS:SetPoint("RIGHT", aoeBox, "RIGHT", -7, 0)
     warnFS:SetJustifyH("LEFT")
+    warnFS:SetSpacing(2)
     warnFS:SetTextColor(unpack(T.Section.Red))
+    aoeBox.fs = warnFS
+    aoeBox:SetScript("OnEnter", function(self)
+        local c = self._check
+        if not c or not c.rows then return end
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        local hc = (c.severity == "green") and T.Section.Green
+            or ((c.severity == "yellow") and T.Section.Gold or T.Section.Red)
+        GameTooltip:AddLine(c.header or "AoE Camp Readiness", hc[1], hc[2], hc[3])
+        for _, r in ipairs(c.rows) do
+            local rc = (r.sev == "green") and T.Section.Green
+                or ((r.sev == "yellow") and T.Section.Gold or T.Section.Red)
+            GameTooltip:AddDoubleLine(r.label, r.value, 0.80, 0.82, 0.86, rc[1], rc[2], rc[3])
+        end
+        if c.tip and c.tip ~= "" then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(c.tip, 0.90, 0.90, 0.92, true)
+        end
+        if c.canOpenSGJ then
+            GameTooltip:AddLine("Click to open Sharpie's Gear Judge (Roadmap & upgrades)", 0.30, 0.80, 1.0)
+        end
+        GameTooltip:Show()
+    end)
+    aoeBox:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    aoeBox:SetScript("OnClick", function(self)
+        local c = self._check
+        if c and c.canOpenSGJ and _G.MSC and _G.MSC.ToggleMainMenu then
+            pcall(_G.MSC.ToggleMainMenu)
+        end
+    end)
+    aoeBox:Hide()
+    f.aoeBox = aoeBox
     f.warnFS = warnFS
 
     local objBox = CreateFrame("Frame", nil, body)
@@ -702,7 +746,8 @@ function UI:RefreshUpcoming()
         end
     end
 
-    local hasNextGuide = (g.nextGuide and SLG.GuidesByName[g.nextGuide]) and (#upcoming < maxShow)
+    local nextName = SLG:NextGuideName(g)
+    local hasNextGuide = (nextName and SLG.GuidesByName[nextName]) and (#upcoming < maxShow)
     if #upcoming == 0 and not hasNextGuide then
         box:Hide()
         return
@@ -749,10 +794,10 @@ function UI:RefreshUpcoming()
         row.stepIdx = nil
         row.visNum = nil
         row.stepRef = nil
-        row.nextGuideName = g.nextGuide
+        row.nextGuideName = nextName
         row.numFS:SetText("»")
         row.numFS:SetTextColor(unpack(T.Section.Gold))
-        row.txtFS:SetText("Next chapter: " .. g.nextGuide)
+        row.txtFS:SetText("Next chapter: " .. nextName)
         row.txtFS:SetTextColor(unpack(T.Section.Gold))
         local h = math.max(18, math.ceil((row.txtFS:GetStringHeight() or 12) + 5))
         row:SetHeight(h)
@@ -1196,7 +1241,7 @@ function UI:UpdateHeader()
         if f.swapBtn then f.swapBtn:Hide() end
     elseif f.swapBtn and swapTarget then
         local shortName = swapTarget.profName or swapTarget.name or "Previous"
-        local prominent = (g and g.pack == "professions")
+        local prominent = (g and (g.pack == "professions" or g.pack == "upgrade"))
         f.swapBtn.prominent = prominent
         f.swapBtn.fs:SetText("« " .. shortName)
         if prominent then
@@ -1213,27 +1258,33 @@ function UI:UpdateHeader()
         f.hintFS:Show()
         if f.swapBtn then f.swapBtn:Hide() end
     end
-    if g and g.pack == "professions" and f.shopBtn then
+    if g and g.pack == "professions" then
         f.xpFS:Hide()
-        f.shopBtn:Show()
-        if f.profModeBtn and g.isDynamicProf and SLG.Professions then
-            local isLvl = SLG.Professions:IsLevelingMode()
-            if isLvl then
-                f.profModeBtn.fs:SetText("As You Go")
-                f.profModeBtn.fs:SetTextColor(unpack(T.Section.Green))
-                f.profModeBtn:SetBackdropColor(0.08, 0.15, 0.10, 0.92)
-                f.profModeBtn:SetBackdropBorderColor(0.35, 0.75, 0.45, 0.78)
+        if f.shopBtn and not g.noShop then
+            f.shopBtn:Show()
+            if f.profModeBtn and g.isDynamicProf and SLG.Professions then
+                local isLvl = SLG.Professions:IsLevelingMode()
+                if isLvl then
+                    f.profModeBtn.fs:SetText("As You Go")
+                    f.profModeBtn.fs:SetTextColor(unpack(T.Section.Green))
+                    f.profModeBtn:SetBackdropColor(0.08, 0.15, 0.10, 0.92)
+                    f.profModeBtn:SetBackdropBorderColor(0.35, 0.75, 0.45, 0.78)
+                else
+                    f.profModeBtn.fs:SetText("AH Power")
+                    f.profModeBtn.fs:SetTextColor(unpack(T.Section.Gold))
+                    f.profModeBtn:SetBackdropColor(0.16, 0.13, 0.06, 0.92)
+                    f.profModeBtn:SetBackdropBorderColor(0.85, 0.68, 0.25, 0.80)
+                end
+                f.profModeBtn:Show()
+                if f.swapBtn then f.swapBtn:SetWidth(118) end
             else
-                f.profModeBtn.fs:SetText("AH Power")
-                f.profModeBtn.fs:SetTextColor(unpack(T.Section.Gold))
-                f.profModeBtn:SetBackdropColor(0.16, 0.13, 0.06, 0.92)
-                f.profModeBtn:SetBackdropBorderColor(0.85, 0.68, 0.25, 0.80)
+                if f.profModeBtn then f.profModeBtn:Hide() end
+                if f.swapBtn then f.swapBtn:SetWidth(172) end
             end
-            f.profModeBtn:Show()
-            if f.swapBtn then f.swapBtn:SetWidth(118) end
         else
+            if f.shopBtn then f.shopBtn:Hide() end
             if f.profModeBtn then f.profModeBtn:Hide() end
-            if f.swapBtn then f.swapBtn:SetWidth(172) end
+            if f.swapBtn then f.swapBtn:SetWidth(260) end
         end
     else
         f.xpFS:SetText(Hex(T.Text) .. "XP/hr|r  " .. Hex(T.Value) .. SLG.Engine:GetXPRateText() .. "|r")
@@ -1257,9 +1308,14 @@ function UI:UpdateHeader()
     elseif g.pack == "professions" and g.profName then
         local cur, maxR = SLG:GetProfessionSkill(g.profName)
         local pCol = (cur >= 300) and Hex(T.Section.Green) or Hex(T.Value)
-        local modeTag = (g.isDynamicProf and SLG.Professions)
-            and (SLG.Professions:IsLevelingMode() and (Hex(T.Section.Green) .. "As You Go|r") or (Hex(T.Section.Gold) .. "AH Power|r"))
-            or auto
+        local modeTag
+        if g.noShop and g.isDynamicProf then
+            modeTag = Hex(T.Section.Gold) .. "Gold + Cook|r"
+        elseif g.isDynamicProf and SLG.Professions then
+            modeTag = SLG.Professions:IsLevelingMode() and (Hex(T.Section.Green) .. "As You Go|r") or (Hex(T.Section.Gold) .. "AH Power|r")
+        else
+            modeTag = auto
+        end
         f.subFS:SetText(string.format("%s%s %d/%d|r  ·  Step %d/%d  ·  %s", pCol, g.profName, cur, math.max(maxR, 300), curStep, totSteps, modeTag))
     else
         f.subFS:SetText(string.format("Step %d of %d  ·  %s", curStep, totSteps, auto))
@@ -1281,6 +1337,10 @@ local function SanitizeTargetName(name)
     name = string.gsub(name, "[\r\n]", " ")
     name = string.match(name, "^%s*(.-)%s*$")
     if not name or name == "" then return nil end
+    -- Skip UI section headings styled with colour tags (e.g. "POLE / LURE:", "VENDOR RECIPES:")
+    if string.sub(name, -1) == ":" or (name == string.upper(name) and string.find(name, "[A-Z]")) then
+        return nil
+    end
     return name
 end
 
@@ -1307,7 +1367,10 @@ local function ComputeStepTargetNames(step, stepIdx)
             if act.npc then add(act.npc) end
             if type(lbl) == "string" then
                 local mob = string.match(lbl, "^(.-)%s+[Ss]lain")
-                if mob then add(mob) end
+                if mob then
+                    mob = string.gsub(mob, "^%s*%d+%s*/%s*%d+%s+", "")
+                    add(mob)
+                end
             end
         end
     end
@@ -1666,23 +1729,55 @@ function UI:Refresh()
     local proseTxt = table.concat(prose, "\n")
     f.proseFS:SetText(proseTxt)
 
-    -- 3. AoE level safety check (warn if under-levelled for the camp)
-    local plvl = UnitLevel("player") or 1
+    -- 3. AoE camp level, gear & kit readiness banner (full check on AoE Mage camps; level resist check elsewhere)
+    local aoeCheck = SLG.EvaluateAoEReadiness and SLG:EvaluateAoEReadiness(step, g) or nil
     local hasWarn = false
-    if step.mobMinLvl and plvl + 2 < step.mobMinLvl then
-        f.warnFS:SetText(string.format("Mobs here are level %d-%d and you are %d: AoE will be resisted. Grind the current camp first.",
-            step.mobMinLvl, step.mobMaxLvl or step.mobMinLvl, plvl))
-        f.warnFS:Show()
+    local aoeBoxH = 0
+    if aoeCheck then
         hasWarn = true
+        f.aoeBox._check = aoeCheck
+        local txt
+        if aoeCheck.severity == "green" then
+            f.aoeBox:SetBackdropColor(0.06, 0.16, 0.09, 0.88)
+            f.aoeBox:SetBackdropBorderColor(0.32, 0.78, 0.45, 0.65)
+            txt = Hex(T.Section.Green) .. "• " .. aoeCheck.header .. "|r |cffcfd6dc· " .. (aoeCheck.detail or "") .. "|r"
+        elseif aoeCheck.severity == "yellow" then
+            f.aoeBox:SetBackdropColor(0.18, 0.13, 0.04, 0.90)
+            f.aoeBox:SetBackdropBorderColor(0.92, 0.72, 0.25, 0.72)
+            txt = Hex(T.Section.Gold) .. aoeCheck.header .. "|r\n|cffe6e6ea" .. (aoeCheck.detail or "") .. "|r"
+            if aoeCheck.tip and aoeCheck.tip ~= "" then
+                txt = txt .. "\n|cff9da6b2" .. aoeCheck.tip .. "|r"
+            end
+        else
+            f.aoeBox:SetBackdropColor(0.20, 0.06, 0.06, 0.90)
+            f.aoeBox:SetBackdropBorderColor(0.92, 0.32, 0.32, 0.78)
+            txt = Hex(T.Section.Red) .. aoeCheck.header .. "|r\n|cffeaecef" .. (aoeCheck.detail or "") .. "|r"
+            if aoeCheck.tip and aoeCheck.tip ~= "" then
+                txt = txt .. "\n|cffb5bbc4" .. aoeCheck.tip .. "|r"
+            end
+        end
+        f.aoeBox:ClearAllPoints()
+        if proseTxt ~= "" then
+            f.aoeBox:SetPoint("TOPLEFT", f.proseFS, "BOTTOMLEFT", 0, -6)
+        else
+            f.aoeBox:SetPoint("TOPLEFT", f.body.head, "BOTTOMLEFT", 0, -10)
+        end
+        f.aoeBox:SetPoint("RIGHT", f.body, "RIGHT", 0, 0)
+        f.warnFS:SetText(txt)
+        local textH = f.warnFS:GetStringHeight() or 12
+        aoeBoxH = math.max(20, math.floor(textH + 10.5))
+        f.aoeBox:SetHeight(aoeBoxH)
+        f.aoeBox:Show()
     else
+        f.aoeBox._check = nil
         f.warnFS:SetText("")
-        f.warnFS:Hide()
+        f.aoeBox:Hide()
     end
 
     -- 4. Interactive clickable objectives checklist and the action button
     f.objBox:ClearAllPoints()
     if hasWarn then
-        f.objBox:SetPoint("TOPLEFT", f.warnFS, "BOTTOMLEFT", 0, -6)
+        f.objBox:SetPoint("TOPLEFT", f.aoeBox, "BOTTOMLEFT", 0, -6)
         f.objBox:SetPoint("RIGHT", f.body, "RIGHT", 0, 0)
     elseif proseTxt ~= "" then
         f.objBox:SetPoint("TOPLEFT", f.proseFS, "BOTTOMLEFT", 0, -6)
@@ -1730,7 +1825,7 @@ function UI:Refresh()
         local selKey = step._selectedLocKey
         for lIdx, loc in ipairs(step.altLocations) do
             local lr = self:AcquireLocRow(f.objBox, f.locRows, lIdx)
-            local lKey = (loc.npc or "farm") .. ":" .. (loc.zone or "")
+            local lKey = loc.key or ((loc.npc or "farm") .. ":" .. (loc.zone or ""))
             local isAct = (selKey and selKey == lKey) or false
             lr.locData = loc
             lr.stepIdx = SLG.Engine.stepIdx
@@ -1764,12 +1859,12 @@ function UI:Refresh()
     -- 5. Fit the height to the content
     local proseH = (proseTxt ~= "") and (f.proseFS:GetStringHeight() or 0) or 0
     local bodyH = (f.body.head:GetStringHeight() or 12) + 10 + proseH
-        + (hasWarn and ((f.warnFS:GetStringHeight() or 0) + 6) or 0)
+        + (hasWarn and (aoeBoxH + 6) or 0)
         + ((proseH > 0 or hasWarn) and 6 or 0) + objH
     local stickyH = sticky:IsShown() and (sticky:GetHeight() + 14) or 0
     local actionH = actionSpec and (ACTION_H + 10) or 0
     local totalH = HEADER_H + 10 + stickyH + bodyH + 12 + actionH + FOOTER_H + 8
-    local newH = math.max(150, math.min(520, math.floor(totalH + 0.5)))
+    local newH = math.max(150, math.min(760, math.floor(totalH + 0.5)))
     if InCombatLockdown and InCombatLockdown() then
         self.pendingHeight = newH
     else

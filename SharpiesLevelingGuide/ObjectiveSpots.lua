@@ -132,6 +132,7 @@ SLG.ObjectiveSpots = {
     [1819] = { [1] = { { zone = "Tirisfal Glades", x = 59.47, y = 48.28 } } },
     [1821] = { [1] = { { zone = "Tirisfal Glades", x = 51.68, y = 25.69 } }, [2] = { { zone = "Tirisfal Glades", x = 51.88, y = 27.14 } }, [3] = { { zone = "Tirisfal Glades", x = 52.66, y = 27.04 } }, [4] = { { zone = "Tirisfal Glades", x = 52.66, y = 25.85 } } },
     [1861] = { [1] = { { zone = "Elwynn Forest", x = 28.57, y = 61.39 } } },
+    [1921] = { [2] = { { zone = "Loch Modan", x = 35.50, y = 22.00 } } },
     [1899] = { [1] = { { zone = "Undercity", x = 55.40, y = 76.96 } } },
     [1938] = { [1] = { { zone = "Redridge Mountains", x = 73.77, y = 47.61 } } },
     [1944] = { [1] = { { zone = "Ashenvale", x = 76.29, y = 41.49 } } },

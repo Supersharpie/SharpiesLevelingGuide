@@ -576,6 +576,9 @@ function Options:BuildRoutesPanel(p)
     y = self:AddToggle(p, y, "Minimap Pins", "Show active target & camp dots around your minimap.",
         function() return SLG_DB.showMinimapPins end,
         function(v) SLG_DB.showMinimapPins = v; if SLG.Pins then SLG.Pins:RefreshVisibility() end end)
+    y = self:AddToggle(p, y, "Saved Fishing Pools", "Show the fishing pools you have fished, on the world map and minimap, on every character.",
+        function() return SLG_DB.showFishPools end,
+        function(v) SLG_DB.showFishPools = v; if SLG.Pins then SLG.Pins:RefreshVisibility() end end)
     y = self:AddToggle(p, y, "Route Lines on Map", "Draw connecting route lines between your position and step waypoints.",
         function() return SLG_DB.showRoute end,
         function(v) SLG_DB.showRoute = v; if SLG.Pins then SLG.Pins:RefreshVisibility() end end)
@@ -605,7 +608,7 @@ function Options:BuildAutoPanel(p)
     y = self:AddToggle(p, y, "Auto-Pick Best Gear Judge Reward", "Use Sharpie's Gear Judge scoring to pick the top upgrade reward.",
         function() return SLG_DB.autoReward end,
         function(v) SLG_DB.autoReward = v end)
-    y = self:AddToggle(p, y, "Auto-Train Exact Guide Spells", "Automatically train exact spells/ranks listed on training steps.",
+    y = self:AddToggle(p, y, "Auto-Train Class Spells", "At the guide's class trainer steps, open the trainer and train every class spell you can afford, then move on to the next step.",
         function() return SLG_DB.autoTrain end,
         function(v) SLG_DB.autoTrain = v end)
     y = self:AddToggle(p, y, "Auto-Fly & Auto-Bind Hearthstone", "Automatically fly to the step's destination or bind at its Innkeeper.",

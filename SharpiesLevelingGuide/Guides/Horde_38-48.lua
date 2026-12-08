@@ -164,9 +164,6 @@ SLG:RegisterGuide({
     {notes={"Click |cSLG_OBJ_Shen'dralar Pylon|r:"},actions={{type="accept",qid=92914,text="Accept |cSLG_OBJ_Strange Pylons|r (L43)"}},waypoints={{zone="Shen'dralas",x=43.7,y=34.3}}},
     {notes={"Complete |cSLG_OBJ_Strange Pylons|r (L43): Explore Shen'dralas in an effort to find other pylons like the one you found."},actions={{type="complete",qid=92914,idx=1,text="Explore Shen'dralas in an effort to find other pylons like the one you found."}},waypoints={{zone="Shen'dralas",x=72.8,y=23.1}}},
     {notes={"Turn in to |cSLG_NPC_Mordent Evenshade|r:"},actions={{type="turnin",qid=92914,text="Turn in |cSLG_OBJ_Strange Pylons|r"}},waypoints={{zone="Shen'dralas",x=35.2,y=46.6}},target="Mordent Evenshade"},
-    {notes={"Talk to |cSLG_NPC_Rokren|r:"},actions={{type="accept",qid=93125,text="Accept |cSLG_OBJ_Going Home|r (L43)"}},waypoints={{zone="Shen'dralas",x=34.1,y=77.9}},target="Rokren"},
-    {notes={"Complete |cSLG_OBJ_Going Home|r (L43): Maintain your reputation with the Gelkis, and escort Rokren out of the Outcast Hideaway. Then inform Nerlokh near the Valley ..."},actions={{type="complete",qid=93125,idx=1,text="Maintain your reputation with the Gelkis, and escort Rokren out of the Outcast Hideaway. Then inform Nerlokh near the Valley ..."}}},
-    {notes={"Turn in to |cSLG_NPC_Nerlokh|r:"},actions={{type="turnin",qid=93125,text="Turn in |cSLG_OBJ_Going Home|r"}},waypoints={{zone="Shen'dralas",x=20.9,y=22.7}},target="Nerlokh"},
     {notes={"|cSLG_OBJ_[Fast XP Gap Fill]|r Grind |cSLG_MOB_Twilight Firecaller|r (L40-41, dense camp) until |cSLG_OBJ_Level 44|r (~94,811 XP gap — faster than running across zones for low-XP filler!). Auto-skips if already L44+."},actions={{type="xp",level=44,xp=0,text="Reach Level 44"}},waypoints={{zone="Riverglades",x=76.1,y=27.6}},mobMinLvl=40,mobMaxLvl=41},
   },
 })

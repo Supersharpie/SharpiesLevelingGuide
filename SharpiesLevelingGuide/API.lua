@@ -78,6 +78,19 @@ function API.GetChapterProgress()
     }
 end
 
+-- Start an upgrade run: the guide walks the reward quest's chain (earliest quest still needed first), then
+-- returns to the chapter it left. itemName / itemID only label it. Returns true, or false and a reason.
+function API.StartUpgradeRun(questID, itemName, itemID)
+    if not SLG.StartUpgradeRunFromAPI then return false, "not ready" end
+    return SLG.StartUpgradeRunFromAPI(questID, itemName, itemID)
+end
+
+-- The running upgrade run's reward quest ID, or nil.
+function API.GetUpgradeRun()
+    local spec = SLG_CharDB and SLG_CharDB.upgradeRun
+    return spec and spec.qid or nil
+end
+
 -- Tell the XP bar (or anyone listening) that the guide moved on
 function SLG.NotifyGuideChanged()
     local f = _G.SGJ_XP_OnGuideChanged

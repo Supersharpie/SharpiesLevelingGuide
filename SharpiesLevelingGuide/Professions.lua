@@ -188,7 +188,7 @@ Prof.DefaultCosts = {
     [3864]  = 1060,  -- Citrine
     [7909]  = 1565,  -- Aquamarine
     [7910]  = 6004,  -- Star Ruby
-    -- Cooking Fish
+    -- Cooking & Gold-Making Fish
     [6291]  = 44,    -- Raw Brilliant Smallfish
     [6289]  = 5,     -- Raw Longjaw Mud Snapper
     [6308]  = 19,    -- Raw Bristle Whisker Catfish
@@ -197,6 +197,14 @@ Prof.DefaultCosts = {
     [13759] = 339,   -- Raw Nightfin Snapper
     [13760] = 363,   -- Raw Sunscale Salmon
     [13893] = 2485,  -- Large Raw Mightfish
+    [6522]  = 1800,  -- Deviate Fish (Savory Deviate Delight)
+    [6358]  = 750,   -- Oily Blackmouth (Blackmouth Oil / Free Action Potion)
+    [6359]  = 1200,  -- Firefin Snapper (Fire Oil / Elixir of Firepower)
+    [13422] = 3500,  -- Stonescale Eel (Stonescale Oil / Flask of the Titans)
+    [13755] = 3200,  -- Winter Squid (Grilled Squid +10 Agi raid food)
+    [13756] = 400,   -- Raw Summer Bass (Hot Smoked Bass)
+    [13754] = 350,   -- Raw Glossy Mightfish
+    [7080]  = 18000, -- Essence of Water (Azshara Elemental Water pools)
     -- Cooking Meats / Eggs / Clams
     [2672]  = 102,   -- Stringy Wolf Meat
     [769]   = 104,   -- Chunk of Boar Meat
@@ -850,7 +858,7 @@ function Prof:CompileGuide(def)
                         end
                     end
                     if #vList > 0 then
-                        table.insert(notes, "|cSLG_NPC_VENDOR RECIPES:|r " .. table.concat(vList, " · "))
+                        table.insert(notes, "|cff44ddffVENDOR RECIPES:|r " .. table.concat(vList, " · "))
                     end
                     if #dList > 0 then
                         table.insert(notes, "|cSLG_WARN_WORLD / AH DROPS:|r " .. table.concat(dList, " · "))
@@ -939,6 +947,187 @@ function Prof:CompileGuide(def)
                     produces = prodInfo,
                     altLocations = allPins,
                     _selectedLocKey = (stepWaypoints and allPins) and ("farm:" .. stepWaypoints[1].zone) or nil,
+                })
+            end
+        elseif entry.kind == "fish_bracket" then
+            if not entry.faction or entry.faction == faction then
+                local fromS = entry.fromSkill or 1
+                local toS = entry.toSkill or 75
+                local notes = {}
+                if entry.header then
+                    table.insert(notes, "|cSLG_WARN_" .. entry.header .. "|r")
+                end
+                -- 1. Live AH gold value of money-making catches in this bracket
+                if entry.catches and #entry.catches > 0 then
+                    local parts = {}
+                    local catchSrc = nil
+                    for _, c in ipairs(entry.catches) do
+                        local p, s = self:GetItemPrice(c.itemId)
+                        if IsLiveSource(s) then
+                            if s == "AH Live" or not IsLiveSource(catchSrc) then catchSrc = s end
+                            if s == "AH Live" or not IsLiveSource(liveSource) then liveSource = s end
+                        elseif not catchSrc then
+                            catchSrc = s
+                        end
+                        table.insert(parts, string.format("|cSLG_LOOT_%s|r (~%s)", c.name, self:FormatCopper(p)))
+                    end
+                    table.insert(notes, string.format("|cff44dd66GOLD VALUE (%s):|r %s", catchSrc or "Est.", table.concat(parts, " · ")))
+                end
+                if entry.cookingNote then
+                    table.insert(notes, "|cSLG_OBJ_COOKING:|r " .. entry.cookingNote)
+                end
+                if entry.gearTip then
+                    table.insert(notes, "|cff44ddffPOLE / LURE:|r " .. entry.gearTip)
+                end
+                if entry.extraNote then
+                    table.insert(notes, entry.extraNote)
+                end
+
+                -- 2. Auto-pick closest fishing spot (and expose up to 4 clickable Gold + Cooking pins!)
+                local spotsList = entry.spots
+                if type(spotsList) == "table" and (spotsList.Alliance or spotsList.Horde) then
+                    spotsList = spotsList[faction] or spotsList.Alliance or spotsList.Horde
+                end
+                local bestSpot, altSpots = self:PickClosestLocation(spotsList, faction)
+                local stepWaypoints, allPins, selKey = nil, nil, nil
+                if bestSpot then
+                    local function fishTagPrefix(sp)
+                        if sp.tag == "GOLD" then return "|cffffcc4d[GOLD]|r "
+                        elseif sp.tag == "G+C" then return "|cff44ddff[G+C]|r "
+                        elseif sp.tag == "COOK" then return "|cff44dd66[COOK]|r "
+                        end
+                        return ""
+                    end
+                    local function buildFishPin(sp, isDef)
+                        local lvlTag, lo, hi
+                        if sp.safe then
+                            lvlTag = "|cff44dd66Safe|r"
+                        else
+                            lvlTag, lo, hi = FormatFarmLevelTag(sp, playerLvl)
+                        end
+                        local namePart = sp.short and (sp.zone .. " (" .. sp.short .. ")") or sp.zone
+                        local lbl = fishTagPrefix(sp) .. ((lvlTag and lvlTag ~= "") and (lvlTag .. " ") or "") .. namePart
+                        local key = "fish:" .. (sp.zone or "") .. ":" .. (sp.short or "")
+                        local tipNote = sp.note or ""
+                        if sp.minSkill and sp.minSkill > 1 then
+                            tipNote = string.format("Skill %d+ (use lure if lower). %s", sp.minSkill, tipNote)
+                        end
+                        return {
+                            npc = nil,
+                            key = key,
+                            zone = sp.zone,
+                            x = sp.x,
+                            y = sp.y,
+                            radius = sp.radius or 45,
+                            label = lbl,
+                            mobMin = lo,
+                            mobMax = hi,
+                            note = tipNote,
+                            isDefault = isDef and true or nil,
+                        }
+                    end
+
+                    -- Ensure at least 1 GOLD/G+C spot and 1 COOK/G+C spot appear in the 4 clickable pins!
+                    local chosen = { bestSpot }
+                    local seenK = { [(bestSpot.zone or "") .. ":" .. (bestSpot.short or "")] = true }
+                    local hasGold = (bestSpot.tag == "GOLD" or bestSpot.tag == "G+C")
+                    local hasCook = (bestSpot.tag == "COOK" or bestSpot.tag == "G+C")
+                    for _, sp in ipairs(altSpots or {}) do
+                        if #chosen >= 4 then break end
+                        local k = (sp.zone or "") .. ":" .. (sp.short or "")
+                        if not seenK[k] then
+                            if not hasGold and (sp.tag == "GOLD" or sp.tag == "G+C") then
+                                table.insert(chosen, sp); seenK[k] = true; hasGold = true
+                            elseif not hasCook and (sp.tag == "COOK" or sp.tag == "G+C") then
+                                table.insert(chosen, sp); seenK[k] = true; hasCook = true
+                            end
+                        end
+                    end
+                    for _, sp in ipairs(altSpots or {}) do
+                        if #chosen >= 4 then break end
+                        local k = (sp.zone or "") .. ":" .. (sp.short or "")
+                        if not seenK[k] then
+                            table.insert(chosen, sp); seenK[k] = true
+                        end
+                    end
+
+                    -- If bestSpot is a pure COOK spot but we have a closer/same-continent GOLD spot when preferGold is set, keep closest active and list the rest!
+                    stepWaypoints = { { zone = bestSpot.zone, x = bestSpot.x, y = bestSpot.y, radius = bestSpot.radius or 45 } }
+                    allPins = {}
+                    for i, sp in ipairs(chosen) do
+                        table.insert(allPins, buildFishPin(sp, i == 1))
+                    end
+                    selKey = allPins[1].key
+                    if bestSpot.note then
+                        table.insert(notes, string.format("|cSLG_OBJ_NEAREST SPOT:|r %s (%.1f, %.1f) — %s",
+                            bestSpot.zone or "", bestSpot.x or 0, bestSpot.y or 0, bestSpot.note))
+                    end
+                end
+
+                -- 3. Pool route: loop the pools this account has fished in one of the bracket's zones
+                local fishZones
+                if SLG.FishPools and type(spotsList) == "table" then
+                    fishZones = {}
+                    local order = {}
+                    if SLG.MapData and SLG.MapData.GetPlayerWorldPos then
+                        local _, _, _, pMapID = SLG.MapData:GetPlayerWorldPos()
+                        for _, sp in ipairs(spotsList) do
+                            if sp.zone and pMapID and SLG.MapData:GetMapID(sp.zone) == pMapID then
+                                order[#order + 1] = sp.zone
+                            end
+                        end
+                    end
+                    if bestSpot and bestSpot.zone then order[#order + 1] = bestSpot.zone end
+                    for _, sp in ipairs(spotsList) do
+                        if sp.zone then
+                            order[#order + 1] = sp.zone
+                            fishZones[sp.zone] = true
+                        end
+                    end
+                    local route, routeZone, nPools = SLG.FishPools:BestRouteFor(order)
+                    if route then
+                        local routePin = {
+                            key = "fishroute:" .. routeZone,
+                            zone = routeZone,
+                            x = route[1].x,
+                            y = route[1].y,
+                            radius = 25,
+                            route = route,
+                            label = string.format("|cff44ddff[POOLS]|r %s (%d saved)", routeZone, nPools),
+                            note = "Loop the pools you have fished here, nearest first.",
+                            isDefault = true,
+                        }
+                        allPins = allPins or {}
+                        for _, p in ipairs(allPins) do p.isDefault = nil end
+                        table.insert(allPins, 1, routePin)
+                        stepWaypoints = route
+                        selKey = routePin.key
+                        table.insert(notes, string.format("|cSLG_OBJ_POOL ROUTE:|r %d saved pools in %s. The arrow loops them nearest first.",
+                            math.min(nPools, #route), routeZone))
+                    else
+                        table.insert(notes, "|cSLG_OBJ_POOL ROUTE:|r Mouse over a pool as you fish it (or press |cSLG_WARN_Mark Fishing Pool|r on a controller) and the guide saves its spot for all your characters. Two saved pools in a zone make a looping route.")
+                    end
+                end
+
+                local actions = {}
+                if entry.actions then
+                    for _, a in ipairs(entry.actions) do table.insert(actions, a) end
+                else
+                    table.insert(actions, {
+                        type = "skill",
+                        prof = def.profName,
+                        level = toS,
+                        text = string.format("Fish to %s %d", def.profName, toS),
+                    })
+                end
+
+                table.insert(steps, {
+                    notes = notes,
+                    waypoints = stepWaypoints,
+                    actions = actions,
+                    altLocations = allPins,
+                    _selectedLocKey = selKey,
+                    _fishZones = fishZones,
                 })
             end
         end

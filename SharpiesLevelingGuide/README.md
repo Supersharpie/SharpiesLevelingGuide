@@ -2,7 +2,7 @@
 
 A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 
-**Version 1.3.0** · WoW Forever only · English
+**Version 1.4.0** · WoW Forever only · English
 
 ## What it does
 
@@ -10,13 +10,14 @@ A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 - **AoE Mage route** from 1 to 60.
 - **Completionist**: every quest in a zone in level order, for Loremaster.
 - **Professions (1–300)**: live skill-tracking routes for all 12 WoW Forever professions (First Aid, Cooking, Fishing, Herbalism, Mining, Skinning, Tailoring, Enchanting, Alchemy, Leatherworking, Blacksmithing and Engineering) with live TSM/Auctionator AH-smart recipe picking.
+- **Fishing pool routes**: every pool you fish is saved for all your characters, and the Fishing guide loops a zone's saved pools nearest first.
 - **Arrow** to the next step. It names the next unfinished objective, and for a single chest, tool or named mob it leads to the exact spot.
 - **Walking routes** on the world map and the minimap. They follow roads and go around hills, water, buildings and trees, and they work through caves and multi-floor cities (Ironforge, Undercity), with the Undercity, Thunder Bluff and Great Lift lifts.
 - **Flights, boats, zeppelins, the tram and portals** when they beat walking. Only flight paths you know are used, and the guide picks your flight at the flight master.
 - **Map pins** for the current step's camps and the next steps.
-- **Auto accept, turn-in and training**. It trains only the spells the route needs. Hold **Shift** to do it yourself.
+- **Auto accept, turn-in and training**. At the guide's class trainer stops it trains every class spell you can afford. Hold **Shift** to do it yourself.
 - **Quest Item Bar** for usable quest items, plus a **HUD opacity slider** and a **keybind to target the current step's NPC or mob** (in Options or ESC → Key Bindings → Sharpie's Leveling Guide).
-- **Works with Sharpie's Gear Judge**: it picks the quest reward that is your best upgrade.
+- **Works with Sharpie's Gear Judge**: it picks the quest reward that is your best upgrade, and a click on a quest in its Roadmap starts an upgrade run through that quest's chain.
 
 ## Install
 
@@ -39,6 +40,9 @@ Install it with the CurseForge app, or unzip it into `World of Warcraft\_forever
 | `/slg upcoming` | Toggle the UP NEXT upcoming-steps box |
 | `/slg skip`, `/slg back` | Next or previous step |
 | `/slg arrow`, `/slg pins`, `/slg minimap`, `/slg route` | Arrow and map display |
+| `/slg pools` | Show or hide your saved fishing pools on the maps |
+| `/slg run <questID>`, `/slg run stop` | Start or leave an upgrade run through a quest's chain |
+| `/slg markpool` | Mark the pool you're fishing (also a key binding, for controller players) |
 | `/slg nav`, `/slg travel`, `/slg marker` | Walking routes, flights and boats, the game's waypoint marker |
 | `/slg roads 0.5-1` | How much routes stick to roads (0.8 by default) |
 | `/slg itembar` | Quest Item Bar |
