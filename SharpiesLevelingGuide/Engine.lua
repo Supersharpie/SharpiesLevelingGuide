@@ -7,6 +7,12 @@
 local _, SLG = ...
 local Engine = {}
 SLG.Engine = Engine
+local HasMountOrRiding
+local RIDING_SPELL_SET = {
+    [33388] = true, [33391] = true, [6743] = true, [824] = true,
+    [825] = true, [826] = true, [828] = true, [10907] = true,
+    [18995] = true, [10861] = true, [10906] = true, [10908] = true, [18996] = true,
+}
 
 -- The chapter after g: nextGuideByClass (class token -> chapter name) overrides nextGuide for that class.
 function SLG:NextGuideName(g)
@@ -51,7 +57,7 @@ function Engine:Init()
 
     local f = CreateFrame("Frame")
     local events = {
-        "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "QUEST_ACCEPTED",
+        "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "QUEST_ACCEPTED", "QUEST_WATCH_UPDATE",
         "BAG_UPDATE_DELAYED", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP",
         "LEARNED_SPELL_IN_TAB", "SPELLS_CHANGED",
         "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_DATA_SOURCE_CHANGED",
@@ -412,6 +418,7 @@ function Engine:EvalActionRaw(act, stepIdx)
         return done, label
     elseif t == "train" then
         local done = SLG.IsSpellKnown(act.spellId)
+            or (act.spellId and RIDING_SPELL_SET[act.spellId] and HasMountOrRiding and HasMountOrRiding())
         return done, act.text or ("Train spell " .. tostring(act.spellId))
     elseif t == "xp" then
         local lvl = UnitLevel("player") or 1
@@ -548,6 +555,19 @@ function Engine:IsStepEligible(step)
         local rBit = SLG:GetPlayerRaceBit()
         if rBit ~= 0 and not SLG.HasBitOverlap(step.raceMask, rBit) then
             return false
+        end
+    end
+    if step.dungeon then
+        if not (SLG.IncludeDungeons and SLG:IncludeDungeons()) then
+            -- Never hide a dungeon objective/turn-in if the player already accepted that quest!
+            local holding = false
+            for _, act in ipairs(step.actions or {}) do
+                if act.qid and (act.type == "complete" or act.type == "turnin") and SLG:IsOnQuest(act.qid) then
+                    holding = true
+                    break
+                end
+            end
+            if not holding then return false end
         end
     end
     return true
@@ -738,12 +758,58 @@ function Engine:RefreshDynamicWaypoint()
     end
 end
 
+local TRANSITION_TYPES = {
+    fly = true, zone = true, hs = true, home = true, fp = true, deathskip = true,
+}
+local ZONE_CHANGE_TYPES = {
+    fly = true, zone = true, hs = true, deathskip = true,
+}
+
+local function IsPureTransitionStep(step)
+    if not step or not step.actions or #step.actions == 0 then return false end
+    for _, act in ipairs(step.actions) do
+        if not TRANSITION_TYPES[act.type] then return false end
+    end
+    return true
+end
+
+local function IsZoneChangeStep(step)
+    if not step or not step.actions or #step.actions == 0 then return false end
+    for _, act in ipairs(step.actions) do
+        if ZONE_CHANGE_TYPES[act.type] then return true end
+    end
+    return false
+end
+
+-- Auto-skip stale travel/bind/FP steps (e.g. joining a chapter mid-level on an existing toon)
+-- ONLY when every concrete step in the upcoming zone-visit block is already genuinely complete.
+-- Never skips chapter-ending travel steps (requires at least one concrete step ahead).
+function Engine:IsStaleTransitionStep(guide, idx)
+    local step = guide and guide.steps and guide.steps[idx]
+    if not IsPureTransitionStep(step) then return false end
+    local foundConcrete = false
+    for j = idx + 1, #guide.steps do
+        local nxt = guide.steps[j]
+        if nxt and not nxt.stickyUntil and self:IsStepEligible(nxt) then
+            if IsPureTransitionStep(nxt) then
+                if foundConcrete and IsZoneChangeStep(nxt) then break end
+            elseif nxt.actions and #nxt.actions > 0 then
+                foundConcrete = true
+                if not self:IsStepReallyComplete(guide, j) then
+                    return false
+                end
+            end
+        end
+    end
+    return foundConcrete
+end
+
 function Engine:Evaluate(autoAdvance)
     local g = self.currentGuide
     if not g or #g.steps == 0 then return end
 
     -- Skip over sticky-only steps automatically (they render in the Sticky Panel!)
-    -- and auto-advance completed steps!
+    -- and auto-advance completed steps (plus stale travel steps whose upcoming block is already done)!
     if autoAdvance then
         local guard = 0
         local maxGuard = #g.steps + 10
@@ -752,7 +818,7 @@ function Engine:Evaluate(autoAdvance)
             local st = g.steps[self.stepIdx]
             if st.stickyUntil then
                 self.stepIdx = self.stepIdx + 1
-            elseif self:IsStepComplete(g, self.stepIdx) then
+            elseif self:IsStepComplete(g, self.stepIdx) or self:IsStaleTransitionStep(g, self.stepIdx) then
                 self.stepIdx = self.stepIdx + 1
             else
                 break
@@ -1035,6 +1101,12 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
         -- Classic passes (questLogIndex, questId) or (questId): un-skip any steps for the quest just picked up!
         local qid = tonumber(arg2) or tonumber(arg1)
         if qid then self:ClearManualSkipForQuest(qid) end
+    elseif event == "QUEST_TURNED_IN" then
+        local qid = tonumber(arg1)
+        if qid then
+            SLG.sessionCompleted = SLG.sessionCompleted or {}
+            SLG.sessionCompleted[qid] = true
+        end
     elseif event == "PLAYER_XP_UPDATE" or event == "PLAYER_LEVEL_UP" then
         local curXP = UnitXP("player") or 0
         local curLvl = UnitLevel("player") or 1
@@ -1324,7 +1396,7 @@ local BLIZZARD_SPELLS = { 10, 6141, 8427, 10185, 10186, 10187 }
 local COC_SPELLS = { 120, 8492, 10159, 10160, 10161 }
 local ICE_BARRIER_SPELLS = { 11426, 13031, 13032, 13033 }
 
-local function HasMountOrRiding()
+HasMountOrRiding = function()
     if SLG.GetProfessionSkill then
         local r = SLG:GetProfessionSkill("Riding")
         if r and r >= 75 then return true end

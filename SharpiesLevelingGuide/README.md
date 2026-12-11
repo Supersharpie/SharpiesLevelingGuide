@@ -2,13 +2,13 @@
 
 A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 
-**Version 1.4.0** · WoW Forever only · English
+**Version 1.5.0** · WoW Forever only · English
 
 ## What it does
 
-- **Leveling guides from 1 to 60** for both factions: every race's starting zone, then routes through Forever's zones, including the new ones (Zephras Isle, Riverglades, Shen'dralas, Azshara, Mount Hyjal).
-- **AoE Mage route** from 1 to 60.
-- **Completionist**: every quest in a zone in level order, for Loremaster.
+- **Leveling guides from 1 to 60** for both factions: every race's starting zone, then optimized routes through Classic & Forever's custom zones (Zephras Isle, Riverglades, Shen'dralas, Azshara, Mount Hyjal) — with a live **Solo Speedrun vs. + Weave In Dungeons** toggle (17 Classic & Forever dungeons per faction) and a first-run **Route Setup** panel (`/slg setup`).
+- **Alliance & Horde AoE Mage routes** from 1 to 60 (pure solo Frost Blizzard routes for Human/Gnome/High Elf and Undead/Orc/Troll Mages, with optional BiS gear & Zul'Farrak Solo Graveyard chapters).
+- **Completionist**: every quest in a zone in True Loremaster order, with automatic profession gating and level-following zone recommendations.
 - **Professions (1–300)**: live skill-tracking routes for all 12 WoW Forever professions (First Aid, Cooking, Fishing, Herbalism, Mining, Skinning, Tailoring, Enchanting, Alchemy, Leatherworking, Blacksmithing and Engineering) with live TSM/Auctionator AH-smart recipe picking.
 - **Fishing pool routes**: every pool you fish is saved for all your characters, and the Fishing guide loops a zone's saved pools nearest first.
 - **Arrow** to the next step. It names the next unfinished objective, and for a single chest, tool or named mob it leads to the exact spot.
@@ -31,6 +31,8 @@ Install it with the CurseForge app, or unzip it into `World of Warcraft\_forever
 | Command | What it does |
 |---|---|
 | `/slg` | Show or hide the guide |
+| `/slg setup` | Open the Route Setup onboarding wizard |
+| `/slg dungeons` (`on`, `off`) | Toggle Solo Speedrun vs. + Weave In Dungeons |
 | `/slg options` | Options and profiles |
 | `/slg opacity 20-100` | Set HUD transparency |
 | `/slg comp` | Completionist chapters |

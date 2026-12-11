@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: |cff00ccffSharpie's|r |cff3fc7ebLeveling Guide|r
-## Notes: WoW Forever 1-60 leveling guide for both factions, plus an AoE Mage route and Completionist: arrow, walking routes, map pins and auto quest handling.
+## Notes: WoW Forever 1-60 leveling guide for both factions (with optional dungeon weaving), Alliance & Horde AoE Mage routes, Completionist, and Professions: arrow, walking routes, map pins and auto quest handling.
 ## Author: SuperSharpie
-## Version: 1.4.0
+## Version: 1.5.0
 ## OptionalDeps: SharpiesGearJudge, SharpiesGearJudge_Talents, TomTom, QuestieDB
 ## SavedVariables: SLG_DB
 ## SavedVariablesPerCharacter: SLG_CharDB
@@ -44,6 +44,12 @@ Guides\Human_AoE_Mage_24-34.lua
 Guides\Human_AoE_Mage_34-44.lua
 Guides\Human_AoE_Mage_44-52.lua
 Guides\Human_AoE_Mage_52-60.lua
+
+Guides\Horde_AoE_Mage_1-24.lua
+Guides\Horde_AoE_Mage_24-34.lua
+Guides\Horde_AoE_Mage_34-44.lua
+Guides\Horde_AoE_Mage_44-52.lua
+Guides\Horde_AoE_Mage_52-60.lua
 
 Guides\Completionist_Alliance_EK.lua
 Guides\Completionist_Alliance_Kalimdor.lua

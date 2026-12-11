@@ -48,6 +48,16 @@ function Comp:IsQuestEligible(q)
             return false
         end
     end
+    if meta.sk and meta.sk[1] then
+        -- Profession-gated open-world/dungeon quest: show if player has that profession, or already accepted/completed it
+        if not SLG.IsQuestCompleted(q[1]) and not SLG:IsOnQuest(q[1]) then
+            local cur, maxR = SLG:GetProfessionSkill(meta.sk[1])
+            local req = meta.sk[2] or 1
+            if (maxR or 0) == 0 or (cur or 0) < req then
+                return false
+            end
+        end
+    end
     return true
 end
 
@@ -81,9 +91,10 @@ function Comp:IsQuestAvailableAtLevel(q, pLvl)
 end
 
 function Comp:GetZoneProgress(guide, pLvl)
-    if not guide or not guide.quests then return 0, 0, 0, 0 end
+    if not guide or not guide.quests then return 0, 0, 0, 0, nil end
     pLvl = pLvl or (UnitLevel and UnitLevel("player")) or 60
     local done, total, readyNow, locked = 0, 0, 0, 0
+    local lowestReady = nil
     for _, q in ipairs(guide.quests) do
         if self:IsQuestEligible(q) then
             total = total + 1
@@ -91,12 +102,16 @@ function Comp:GetZoneProgress(guide, pLvl)
                 done = done + 1
             elseif self:IsQuestAvailableAtLevel(q, pLvl) then
                 readyNow = readyNow + 1
+                local ql = q[3] or self:GetQuestReqLevel(q) or 1
+                if not lowestReady or ql < lowestReady then
+                    lowestReady = ql
+                end
             else
                 locked = locked + 1
             end
         end
     end
-    return done, total, readyNow, locked
+    return done, total, readyNow, locked, lowestReady
 end
 
 function Comp:IsGuideVisible(guide)
@@ -121,28 +136,36 @@ function Comp:GetGlobalProgress()
     return done, total
 end
 
--- Recommend top 2 open-world zones matching the player's current level with uncompleted quests!
+-- Recommend top 2 open-world zones in True Loremaster order:
+-- Always finish lowest-level zones with ready quests first (never skip unfinished starter/lower zones!),
+-- preferring same-continent zones within the same 5-level bracket to minimize travel.
 function Comp:GetRecommendedZonesForLevel(pLvl, excludeId, preferSubgroup)
     pLvl = pLvl or (UnitLevel and UnitLevel("player")) or 60
     local cands = {}
     for _, g in ipairs(self.Guides) do
         if g.id ~= excludeId and g.category == "openworld" and self:IsGuideVisible(g) then
-            local _, _, readyNow = self:GetZoneProgress(g, pLvl)
+            local _, _, readyNow, _, lowestReady = self:GetZoneProgress(g, pLvl)
             if readyNow > 0 then
-                local minL = g.minLevel or 1
-                local maxL = g.maxLevel or 60
-                local mid = (minL + maxL) * 0.5
-                local inBand = (pLvl >= minL - 2 and pLvl <= maxL + 2)
-                -- Prefer at-level zones on the same continent, then nearby lower-level cleanup zones!
-                local score = readyNow
-                if inBand then score = score + 120 end
-                if preferSubgroup and g.subgroup == preferSubgroup then score = score + 25 end
-                score = score - math.abs(pLvl - mid) * 3.5
-                table.insert(cands, { guide = g, ready = readyNow, score = score })
+                local low = lowestReady or g.minLevel or 1
+                local tier = math.floor(math.max(0, low - 1) / 5)
+                local sameSub = (preferSubgroup and g.subgroup == preferSubgroup) and 1 or 0
+                table.insert(cands, {
+                    guide = g,
+                    ready = readyNow,
+                    lowest = low,
+                    tier = tier,
+                    sameSub = sameSub,
+                })
             end
         end
     end
-    table.sort(cands, function(a, b) return a.score > b.score end)
+    table.sort(cands, function(a, b)
+        if a.tier ~= b.tier then return a.tier < b.tier end
+        if a.sameSub ~= b.sameSub then return a.sameSub > b.sameSub end
+        if a.ready ~= b.ready then return a.ready > b.ready end
+        if a.lowest ~= b.lowest then return a.lowest < b.lowest end
+        return (a.guide.minLevel or 1) < (b.guide.minLevel or 1)
+    end)
     local out = {}
     for i = 1, math.min(2, #cands) do
         table.insert(out, cands[i])

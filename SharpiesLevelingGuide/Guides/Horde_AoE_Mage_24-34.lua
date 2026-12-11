@@ -1,0 +1,139 @@
+-- ============================================================================
+-- Sharpie's Leveling Guide — Horde_AoE_Mage_24-34.lua
+-- Hillsbrad Fields & Town Hall -> Shimmering Flats -> Arathi & Yeti Cave AoE
+-- Copyright (c) 2026 SuperSharpie. All Rights Reserved.
+-- ============================================================================
+local _, SLG = ...
+
+SLG:RegisterDeferredPack("Horde", function()
+
+-- ============================================================================
+-- Chapter 6: 24-27 Hillsbrad Fields & Tarren Mill AoE
+-- ============================================================================
+SLG:RegisterGuide({
+    name = "24-27 Hillsbrad Fields & Tarren Mill AoE",
+    pack = "leveling",
+    faction = "Horde",
+    classMask = 128,
+    group = "Sharpie's Forever AoE Mage",
+    subgroup = "24-34 Max-Speed Horde AoE Mage",
+    nextGuide = "27-29 Shimmering Flats & 1k Needles AoE",
+    minLevel = 24, maxLevel = 27,
+    steps = {
+        { notes = { "Hearth straight back to Tarren Mill (or fly from Undercity to Tarren Mill)!" }, actions = { { type = "hs", dest = "Tarren Mill", text = "Hearth to Tarren Mill" } } },
+        { target = "Stanley", notes = { "Head west to the house at 32.6, 35.5 just north of Hillsbrad Fields and feed the Elixir of Pain to |cSLG_NPC_Stanley|r (+2,900 FREE XP!)." }, waypoints = { { zone = "Hillsbrad Foothills", x = 32.6, y = 35.5 } }, actions = { { type = "turnin", qid = 502, text = "Turn in Elixir of Pain" } } },
+        { mobMinLvl = 23, mobMaxLvl = 26, notes = { "|cSLG_WARN_AoE CAMP #3 — HILLSBRAD TOWN HALL & FIELDS (L23-26 PURE MELEE!):|r Pull 5-7 melee |cSLG_MOB_Hillsbrad Councilmen|r & |cSLG_MOB_Farmers|r around the town hall (30.2, 42.2) — slay Magistrate Burnside, destroy the Hillsbrad Town Registry, and knock out Clerk Horrace Whitesteed + Citizen Wilkes (567)! Keep AoE-pulling the fields straight to Level 26!", "|cSLG_WARN_TALENTS (L25-26):|r |cSLG_NPC_Ice Block 1/1|r at L25 (HUGE AoE gather tool!) -> |cSLG_NPC_Frost Channeling 3/3|r at L26!" }, waypoints = { { zone = "Hillsbrad Foothills", x = 30.2, y = 42.2, radius = 40 }, { zone = "Hillsbrad Foothills", x = 34.7, y = 44.6, radius = 45 }, { zone = "Hillsbrad Foothills", x = 29.5, y = 42.0, radius = 35 } }, actions = { { type = "complete", qid = 532, idx = 1, text = "Magistrate Burnside slain (1)" }, { type = "complete", qid = 532, idx = 2, text = "Hillsbrad Councilman slain (5)" }, { type = "complete", qid = 532, idx = 3, text = "Hillsbrad Proclamation destroyed (1)" }, { type = "complete", qid = 532, idx = 4, text = "Hillsbrad Town Registry destroyed (1)" }, { type = "complete", qid = 567, idx = 1, text = "Clerk Horrace Whitesteed slain (1)" }, { type = "complete", qid = 567, idx = 2, text = "Citizen Wilkes slain (1)" }, { type = "xp", level = 26, text = "AoE Hillsbrad Fields to Level 26 (Cone of Cold unlocks!)!" } } },
+        { target = "High Executor Darthalia", notes = { "Return to Tarren Mill and turn in Battle of Hillsbrad Pt 4 (+2,100 XP) for Part 5 (Foreman Bonds & Miners!)." }, waypoints = { { zone = "Hillsbrad Foothills", x = 62.3, y = 20.4 } }, actions = { { type = "turnin", qid = 532, text = "Turn in Battle of Hillsbrad" }, { type = "accept", qid = 539, text = "Accept Battle of Hillsbrad" } } },
+        { notes = { "|cSLG_WARN_LEVEL 26 CONE OF COLD SPIKE!|r Cast |cSLG_WARN_Teleport: Undercity|r to train Cone of Cold & Frostbolt R5!" }, actions = { { type = "cast", spellId = 3563, dest = "Undercity", text = "Cast Teleport: Undercity" } } },
+        { target = "Anastasia Hartwell", notes = { "Train |cSLG_WARN_Cone of Cold|r and |cSLG_WARN_Frostbolt (Rank 5)|r with |cSLG_NPC_Anastasia Hartwell|r!" }, waypoints = { { zone = "Undercity", x = 85.1, y = 10.0 } }, actions = { { type = "train", spellId = 120, text = "Train Cone of Cold" }, { type = "train", spellId = 8406, text = "Train Frostbolt (Rank 5)" } } },
+        { target = "Michael Garrett", notes = { "Fly from Undercity back to Tarren Mill (keep HS ready!)." }, waypoints = { { zone = "Undercity", x = 63.3, y = 48.6 } }, actions = { { type = "fly", dest = "Tarren Mill", text = "Fly to Tarren Mill" } } },
+        { mobMinLvl = 25, mobMaxLvl = 28, notes = { "|cSLG_WARN_AoE CAMP #4 — AZURELODE MINE & SOUTH HILLSBRAD (L25-28):|r Clear 10 melee |cSLG_MOB_Hillsbrad Miners|r + |cSLG_MOB_Foreman Bonds|r (539) and Miner Hackett + Farmer Kalaba (567) at Azurelode Mine (30.4, 55.6), pulling 6-packs with Ice Block -> Nova -> Blizzard -> Cone of Cold straight to |cSLG_OBJ_Level 28|r (unlocks Blizzard R2 AND all 4 Shimmering Flats quests immediately!)!", "|cSLG_WARN_TALENTS (L27-28):|r |cSLG_NPC_Shatter 1/3|r at L27 -> |cSLG_NPC_2/3|r at L28!" }, waypoints = { { zone = "Hillsbrad Foothills", x = 30.4, y = 55.6, radius = 40 }, { zone = "Hillsbrad Foothills", x = 35.8, y = 46.2, radius = 40 } }, actions = { { type = "complete", qid = 539, idx = 1, text = "Foreman Bonds slain (1)" }, { type = "complete", qid = 539, idx = 2, text = "Hillsbrad Miner slain (10)" }, { type = "complete", qid = 567, idx = 3, text = "Miner Hackett slain (1)" }, { type = "complete", qid = 567, idx = 4, text = "Farmer Kalaba slain (1)" }, { type = "xp", level = 28, text = "Ding Level 28 (Blizzard Rank 2 + Shimmering Flats quests unlock!)!" } } },
+        { target = "High Executor Darthalia", notes = { "Hearth to Tarren Mill and turn in Battle of Hillsbrad Pt 5 (+2,300 XP) & Dangerous! (+2,300 XP) to |cSLG_NPC_High Executor Darthalia|r!" }, waypoints = { { zone = "Hillsbrad Foothills", x = 62.3, y = 20.4 } }, actions = { { type = "turnin", qid = 539, text = "Turn in Battle of Hillsbrad" }, { type = "turnin", qid = 567, text = "Turn in Dangerous!" } } },
+        { notes = { "|cSLG_WARN_HUGE L28 POWER SPIKE!|r Cast |cSLG_WARN_Teleport: Orgrimmar|r to train |cSLG_WARN_Blizzard (Rank 2)|r right before heading to Shimmering Flats!" }, actions = { { type = "cast", spellId = 3567, dest = "Orgrimmar", text = "Cast Teleport: Orgrimmar" } } },
+    },
+})
+
+-- ============================================================================
+-- Chapter 7: 28-29 Shimmering Flats & Thousand Needles AoE
+-- ============================================================================
+SLG:RegisterGuide({
+    name = "27-29 Shimmering Flats & 1k Needles AoE",
+    pack = "leveling",
+    faction = "Horde",
+    classMask = 128,
+    group = "Sharpie's Forever AoE Mage",
+    subgroup = "24-34 Max-Speed Horde AoE Mage",
+    nextGuide = "29-32 Arathi Hammerfall & Hillsbrad Yeti Cave AoE",
+    minLevel = 28, maxLevel = 29,
+    steps = {
+        { target = "Pephredo", notes = { "|cSLG_WARN_HUGE L28 POWER SPIKE!|r Train |cSLG_WARN_Blizzard (Rank 2)|r, |cSLG_WARN_Arcane Intellect (Rank 3)|r, and |cSLG_WARN_Conjure Mana Agate|r with |cSLG_NPC_Pephredo|r before flying south!" }, waypoints = { { zone = "Orgrimmar", x = 38.4, y = 85.6 } }, actions = { { type = "train", spellId = 6141, text = "Train Blizzard (Rank 2)" }, { type = "train", spellId = 1461, text = "Train Arcane Intellect (Rank 3)" }, { type = "train", spellId = 759, text = "Train Conjure Mana Agate" } } },
+        { target = "Doras", notes = { "Fly from Orgrimmar to Crossroads, then run south to Camp Taurajo -> Great Lift -> Thousand Needles!" }, waypoints = { { zone = "Orgrimmar", x = 45.1, y = 63.9 } }, actions = { { type = "fly", dest = "Crossroads", text = "Fly to Crossroads" } } },
+        { target = "Omusa Thunderhorn", notes = { "Unlock the Camp Taurajo flight path at |cSLG_NPC_Omusa Thunderhorn|r on your way south!" }, waypoints = { { zone = "The Barrens", x = 44.5, y = 59.2 } }, actions = { { type = "fp", node = "Camp Taurajo", text = "Get the Camp Taurajo flight path" } } },
+        { target = "Nyse", notes = { "Take the Great Lift into Thousand Needles -> Freewind Post and unlock the flight path at |cSLG_NPC_Nyse|r!" }, waypoints = { { zone = "Thousand Needles", x = 45.1, y = 49.1 } }, actions = { { type = "fp", node = "Freewind Post", text = "Get the Freewind Post flight path" } } },
+        { target = "Innkeeper Abeqwa", notes = { "Bind your Hearthstone at |cSLG_NPC_Innkeeper Abeqwa|r in Freewind Post." }, waypoints = { { zone = "Thousand Needles", x = 46.1, y = 51.5 } }, actions = { { type = "home", location = "Freewind Post", text = "Set Hearthstone to Freewind Post" } } },
+        { target = "Fizzle Brassbolts", notes = { "Run east onto the Shimmering Flats Raceway and grab all 4 Level 28 pure-melee quests in one sweep! Talk to |cSLG_NPC_Fizzle Brassbolts|r & |cSLG_NPC_Wizzle Brassbolts|r." }, waypoints = { { zone = "Thousand Needles", x = 78.1, y = 77.1 } }, actions = { { type = "accept", qid = 1104, text = "Accept Salt Flat Venom" }, { type = "accept", qid = 1105, text = "Accept Hardened Shells" } } },
+        { target = "Kravel Koalbeard", notes = { "Right beside them, accept Rocket Car Parts from |cSLG_NPC_Kravel Koalbeard|r (+2,500 XP!)." }, waypoints = { { zone = "Thousand Needles", x = 77.8, y = 77.3 } }, actions = { { type = "accept", qid = 1110, text = "Accept Rocket Car Parts" } } },
+        { target = "Trackmaster Zherin", notes = { "Walk east to |cSLG_NPC_Trackmaster Zherin|r for A Bump in the Road (+2,650 XP!)." }, waypoints = { { zone = "Thousand Needles", x = 81.6, y = 78.0 } }, actions = { { type = "accept", qid = 1175, text = "Accept A Bump in the Road" } } },
+        { mobMinLvl = 28, mobMaxLvl = 31, notes = { "|cSLG_WARN_AoE CAMP #5 — SHIMMERING FLATS (L28-31 PURE MELEE, FLAT OPEN DESERT!!):|r Zero trees, zero casters — shred 6-8 packs of |cSLG_MOB_Scorpid Reavers|r, |cSLG_MOB_Sparkleshell Tortoises|r & |cSLG_MOB_Saltstone Basilisks|r (Nova BEFORE Basilisks stun!) with brand-new |cSLG_WARN_Blizzard (Rank 2)|r + Cone of Cold, click 30 Rocket Car Parts, and push straight to Level 29!", "|cSLG_WARN_TALENT (L29):|r Finish |cSLG_NPC_Shatter 3/3|r MAXED (+50% Crit on frozen targets!!)!" }, waypoints = { { zone = "Thousand Needles", x = 71.5, y = 74.7, radius = 50 }, { zone = "Thousand Needles", x = 74.7, y = 56.4, radius = 50 }, { zone = "Thousand Needles", x = 77.8, y = 87.8, radius = 50 } }, actions = { { type = "complete", qid = 1104, idx = 1, text = "Salty Scorpid Venom (6)" }, { type = "complete", qid = 1105, idx = 1, text = "Hardened Tortoise Shell (9)" }, { type = "complete", qid = 1110, idx = 1, text = "Rocket Car Parts (30)" }, { type = "complete", qid = 1175, idx = 1, text = "Saltstone Snapper slain (10)" }, { type = "complete", qid = 1175, idx = 2, text = "Saltstone Gazer slain (10)" }, { type = "complete", qid = 1175, idx = 3, text = "Saltstone Crystalhide slain (6)" }, { type = "xp", level = 29, text = "Hit Level 29 with Blizzard Rank 2!" } } },
+        { target = "Fizzle Brassbolts", notes = { "Turn in Salt Flat Venom (+1,850 XP) and Hardened Shells (+2,450 XP) at the Raceway!" }, waypoints = { { zone = "Thousand Needles", x = 78.1, y = 77.1 } }, actions = { { type = "turnin", qid = 1104, text = "Turn in Salt Flat Venom" }, { type = "turnin", qid = 1105, text = "Turn in Hardened Shells" } } },
+        { target = "Kravel Koalbeard", notes = { "Turn in Rocket Car Parts (+2,500 XP) to |cSLG_NPC_Kravel Koalbeard|r!" }, waypoints = { { zone = "Thousand Needles", x = 77.8, y = 77.3 } }, actions = { { type = "turnin", qid = 1110, text = "Turn in Rocket Car Parts" } } },
+        { target = "Trackmaster Zherin", notes = { "Turn in A Bump in the Road (+2,650 XP) to |cSLG_NPC_Trackmaster Zherin|r!" }, waypoints = { { zone = "Thousand Needles", x = 81.6, y = 78.0 } }, actions = { { type = "turnin", qid = 1175, text = "Turn in A Bump in the Road" } } },
+        { notes = { "Cast |cSLG_WARN_Teleport: Undercity|r to launch into Arathi Hammerfall & Hillsbrad Yeti Cave AoE!" }, actions = { { type = "cast", spellId = 3563, dest = "Undercity", text = "Cast Teleport: Undercity" } } },
+    },
+})
+
+-- ============================================================================
+-- Chapter 8: 29-32 Arathi Hammerfall & Hillsbrad Yeti Cave AoE
+-- ============================================================================
+SLG:RegisterGuide({
+    name = "29-32 Arathi Hammerfall & Hillsbrad Yeti Cave AoE",
+    pack = "leveling",
+    faction = "Horde",
+    classMask = 128,
+    group = "Sharpie's Forever AoE Mage",
+    subgroup = "24-34 Max-Speed Horde AoE Mage",
+    nextGuide = "32-34 Arathi Farms & Alterac Yetis -> Dustwallow Prep",
+    minLevel = 29, maxLevel = 32,
+    steps = {
+        { target = "Michael Garrett", notes = { "Fly from Undercity to Tarren Mill, Hillsbrad Foothills." }, waypoints = { { zone = "Undercity", x = 63.3, y = 48.6 } }, actions = { { type = "fly", dest = "Tarren Mill", text = "Fly to Tarren Mill" } } },
+        { target = "Innkeeper Shay", notes = { "Bind your Hearthstone to Tarren Mill with |cSLG_NPC_Innkeeper Shay|r (right below Hillsbrad Yeti Cave!)." }, waypoints = { { zone = "Hillsbrad Foothills", x = 62.8, y = 19.0 } }, actions = { { type = "home", location = "Tarren Mill", text = "Set Hearthstone to Tarren Mill" } } },
+        { mobMinLvl = 30, mobMaxLvl = 32, notes = { "|cSLG_WARN_AoE CAMP #6 — HILLSBRAD YETI CAVE (L30-32 PURE MELEE, 34 SPAWNS!!):|r Run west to the Yeti Cave (44.7, 30.7) and chain-pull 6-8 |cSLG_MOB_Cave Yetis|r & |cSLG_MOB_Ferocious Yetis|r with Ice Block -> Nova -> Blizzard Rank 2 -> Cone of Cold shatter until Level 30!", "|cSLG_WARN_TALENT (L30):|r Put 1/3 into |cSLG_NPC_Improved Cone of Cold|r!" }, waypoints = { { zone = "Hillsbrad Foothills", x = 44.7, y = 30.7, radius = 35 }, { zone = "Hillsbrad Foothills", x = 44.0, y = 28.4, radius = 35 }, { zone = "Hillsbrad Foothills", x = 45.9, y = 34.0, radius = 35 } }, actions = { { type = "xp", level = 30, text = "AoE Hillsbrad Yeti Cave to Level 30 (Ice Armor + Water R4!)!" } } },
+        { notes = { "|cSLG_WARN_LEVEL 30 AoE SPIKE!|r Cast |cSLG_WARN_Teleport: Undercity|r to train Ice Armor, Water R4 & Arcane Explosion R3!" }, actions = { { type = "cast", spellId = 3563, dest = "Undercity", text = "Cast Teleport: Undercity" } } },
+        { target = "Anastasia Hartwell", notes = { "Train |cSLG_WARN_Ice Armor|r, |cSLG_WARN_Conjure Water (Rank 4)|r, and |cSLG_WARN_Arcane Explosion (Rank 3)|r with |cSLG_NPC_Anastasia Hartwell|r!" }, waypoints = { { zone = "Undercity", x = 85.1, y = 10.0 } }, actions = { { type = "train", spellId = 7302, text = "Train Ice Armor" }, { type = "train", spellId = 6127, text = "Train Conjure Water (Rank 4)" }, { type = "train", spellId = 8438, text = "Train Arcane Explosion (Rank 3)" } } },
+        { notes = { "Hearth straight back to Tarren Mill!" }, actions = { { type = "hs", dest = "Tarren Mill", text = "Hearth to Tarren Mill" } } },
+        { mobMinLvl = 30, mobMaxLvl = 32, notes = { "Finish shredding |cSLG_MOB_Hillsbrad Cave Yetis|r with brand-new |cSLG_WARN_Ice Armor|r + Blizzard R2 + Imp. Cone of Cold all the way to Level 32!", "|cSLG_WARN_TALENTS (L31-32):|r |cSLG_NPC_Improved Cone of Cold 2/3|r at L31 -> |cSLG_NPC_3/3 MAXED|r at L32!" }, waypoints = { { zone = "Hillsbrad Foothills", x = 44.7, y = 30.7, radius = 35 }, { zone = "Hillsbrad Foothills", x = 44.0, y = 28.4, radius = 35 } }, actions = { { type = "xp", level = 32, text = "AoE Hillsbrad Yeti Cave to Level 32!" } } },
+        { target = "Urda", notes = { "Run east through Thoradin's Wall into Arathi Highlands -> Hammerfall and unlock the flight path at |cSLG_NPC_Urda|r!" }, waypoints = { { zone = "Arathi Highlands", x = 73.0, y = 32.7 } }, actions = { { type = "fp", node = "Hammerfall", text = "Get the Hammerfall flight path" } } },
+        { target = "Innkeeper Adegwa", notes = { "Bind your Hearthstone in Hammerfall with |cSLG_NPC_Innkeeper Adegwa|r (right beside Arathi AoE farms!)." }, waypoints = { { zone = "Arathi Highlands", x = 73.8, y = 32.5 } }, actions = { { type = "home", location = "Hammerfall", text = "Set Hearthstone to Hammerfall" } } },
+    },
+})
+
+-- ============================================================================
+-- Chapter 9: 32-34 Arathi Farms & Alterac Yetis -> Dustwallow Prep
+-- ============================================================================
+SLG:RegisterGuide({
+    name = "32-34 Arathi Farms & Alterac Yetis -> Dustwallow Prep",
+    pack = "leveling",
+    faction = "Horde",
+    classMask = 128,
+    group = "Sharpie's Forever AoE Mage",
+    subgroup = "24-34 Max-Speed Horde AoE Mage",
+    nextGuide = "34-37 Dustwallow Marsh AoE (Brackenwall & Mirefins)",
+    minLevel = 32, maxLevel = 34,
+    steps = {
+        { target = "Tor'gan", notes = { "In Hammerfall, talk to |cSLG_NPC_Tor'gan|r and |cSLG_NPC_Drum Fel|r for |cSLG_OBJ_The Hammer May Fall|r (676) & |cSLG_OBJ_Call to Arms|r (677)!" }, waypoints = { { zone = "Arathi Highlands", x = 74.7, y = 36.3 } }, actions = { { type = "accept", qid = 676, text = "Accept The Hammer May Fall" }, { type = "accept", qid = 677, text = "Accept Call to Arms" } } },
+        { mobMinLvl = 31, mobMaxLvl = 34, notes = { "|cSLG_WARN_AoE CAMP #7 — GO'SHEK FARM & ARATHI RAPTORS (L31-34 PURE MELEE!!):|r Horde's exclusive Go'Shek Farm (61.5, 55.0) & Highland Raptors (52.0, 62.0) have zero casters! Pull 6-8 |cSLG_MOB_Highland Striders/Thrashers|r or |cSLG_MOB_Go'Shek Farmhands|r, and sweep Witherbark Trolls (677) & outer Boulderfist Ogres (676 — avoid Shamans!) to Level 33!", "|cSLG_WARN_TALENT (L33):|r |cSLG_NPC_Ice Shards 3/5|r!" }, waypoints = { { zone = "Arathi Highlands", x = 61.5, y = 55.0, radius = 45 }, { zone = "Arathi Highlands", x = 52.0, y = 62.0, radius = 45 }, { zone = "Arathi Highlands", x = 68.0, y = 68.0, radius = 45 }, { zone = "Arathi Highlands", x = 33.5, y = 44.5, radius = 45 } }, actions = { { type = "complete", qid = 677, idx = 1, text = "Witherbark Axe Thrower slain (10)" }, { type = "complete", qid = 677, idx = 2, text = "Witherbark Headhunter slain (10)" }, { type = "complete", qid = 677, idx = 3, text = "Witherbark Witch Doctor slain (8)" }, { type = "complete", qid = 676, idx = 1, text = "Boulderfist Ogre slain (8)" }, { type = "complete", qid = 676, idx = 2, text = "Boulderfist Enforcer slain (10)" }, { type = "xp", level = 33, text = "AoE Arathi Farms & Raptors to Level 33!" } } },
+        { target = "Tor'gan", notes = { "Hearth back to Hammerfall and turn in The Hammer May Fall (+2,550 XP) & Call to Arms (+2,550 XP)!" }, waypoints = { { zone = "Arathi Highlands", x = 74.7, y = 36.3 } }, actions = { { type = "turnin", qid = 676, text = "Turn in The Hammer May Fall" }, { type = "turnin", qid = 677, text = "Turn in Call to Arms" } } },
+        { mobMinLvl = 33, mobMaxLvl = 35, notes = { "|cSLG_WARN_AoE CAMP #8 — DABYRIE'S FARMSTEAD & HIGHLAND FLESHSTALKERS (L33-35 PURE MELEE!):|r Pull 6-8 pure-melee |cSLG_MOB_Dabyrie Laborers/Militia|r (55.5, 40.5) or |cSLG_MOB_Highland Fleshstalkers|r (52.0, 62.0) straight to Level 34!", "|cSLG_WARN_TALENT (L34):|r |cSLG_NPC_Ice Shards 4/5|r!" }, waypoints = { { zone = "Arathi Highlands", x = 55.5, y = 40.5, radius = 45 }, { zone = "Arathi Highlands", x = 52.0, y = 62.0, radius = 45 } }, actions = { { type = "xp", level = 34, text = "Ding Level 34 in Arathi Highlands!" } } },
+        { notes = { "DING LEVEL 34! Cast |cSLG_WARN_Teleport: Orgrimmar|r to train your L32-34 kit and launch into Dustwallow Mirefin Murlocs!" }, actions = { { type = "cast", spellId = 3567, dest = "Orgrimmar", text = "Cast Teleport: Orgrimmar" } } },
+        { target = "Pephredo", notes = { "Train |cSLG_WARN_Cone of Cold (Rank 2)|r, |cSLG_WARN_Mage Armor|r, |cSLG_WARN_Conjure Food (Rank 4)|r, |cSLG_WARN_Flamestrike (Rank 3)|r, and |cSLG_WARN_Frostbolt (Rank 6)|r with |cSLG_NPC_Pephredo|r!", "|cSLG_WARN_TAILORING CHECK (L33):|r Blue |cSLG_LOOT_Robe of Power|r (L33 Chest) unlocks around Tailoring 155-160 on Forever!" }, waypoints = { { zone = "Orgrimmar", x = 38.4, y = 85.6 } }, actions = { { type = "train", spellId = 8492, text = "Train Cone of Cold (Rank 2)" }, { type = "train", spellId = 6117, text = "Train Mage Armor" }, { type = "train", spellId = 6129, text = "Train Conjure Food (Rank 4)" }, { type = "train", spellId = 8422, text = "Train Flamestrike (Rank 3)" }, { type = "train", spellId = 8407, text = "Train Frostbolt (Rank 6)" } } },
+        { target = "Doras", notes = { "Fly from Orgrimmar to Camp Taurajo, The Barrens (gateway straight east into Dustwallow Marsh!)." }, waypoints = { { zone = "Orgrimmar", x = 45.1, y = 63.9 } }, actions = { { type = "fly", dest = "Camp Taurajo", text = "Fly to Camp Taurajo" } } },
+        { target = "Innkeeper Byula", notes = { "Set your Hearthstone at |cSLG_NPC_Innkeeper Byula|r in Camp Taurajo (Brackenwall Village has no innkeeper — Camp Taurajo is a 45-second run west of Dustwallow Marsh!). MAX-SPEED HORDE 24-34 COMPLETE!" }, waypoints = { { zone = "The Barrens", x = 45.6, y = 59.0 } }, actions = { { type = "home", location = "Camp Taurajo", text = "Set Hearthstone to Camp Taurajo" } } },
+    },
+})
+
+-- ============================================================================
+-- OPTIONAL CHAPTER: OPT 30-34 Horde Forever BiS Gear (Nether-lace & Helcular)
+-- ============================================================================
+SLG:RegisterGuide({
+    name = "OPT 30-34 Horde BiS Gear (Nether-lace & Hillsbrad)",
+    pack = "leveling",
+    faction = "Horde",
+    classMask = 128,
+    group = "Sharpie's Forever AoE Mage",
+    subgroup = "Optional Chapters (Horde BiS & Solos)",
+    optional = true,
+    minLevel = 26, maxLevel = 34,
+    steps = {
+        { target = "Deino", notes = { "|cSLG_WARN_OPTIONAL MAGE CLASS GEAR — NETHER-LACE ROBE/TUNIC (L26+):|r In Orgrimmar (Valley of Spirits), accept Waters of Xavian from |cSLG_NPC_Deino|r!" }, waypoints = { { zone = "Orgrimmar", x = 38.5, y = 86.1 } }, actions = { { type = "accept", qid = 1944, text = "Accept Waters of Xavian" } } },
+        { notes = { "In eastern Ashenvale (Xavian, 76.0, 41.0), fill the phial at the waterfall and slay Laughing Sisters for 12 Hair!" }, waypoints = { { zone = "Ashenvale", x = 76.0, y = 41.0, radius = 35 } }, actions = { { type = "complete", qid = 1944, idx = 1, text = "Xavian Water Sample (1)" } } },
+        { target = "Deino", notes = { "Return to |cSLG_NPC_Deino|r in Orgrimmar, complete Laughing Sisters (1945) -> Nether-lace Garment (1946)!" }, waypoints = { { zone = "Orgrimmar", x = 38.5, y = 86.1 } }, actions = { { type = "turnin", qid = 1944, text = "Turn in Waters of Xavian" }, { type = "accept", qid = 1945, text = "Accept Laughing Sisters" } } },
+        { notes = { "Collect 12 Laughing Sister's Hair in eastern Ashenvale (76.0, 41.0)." }, waypoints = { { zone = "Ashenvale", x = 76.0, y = 41.0, radius = 35 } }, actions = { { type = "complete", qid = 1945, idx = 1, text = "Laughing Sister's Hair (12)" } } },
+        { target = "Deino", notes = { "Turn in to |cSLG_NPC_Deino|r for Nether-lace Garment (+10 Int, +10 Spi Robe)!" }, waypoints = { { zone = "Orgrimmar", x = 38.5, y = 86.1 } }, actions = { { type = "turnin", qid = 1945, text = "Turn in Laughing Sisters" }, { type = "accept", qid = 1946, text = "Accept Nether-lace Garment" }, { type = "turnin", qid = 1946, text = "Turn in Nether-lace Garment" } } },
+        { target = "Novice Thaivand", notes = { "|cSLG_WARN_OPTIONAL XP BONUS — HELCULAR'S REVENGE (5,950 XP!):|r In Tarren Mill, talk to |cSLG_NPC_Novice Thaivand|r (63.9, 19.7) — stacks right inside Hillsbrad Yeti Cave!" }, waypoints = { { zone = "Hillsbrad Foothills", x = 63.9, y = 19.7 } }, actions = { { type = "accept", qid = 552, text = "Accept Helcular's Revenge" } } },
+        { notes = { "Loot |cSLG_LOOT_Helcular's Rod|r off Hillsbrad Yetis (44.7, 30.7)!" }, waypoints = { { zone = "Hillsbrad Foothills", x = 44.7, y = 30.7, radius = 40 } }, actions = { { type = "complete", qid = 552, idx = 1, text = "Helcular's Rod (1)" } } },
+        { target = "Novice Thaivand", notes = { "Turn in to |cSLG_NPC_Novice Thaivand|r and charge the rod at the 3 Flames in Alterac Mountains (553)!" }, waypoints = { { zone = "Hillsbrad Foothills", x = 63.9, y = 19.7 } }, actions = { { type = "turnin", qid = 552, text = "Turn in Helcular's Revenge" }, { type = "accept", qid = 553, text = "Accept Helcular's Revenge" } } },
+        { notes = { "Charge Helcular's Rod at the Flame of Azel (43.9, 28.0), Flame of Veraz (43.9, 26.6), and Flame of Uzel (37.5, 66.3 in Yeti Cave), then touch Helcular's Grave north of Southshore (53.6, 52.8 — Blink past guards!)." }, waypoints = { { zone = "Hillsbrad Foothills", x = 43.9, y = 28.0, radius = 25 }, { zone = "Hillsbrad Foothills", x = 53.6, y = 52.8 } }, actions = { { type = "complete", qid = 553, idx = 1, text = "Flame of Azel charged (1)" }, { type = "complete", qid = 553, idx = 2, text = "Flame of Veraz charged (1)" }, { type = "complete", qid = 553, idx = 3, text = "Flame of Uzel charged (1)" }, { type = "turnin", qid = 553, text = "Turn in Helcular's Revenge" } } },
+    },
+})
+
+end)

@@ -2,7 +2,7 @@
 ## Title: |cff00ccffSharpie's|r |cff3fc7ebLeveling Guide|r Nav: Kalimdor
 ## Notes: Walking map of Kalimdor for the Leveling Guide's routes. Loads only when a route there is needed.
 ## Author: SuperSharpie
-## Version: 1.4.0
+## Version: 1.5.0
 ## LoadOnDemand: 1
 ## Dependencies: SharpiesLevelingGuide
 

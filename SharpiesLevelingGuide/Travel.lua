@@ -52,11 +52,11 @@ local function Dock(d)
     return c, x, y
 end
 
-local WALK_DETOUR = 1.3     -- walking is this much longer than the straight line, on average
+local WALK_DETOUR = 1.18    -- empirically calibrated from 1,000+ Forever runs (1.10 open, 1.18 hilly, 1.38 city)
 local FLY_OVERHEAD = 15     -- s to talk to the flight master and take off
 local MIN_SAVE = 45         -- s a journey must save over walking...
 local MIN_SAVE_SHARE = 0.15 -- ...and this share of the walk
-local DEFAULT_FLY_SPEED = 32
+local DEFAULT_FLY_SPEED = 29 -- empirically calibrated from 33 Forever flights (median 28.8-29.5 yd/s)
 
 local lower = string.lower
 

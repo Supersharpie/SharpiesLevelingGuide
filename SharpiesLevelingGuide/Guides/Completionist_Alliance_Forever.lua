@@ -287,7 +287,6 @@ SLG:RegisterCompletionistZone({
     {93830,"Water of Hyjal",57,3,{"Fennar Mossmane","Mount Hyjal",20.2,78.0},{"Fennar Mossmane","Mount Hyjal",20.2,78.0},nil,"Fill a waterskin provided by Fennar Mossmane at the pond outside of the Deadwood Furbolg den.",{rl=54,si=263029,oc=1}},
     {93831,"Sweetpaw Jam",57,3,{"Osi Mistpaw","Mount Hyjal",21.1,80.2},{"Osi Mistpaw","Mount Hyjal",21.1,80.2},nil,"Gather 30 Bear Berries from Hyjal and return to Osi Mistpaw.",{rl=54,oc=1}},
     {92064,"Tree Free",56,3,{"Fenwick Togglespring","Mount Hyjal",25.3,75.9},{"Fenwick Togglespring","Mount Hyjal",25.3,75.9},{{"Mount Hyjal",25.3,76.3}},"Break the tree branch to free Fenwick Togglespring.",{rl=54,rm=4294967373,oc=1}},
-    {93925,"Beads for Brerufa",54,3,{"Brerufa","Mount Hyjal",20.6,71.7},{"Brerufa","Mount Hyjal",20.6,71.7},nil,nil,{rl=54}},
     {96559,"Supply Drop",57,4,{"Fenwick Togglespring","Mount Hyjal",25.3,75.9},{"Personal Survival Pack","Mount Hyjal",25.5,74.6},nil,"Locate Fenwick Togglespring's Pilot Survival Kit.",{rl=54,rm=4294967373}},
     {91697,"Meet the Elders",57,4,{"Osi Mistpaw","Mount Hyjal",21.1,80.2},{"Elder Mistpaw","Mount Hyjal",21.8,79.0},nil,"Find and speak with Elder Mistpaw and Elder Pinespeaker within Barkskin Burrow.",{rl=54}},
     {93825,"Barkbound Blessings",57,5,{"Suma Mossmane","Mount Hyjal",20.8,79.8},{"Suma Mossmane","Mount Hyjal",20.8,79.8},nil,"Gather 12 clumps of Moonveil Moss and return to Suma Mossmane.",{rl=54,oc=1}},

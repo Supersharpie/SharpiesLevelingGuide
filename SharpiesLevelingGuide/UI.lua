@@ -526,6 +526,18 @@ function UI:Init()
     self:BuildShoppingList()
     self:RefreshVisibility()
     self:Refresh()
+    -- RestedXP/Zygor-style first-run Route Setup onboarding panel (once per character, below L60)
+    if SLG_CharDB and not SLG_CharDB.onboarded and (UnitLevel("player") or 1) < 60 then
+        if C_Timer and C_Timer.After then
+            C_Timer.After(0.5, function()
+                if SLG_CharDB and not SLG_CharDB.onboarded then
+                    self:ShowOnboarding(false)
+                end
+            end)
+        else
+            self:ShowOnboarding(false)
+        end
+    end
 end
 
 -- ============================================================================
@@ -894,7 +906,8 @@ function UI:BuildChapterMenu()
         table.insert(packDefs, { id = "alliance",      label = "Alliance" })
         table.insert(packDefs, { id = "leveling",      label = "AoE Mage" })
     else
-        table.insert(packDefs, { id = "horde",         label = "Horde 1-60" })
+        table.insert(packDefs, { id = "horde",         label = "Horde" })
+        table.insert(packDefs, { id = "leveling",      label = "AoE Mage" })
     end
     table.insert(packDefs, { id = "completionist", label = "Comp" })
     table.insert(packDefs, { id = "professions",   label = "Professions" })
@@ -912,6 +925,42 @@ function UI:BuildChapterMenu()
         end)
         menu.packTabs[def.id] = tb
     end
+
+    -- Leveling Route Mode bar (Solo vs + Weave Dungeons — shown on Alliance, Horde & AoE Mage packs!)
+    local routeBox = CreateFrame("Frame", nil, menu)
+    routeBox:SetPoint("TOPLEFT", PAD, -(HEADER_H + 34))
+    routeBox:SetPoint("TOPRIGHT", -PAD, -(HEADER_H + 34))
+    routeBox:SetHeight(22)
+    menu.routeBox = routeBox
+    local rInnerW = MENU_W - PAD * 2
+    local rBtnW = math.floor((rInnerW - 4) / 2)
+    local soloBtn = MakeTabButton(routeBox, "Solo (No Dungeons)", rBtnW, 20)
+    soloBtn:SetPoint("TOPLEFT", 0, 0)
+    soloBtn:SetScript("OnClick", function()
+        if SLG.SetIncludeDungeons then SLG:SetIncludeDungeons(false) end
+    end)
+    soloBtn:HookScript("OnEnter", function(btn)
+        GameTooltip:SetOwner(btn, "ANCHOR_TOP")
+        GameTooltip:SetText("Solo Speedrun Mode", unpack(T.Section.Gold))
+        GameTooltip:AddLine("Pure solo 1-60 leveling with all dungeon detours hidden for fastest hands-off XP/hr.", 0.85, 0.85, 0.88, true)
+        GameTooltip:Show()
+    end)
+    soloBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    routeBox.soloBtn = soloBtn
+
+    local dungBtn = MakeTabButton(routeBox, "+ Weave Dungeons", rBtnW, 20)
+    dungBtn:SetPoint("LEFT", soloBtn, "RIGHT", 4, 0)
+    dungBtn:SetScript("OnClick", function()
+        if SLG.SetIncludeDungeons then SLG:SetIncludeDungeons(true) end
+    end)
+    dungBtn:HookScript("OnEnter", function(btn)
+        GameTooltip:SetOwner(btn, "ANCHOR_TOP")
+        GameTooltip:SetText("Weave Dungeons Mode", unpack(T.Section.Purple))
+        GameTooltip:AddLine("Weaves Classic & WoW Forever dungeon quest pickups, runs, and turn-ins right into your leveling chapters when you're already in each hub.", 0.85, 0.85, 0.88, true)
+        GameTooltip:Show()
+    end)
+    dungBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    routeBox.dungBtn = dungBtn
 
     -- Completionist Category Toggle Pills (2 neat rows)
     local optBox = CreateFrame("Frame", nil, menu)
@@ -1056,6 +1105,7 @@ function UI:RebuildChapterList()
     menu.scroll:ClearAllPoints()
     if isComp then
         menu.optBox:Show()
+        if menu.routeBox then menu.routeBox:Hide() end
         for _, pb in ipairs(menu.optBtns) do
             pb:SetActive(SLG_DB.compOpts[pb.optKey])
         end
@@ -1066,12 +1116,27 @@ function UI:RebuildChapterList()
         menu.subFS:SetText(string.format("%s · %d / %d quests (%.1f%%)", SLG:GetPlayerFaction(), gDone, gTotal, pct))
     else
         menu.optBox:Hide()
-        menu.scroll:SetPoint("TOPLEFT", PAD, -(HEADER_H + 34))
+        local isLevelPack = (pack == "alliance" or pack == "horde")
+        if menu.routeBox then
+            if isLevelPack then
+                menu.routeBox:Show()
+                local incD = SLG.IncludeDungeons and SLG:IncludeDungeons()
+                menu.routeBox.soloBtn:SetActive(not incD)
+                menu.routeBox.dungBtn:SetActive(incD)
+                menu.scroll:SetPoint("TOPLEFT", PAD, -(HEADER_H + 60))
+            else
+                menu.routeBox:Hide()
+                menu.scroll:SetPoint("TOPLEFT", PAD, -(HEADER_H + 34))
+            end
+        else
+            menu.scroll:SetPoint("TOPLEFT", PAD, -(HEADER_H + 34))
+        end
         menu.scroll:SetPoint("BOTTOMRIGHT", -28, 10)
+        local dTag = (isLevelPack and SLG.IncludeDungeons and SLG:IncludeDungeons()) and " · +Dungeons" or ""
         if pack == "alliance" then
-            menu.subFS:SetText("Universal Alliance Questing (1-60 · All Classes)")
+            menu.subFS:SetText("Universal Alliance Questing (1-60 · All Classes)" .. dTag)
         elseif pack == "horde" then
-            menu.subFS:SetText("Universal Horde Questing (1-60 · All Classes)")
+            menu.subFS:SetText("Universal Horde Questing (1-60 · All Classes)" .. dTag)
         elseif pack == "professions" then
             local src = (_G.TSM_API and _G.TSM_API.GetCustomPriceValue) and "Live AH: TSM"
                 or (_G.Auctionator and _G.Auctionator.API and "Live AH: Auctionator")
@@ -1103,7 +1168,17 @@ function UI:RebuildChapterList()
                     btn:ClearAllPoints()
                     btn:SetPoint("TOPLEFT", 0, y)
                     btn.guideId = guide.id
-                    btn.fs:SetText(guide.name)
+                    local label = guide.name
+                    if SLG.IncludeDungeons and SLG:IncludeDungeons() and guide.steps then
+                        local hasDung = false
+                        for _, st in ipairs(guide.steps) do
+                            if st.dungeon then hasDung = true; break end
+                        end
+                        if hasDung then
+                            label = label .. " " .. Hex(T.Section.Purple) .. "[+D]|r"
+                        end
+                    end
+                    btn.fs:SetText(label)
                     btn.lv:SetTextColor(unpack(T.Muted))
                     if pack == "professions" and guide.profName then
                         local cur, maxR = SLG:GetProfessionSkill(guide.profName)
@@ -2399,4 +2474,348 @@ function UI:OpenShoppingList()
     if self.shopFrame.exportBox then self.shopFrame.exportBox:Hide() end
     self:RefreshShoppingList()
     self.shopFrame:Show()
+end
+
+-- ============================================================================
+-- Route Setup Onboarding Panel (RestedXP / Zygor-style Character Start Check!)
+-- ============================================================================
+local OB_W, OB_H = 510, 412
+
+local function MakeChoiceCard(parent, w, h, title, desc, accentKey, onClick)
+    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    b:SetSize(w, h)
+    b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    b:SetBackdropColor(T.Panel[1], T.Panel[2], T.Panel[3], 0.78)
+    b:SetBackdropBorderColor(unpack(T.Edge))
+
+    local dot = CreateFrame("Frame", nil, b, "BackdropTemplate")
+    dot:SetSize(12, 12)
+    dot:SetPoint("TOPLEFT", 10, -10)
+    dot:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    dot:SetBackdropColor(0.05, 0.05, 0.07, 1)
+    dot:SetBackdropBorderColor(1, 1, 1, 0.28)
+    local fill = dot:CreateTexture(nil, "ARTWORK")
+    fill:SetPoint("TOPLEFT", 2, -2)
+    fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    local col = (accentKey and T.Section[accentKey]) or T.Accent
+    fill:SetColorTexture(col[1], col[2], col[3], 1)
+    b.fill = fill
+    b.col = col
+
+    local tFS = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    tFS:SetPoint("TOPLEFT", dot, "TOPRIGHT", 8, 1)
+    tFS:SetPoint("RIGHT", -10, 0)
+    tFS:SetJustifyH("LEFT")
+    tFS:SetText(title)
+    b.tFS = tFS
+
+    local dFS = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    dFS:SetPoint("TOPLEFT", tFS, "BOTTOMLEFT", 0, -3)
+    dFS:SetPoint("RIGHT", -10, 0)
+    dFS:SetJustifyH("LEFT")
+    dFS:SetWordWrap(true)
+    dFS:SetText(desc)
+    dFS:SetTextColor(unpack(T.Muted))
+    b.dFS = dFS
+
+    function b:SetSelected(on)
+        self._sel = on and true or false
+        self.fill:SetShown(self._sel)
+        if self._sel then
+            self:SetBackdropColor(self.col[1] * 0.16, self.col[2] * 0.16, self.col[3] * 0.16, 0.94)
+            self:SetBackdropBorderColor(self.col[1], self.col[2], self.col[3], 0.95)
+            self.tFS:SetTextColor(self.col[1], self.col[2], self.col[3])
+        else
+            self:SetBackdropColor(T.Panel[1], T.Panel[2], T.Panel[3], 0.72)
+            self:SetBackdropBorderColor(unpack(T.Edge))
+            self.tFS:SetTextColor(unpack(T.Text))
+        end
+    end
+
+    b:SetScript("OnEnter", function(self)
+        if not self._sel and not self._disabled then self:SetBackdropBorderColor(1, 1, 1, 0.35) end
+    end)
+    b:SetScript("OnLeave", function(self)
+        if not self._sel then self:SetBackdropBorderColor(unpack(T.Edge)) end
+    end)
+    b:SetScript("OnClick", onClick)
+    return b
+end
+
+local function MakeMiniCheck(parent, w, label, getFn, setFn)
+    local row = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    row:SetSize(w, 22)
+    row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    row:SetBackdropColor(T.Panel[1], T.Panel[2], T.Panel[3], 0.65)
+    row:SetBackdropBorderColor(unpack(T.Edge))
+
+    local box = CreateFrame("Frame", nil, row, "BackdropTemplate")
+    box:SetSize(12, 12)
+    box:SetPoint("LEFT", 8, 0)
+    box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    box:SetBackdropColor(0.05, 0.05, 0.07, 1)
+    box:SetBackdropBorderColor(1, 1, 1, 0.25)
+    local fill = box:CreateTexture(nil, "ARTWORK")
+    fill:SetPoint("TOPLEFT", 2, -2)
+    fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    fill:SetColorTexture(T.Section.Green[1], T.Section.Green[2], T.Section.Green[3], 1)
+    row.fill = fill
+
+    local fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("LEFT", box, "RIGHT", 7, 0)
+    fs:SetPoint("RIGHT", -6, 0)
+    fs:SetJustifyH("LEFT")
+    fs:SetText(label)
+    row.fs = fs
+
+    function row:Refresh()
+        local on = getFn() and true or false
+        self.fill:SetShown(on)
+        self.fs:SetTextColor(unpack(on and T.Text or T.Muted))
+    end
+    row:SetScript("OnClick", function(self)
+        setFn(not getFn())
+        self:Refresh()
+    end)
+    return row
+end
+
+function UI:BuildOnboardingFrame()
+    if self.onboardFrame then return end
+    local ob = CreateFrame("Frame", "SLG_OnboardingFrame", UIParent, "BackdropTemplate")
+    ob:SetSize(OB_W, OB_H)
+    ob:SetPoint("CENTER", UIParent, "CENTER", 0, 30)
+    ob:SetFrameStrata("DIALOG")
+    ob:SetMovable(true)
+    ob:SetClampedToScreen(true)
+    ob:EnableMouse(true)
+    ob:RegisterForDrag("LeftButton")
+    ob:SetScript("OnDragStart", ob.StartMoving)
+    ob:SetScript("OnDragStop", ob.StopMovingOrSizing)
+    ob:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    ob:SetBackdropColor(T.Window[1], T.Window[2], T.Window[3], 0.97)
+    ob:SetBackdropBorderColor(T.Accent[1] * 0.75, T.Accent[2] * 0.75, T.Accent[3] * 0.75, 0.95)
+    if UISpecialFrames then table.insert(UISpecialFrames, "SLG_OnboardingFrame") end
+
+    local title = ob:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("TOPLEFT", 16, -12)
+    title:SetText(Hex(T.Accent) .. "Sharpie's Leveling Guide|r  " .. Hex(T.Muted) .. "·  Route Setup|r")
+
+    local sub = ob:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
+    sub:SetTextColor(unpack(T.Muted))
+    ob.subFS = sub
+
+    local close = TextButton(ob, "×", nil)
+    close:SetPoint("TOPRIGHT", -10, -10)
+    close:SetScript("OnClick", function()
+        if SLG_CharDB then SLG_CharDB.onboarded = true end
+        ob:Hide()
+    end)
+
+    local div = Hairline(ob)
+    div:SetPoint("TOPLEFT", 1, -46)
+    div:SetPoint("TOPRIGHT", -1, -46)
+
+    local innerW = OB_W - 32
+    local y = -56
+
+    -- Section 1: Route Path
+    local s1 = ob:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    s1:SetPoint("TOPLEFT", 16, y)
+    s1:SetText(Hex(T.Section.Gold) .. "1. CHOOSE YOUR 1-60 GUIDE PATH|r")
+    y = y - 18
+
+    local fac = SLG:GetPlayerFaction()
+    local isMage = (SLG:GetPlayerClassBit() == 128)
+    local univPack = (fac == "Alliance") and "alliance" or "horde"
+    local pathDefs = {
+        { id = univPack, title = "Universal " .. fac .. " 1-60", desc = "Fastest questing route for all classes", col = "Gold" },
+    }
+    if isMage then
+        table.insert(pathDefs, { id = "leveling", title = "AoE Mage 1-60", desc = "Blizzard AoE camps + BiS gear & ZF", col = "Teal" })
+    end
+    table.insert(pathDefs, { id = "completionist", title = "Completionist (100%)", desc = "Every zone & dungeon quest in Forever", col = "Purple" })
+
+    ob.pathCards = {}
+    local pGap = 6
+    local cardW = math.floor((innerW - pGap * (#pathDefs - 1)) / #pathDefs)
+    for i, def in ipairs(pathDefs) do
+        local c = MakeChoiceCard(ob, cardW, 56, def.title, def.desc, def.col, function()
+            ob._selPack = def.id
+            for _, x in ipairs(ob.pathCards) do x:SetSelected(x._id == ob._selPack) end
+            if ob.UpdateDungeonSection then ob:UpdateDungeonSection() end
+        end)
+        c:SetPoint("TOPLEFT", 16 + (i - 1) * (cardW + pGap), y)
+        c._id = def.id
+        table.insert(ob.pathCards, c)
+    end
+    y = y - 68
+
+    -- Section 2: Dungeons On / Off (the Start Check for Universal 1-60 routes!)
+    local s2 = ob:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    s2:SetPoint("TOPLEFT", 16, y)
+    s2:SetText(Hex(T.Section.Purple) .. "2. WEAVE DUNGEONS INTO YOUR ROUTE?|r")
+    ob.s2FS = s2
+    y = y - 18
+
+    local dCardW = math.floor((innerW - 8) / 2)
+    ob.soloCard = MakeChoiceCard(ob, dCardW, 82,
+        "Solo Speedrun (No Dungeons)",
+        "Pure solo 1-60 leveling. Zero LFG wait time — fastest hands-off XP/hr from start to 60.",
+        "Gold",
+        function()
+            if ob._dungDisabled then return end
+            ob._selDungeons = false
+            ob.soloCard:SetSelected(true)
+            ob.dungCard:SetSelected(false)
+        end)
+    ob.soloCard:SetPoint("TOPLEFT", 16, y)
+
+    ob.dungCard = MakeChoiceCard(ob, dCardW, 82,
+        "+ Weave In Dungeons",
+        "Weaves Classic & Forever dungeon quest pickups, runs, and turn-ins right inside your chapters when you're in each hub.",
+        "Purple",
+        function()
+            if ob._dungDisabled then return end
+            ob._selDungeons = true
+            ob.soloCard:SetSelected(false)
+            ob.dungCard:SetSelected(true)
+        end)
+    ob.dungCard:SetPoint("LEFT", ob.soloCard, "RIGHT", 8, 0)
+    y = y - 94
+
+    function ob:UpdateDungeonSection()
+        local isUniv = (self._selPack == "alliance" or self._selPack == "horde")
+        self._dungDisabled = not isUniv
+        self.soloCard._disabled = not isUniv
+        self.dungCard._disabled = not isUniv
+        if isUniv then
+            self.s2FS:SetText(Hex(T.Section.Purple) .. "2. WEAVE DUNGEONS INTO YOUR ROUTE?|r")
+            self.soloCard:SetAlpha(1)
+            self.dungCard:SetAlpha(1)
+            self.soloCard:SetSelected(not self._selDungeons)
+            self.dungCard:SetSelected(self._selDungeons)
+        elseif self._selPack == "leveling" then
+            self.s2FS:SetText(Hex(T.Muted) .. "2. DUNGEONS (N/A — AoE Mage is pure solo Blizzard + optional ZF Solo GY)|r")
+            self.soloCard:SetAlpha(0.45)
+            self.dungCard:SetAlpha(0.35)
+            self.soloCard:SetSelected(true)
+            self.dungCard:SetSelected(false)
+        else
+            self.s2FS:SetText(Hex(T.Muted) .. "2. DUNGEONS (Completionist already includes all dedicated dungeon zones)|r")
+            self.soloCard:SetAlpha(0.35)
+            self.dungCard:SetAlpha(0.45)
+            self.soloCard:SetSelected(false)
+            self.dungCard:SetSelected(false)
+        end
+    end
+
+    -- Section 3: Quick QoL toggles
+    local s3 = ob:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    s3:SetPoint("TOPLEFT", 16, y)
+    s3:SetText(Hex(T.Section.Green) .. "3. AUTOMATION & NAVIGATION|r")
+    y = y - 18
+
+    local qGap = 6
+    local qW = math.floor((innerW - qGap) / 2)
+    ob.chkAutoQ = MakeMiniCheck(ob, qW, "Auto-Accept & Turn-In Quests",
+        function() return SLG_DB.autoAccept end,
+        function(v) SLG_DB.autoAccept = v; SLG_DB.autoTurnIn = v end)
+    ob.chkAutoQ:SetPoint("TOPLEFT", 16, y)
+
+    ob.chkAutoT = MakeMiniCheck(ob, qW, "Auto-Train Class Spells",
+        function() return SLG_DB.autoTrain end,
+        function(v) SLG_DB.autoTrain = v end)
+    ob.chkAutoT:SetPoint("LEFT", ob.chkAutoQ, "RIGHT", qGap, 0)
+    y = y - 26
+
+    ob.chkNav = MakeMiniCheck(ob, qW, "Terrain Routes & Flights",
+        function() return SLG_DB.useNav and SLG_DB.useTravel end,
+        function(v) SLG_DB.useNav = v; SLG_DB.useTravel = v end)
+    ob.chkNav:SetPoint("TOPLEFT", 16, y)
+
+    ob.chkReward = MakeMiniCheck(ob, qW, "Auto-Pick Gear Judge Reward",
+        function() return SLG_DB.autoReward end,
+        function(v) SLG_DB.autoReward = v end)
+    ob.chkReward:SetPoint("LEFT", ob.chkNav, "RIGHT", qGap, 0)
+
+    -- Footer note + Start CTA button
+    local startBtn = CreateFrame("Button", nil, ob, "BackdropTemplate")
+    startBtn:SetSize(134, 28)
+    startBtn:SetPoint("BOTTOMRIGHT", -16, 12)
+    startBtn:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    startBtn:SetBackdropColor(T.Accent[1] * 0.25, T.Accent[2] * 0.25, T.Accent[3] * 0.25, 0.96)
+    startBtn:SetBackdropBorderColor(unpack(T.Accent))
+    local sFS = startBtn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    sFS:SetPoint("CENTER")
+    sFS:SetText("Start Leveling")
+    sFS:SetTextColor(unpack(T.Accent))
+    startBtn:SetScript("OnEnter", function(b) b:SetBackdropColor(T.Accent[1] * 0.40, T.Accent[2] * 0.40, T.Accent[3] * 0.40, 1) end)
+    startBtn:SetScript("OnLeave", function(b) b:SetBackdropColor(T.Accent[1] * 0.25, T.Accent[2] * 0.25, T.Accent[3] * 0.25, 0.96) end)
+
+    local footNote = ob:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    footNote:SetPoint("LEFT", ob, "BOTTOMLEFT", 16, 26)
+    footNote:SetPoint("RIGHT", startBtn, "LEFT", -12, 0)
+    footNote:SetJustifyH("LEFT")
+    footNote:SetText(Hex(T.Muted) .. "Change anytime in Chapters, Options, or /slg setup|r")
+    startBtn:SetScript("OnClick", function()
+        local chosenPack = ob._selPack or SLG:GetActivePack()
+        local isUniv = (chosenPack == "alliance" or chosenPack == "horde")
+        local chosenDung = isUniv and (ob._selDungeons and true or false) or false
+        if SLG_CharDB then
+            SLG_CharDB.includeDungeons = chosenDung
+            SLG_CharDB.onboarded = true
+        end
+        SLG:SetActivePack(chosenPack)
+        ob:Hide()
+        if SLG.Engine then
+            SLG.Engine:LoadBestGuideForLevel(UnitLevel("player") or 1)
+        end
+        if SLG.UI then
+            SLG.UI:Refresh()
+            if SLG.UI.menu and SLG.UI.menu:IsShown() then SLG.UI:RebuildChapterList() end
+        end
+        if SLG.Options and SLG.Options.RefreshAll then SLG.Options:RefreshAll() end
+        local modeTxt = isUniv
+            and (chosenDung and " · |cff33ff99+ Woven Dungeons|r" or " · |cffffcc00Solo Speedrun|r")
+            or ""
+        SLG:Print("Route configured: |cff00ccff" .. tostring(chosenPack) .. "|r" .. modeTxt)
+    end)
+
+    ob:Hide()
+    self.onboardFrame = ob
+end
+
+function UI:ShowOnboarding(force)
+    if not force and SLG_CharDB and SLG_CharDB.onboarded then return end
+    if not self.onboardFrame then self:BuildOnboardingFrame() end
+    local ob = self.onboardFrame
+    local name = UnitName("player") or "Adventurer"
+    local lvl = UnitLevel("player") or 1
+    local race = UnitRace and UnitRace("player") or ""
+    local cls = UnitClass and UnitClass("player") or ""
+    local fac = SLG:GetPlayerFaction()
+    ob.subFS:SetText(string.format("%s · Level %d %s %s (%s)", name, lvl, race, cls, fac))
+
+    ob._selPack = SLG:GetActivePack()
+    local matched = false
+    for _, c in ipairs(ob.pathCards) do
+        local on = (c._id == ob._selPack)
+        if on then matched = true end
+        c:SetSelected(on)
+    end
+    if not matched and ob.pathCards[1] then
+        ob._selPack = ob.pathCards[1]._id
+        ob.pathCards[1]:SetSelected(true)
+    end
+
+    ob._selDungeons = SLG.IncludeDungeons and SLG:IncludeDungeons() or false
+    if ob.UpdateDungeonSection then ob:UpdateDungeonSection() end
+
+    ob.chkAutoQ:Refresh()
+    ob.chkAutoT:Refresh()
+    ob.chkNav:Refresh()
+    ob.chkReward:Refresh()
+    ob:Show()
 end

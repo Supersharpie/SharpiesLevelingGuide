@@ -1,5 +1,24 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.5.0
+
+### Added
+- **Route Setup (`/slg setup`):** opens once on each character below 60 to pick your 1-60 route, Solo Speedrun or + Weave In Dungeons, and the automation options. Also in Options.
+- **Dungeon weaving (`/slg dungeons`):** the Alliance and Horde 1-60 routes can now weave in 17 Classic and WoW Forever dungeons per faction, such as The Hall of Thanes, Ruins of Lordaeron and Blackmaw Hold. Switch back to Solo any time; dungeon quests already in your log stay on the route.
+- **Horde AoE Mage 1-60:** a full Frost Blizzard route for Undead, Orc and Troll Mages, with optional BiS gear and Zul'Farrak graveyard chapters.
+- **Skips old travel steps:** starting a chapter part-way on an existing character skips flights, hearthstones and other travel to a zone whose steps you've already done.
+
+### Improved
+- **Alliance and Horde 1-60 routes:** shorter and better ordered for WoW Forever's XP, with smarter hearthstone and flight use, for every race and class (Alliance Shamans included).
+- **Alliance AoE Mage 1-60:** the chapter links work again, a Tanaris pirates stretch at 44-45, fewer repeat camps, and safer pull sizes at 20-22 and 46+ from live testing.
+- **Completionist:** "Next for Level X" now suggests your lowest unfinished zones first.
+
+### Fixed
+- **Completionist:** quests you can't get (the old Gift Voucher quests) and repeatable quests no longer count against a zone's total, so zones can reach 100%. 38 profession quests only show if you have the profession or the quest.
+- **AoE Mage:** the Frostbolt rank 7 and Horse Riding trainer steps are right; level 60 spells you can't train are gone, and riding steps complete if you already ride.
+- **Quest turn-ins:** steps move on as soon as a quest is ready or turned in, without waiting on the server.
+- **Race and class steps:** Night Elf Druid Aquatic Form and the Wetlands class quests show for the right characters, and a Tailoring-only quest is gone from the Horde route.
+
 ## v1.4.0
 
 ### Added

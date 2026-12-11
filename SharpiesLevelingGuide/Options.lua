@@ -616,6 +616,17 @@ function Options:BuildAutoPanel(p)
         function(v) SLG_DB.autoFly = v; SLG_DB.autoBind = v end)
 
     y = y - 8
+    y = AddSection(p, "Leveling Route Mode", "Teal", y)
+    y = self:AddToggle(p, y, "Weave Dungeons Into Leveling Guides", "Include Classic & WoW Forever dungeon quest pickups, runs, and turn-ins right inside your 1-60 chapters (per character). Turn OFF for pure solo speedrun.",
+        function() return SLG.IncludeDungeons and SLG:IncludeDungeons() end,
+        function(v) if SLG.SetIncludeDungeons then SLG:SetIncludeDungeons(v) end end)
+    local setupBtn = MakeActionBtn(p, "Open Route Setup Wizard (/slg setup)", 220, 22, function()
+        if SLG.UI and SLG.UI.ShowOnboarding then SLG.UI:ShowOnboarding(true) end
+    end)
+    setupBtn:SetPoint("TOPLEFT", 0, y)
+    y = y - 28
+
+    y = y - 4
     y = AddSection(p, "Completionist Behavior", "Purple", y)
     y = self:AddToggle(p, y, "Follow Player Level", "Always show lower/at-level quests; gate higher-level quests until you ding.",
         function() return SLG_DB.compOpts.followLevel ~= false end,

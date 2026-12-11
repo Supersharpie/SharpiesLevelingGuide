@@ -229,7 +229,7 @@ SLG:RegisterCompletionistZone({
   minLevel = 52, maxLevel = 59,
   quests = {
     {4201,"The Love Potion",54,1,{"Mistress Nagmara",nil,0,0},{"Mistress Nagmara",nil,0,0},{{"Azshara",47.3,73.8},{"Azshara",47.5,81.7},{"Azshara",56.5,83.1},{"Azshara",75.7,16.2}},"Bring 4 Gromsblood, 10 Giant Silver Veins and Nagmara's Filled Vial to Mistress Nagmara in Blackrock Depths.",{rl=50,tg="ELITE",si=11412,oc=3}},
-    {4083,"The Spectral Chalice",55,1,{"Spectral Chalice",nil,0,0,"obj"},{"Spectral Chalice",nil,0,0,"obj"},{{"Feralas",76.8,62.9}},nil,{rl=49,oc=3}},
+    {4083,"The Spectral Chalice",55,1,{"Spectral Chalice",nil,0,0,"obj"},{"Spectral Chalice",nil,0,0,"obj"},{{"Feralas",76.8,62.9}},nil,{rl=49,oc=3,sk={"Mining",230}}},
     {3801,"Dark Iron Legacy",52,2,{"Franclorn Forgewright","Burning Steppes",29.0,28.9},{"Franclorn Forgewright","Burning Steppes",29.0,28.9},nil,"Speak with Franclorn Forgewright if you are interested in obtaining a key to the city major.",{rl=48}},
     {3802,"Dark Iron Legacy",52,3,{"Franclorn Forgewright","Burning Steppes",29.0,28.9},{"Monument of Franclorn Forgewright",nil,0,0,"obj"},nil,"Slay Fineous Darkvire and recover the great hammer, Ironfel. Take Ironfel to the Shrine of Thaurissan and place it on the statu...",{rl=48,tg="ELITE",oc=1}},
     {4126,"Hurley Blackbreath",55,4,{"Ragnar Thunderbrew","Dun Morogh",46.8,52.4},{"Ragnar Thunderbrew","Dun Morogh",46.8,52.4},nil,"Bring the Lost Thunderbrew Recipe to Ragnar Thunderbrew in Kharanos.",{rl=50,rm=4294967373,tg="ELITE",oc=1}},
@@ -286,7 +286,7 @@ SLG:RegisterCompletionistZone({
     {4788,"The Final Tablets",58,10,{"Prospector Ironboot","Tanaris",66.9,24.0},{"Prospector Ironboot","Tanaris",66.9,24.0},nil,"Bring the Fifth and Sixth Mosh'aru Tablets to Prospector Ironboot in Tanaris.",{rl=52,pq=5065,pz="The Lost Tablets of Mosh'aru (Eastern Plaguelands)",oc=2}},
     {5081,"Maxwell's Mission",60,11,{"Marshal Maxwell","Burning Steppes",84.7,69.0},{"Marshal Maxwell","Burning Steppes",84.7,69.0},nil,"Travel to Blackrock Spire and destroy War Master Voone, Highlord Omokk, and Overlord Wyrmthalak. Return to Marshal Maxwell when...",{rl=55,rm=4294967373,tg="ELITE",oc=3}},
     {5102,"General Drakkisath's Demise",60,11,{"Marshal Maxwell","Burning Steppes",84.7,69.0},{"Marshal Maxwell","Burning Steppes",84.7,69.0},nil,"Travel to Blackrock Spire and destroy General Drakkisath. Return to Marshal Maxwell when the job is done.",{rl=55,rm=4294967373,tg="RAID",oc=1}},
-    {5127,"The Demon Forge",60,12,{"Lorax","Winterspring",63.8,73.8},{"Lorax","Winterspring",63.8,73.8},nil,"Travel to Blackrock Spire and find Goraluk Anvilcrack. Slay him and then use the Blood Stained Pike upon his corpse. After his ...",{rl=55,pq=5126,pz="Lorax's Tale (Warrior Quests)",tg="RAID",si=12848,oc=2}},
+    {5127,"The Demon Forge",60,12,{"Lorax","Winterspring",63.8,73.8},{"Lorax","Winterspring",63.8,73.8},nil,"Travel to Blackrock Spire and find Goraluk Anvilcrack. Slay him and then use the Blood Stained Pike upon his corpse. After his ...",{rl=55,pq=5126,pz="Lorax's Tale (Warrior Quests)",tg="RAID",si=12848,oc=2,sk={"Blacksmithing",270}}},
   },
 })
 

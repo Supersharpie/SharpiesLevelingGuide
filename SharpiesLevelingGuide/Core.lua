@@ -7,7 +7,7 @@ local addonName, SLG = ...
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.4.0"
+SLG.VERSION = "1.5.0"
 
 -- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
 _G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"
@@ -35,7 +35,13 @@ function SLG.SafeNumber(v)
     return v
 end
 
-SLG.IsQuestCompleted = (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) or IsQuestFlaggedCompleted or function() return false end
+SLG.sessionCompleted = {} -- immediate turn-in cache (guards against server flag lag on QUEST_TURNED_IN)
+local _apiQuestCompleted = (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) or IsQuestFlaggedCompleted or function() return false end
+SLG.IsQuestCompleted = function(qid)
+    if not qid then return false end
+    if SLG.sessionCompleted[qid] then return true end
+    return _apiQuestCompleted(qid) and true or false
+end
 SLG.GetQuestObjectives = (C_QuestLog and C_QuestLog.GetQuestObjectives) or function() return nil end
 SLG.GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount or function() return 0 end
 SLG.GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -76,6 +82,9 @@ function SLG:GetQuestObjectiveState(qid, objIdx)
         return true, 1, 1, ""
     end
     if C_QuestLog and C_QuestLog.IsComplete and C_QuestLog.IsComplete(qid) then
+        return true, 1, 1, ""
+    end
+    if C_QuestLog and C_QuestLog.IsReadyForTurnIn and C_QuestLog.IsReadyForTurnIn(qid) then
         return true, 1, 1, ""
     end
     if IsQuestComplete and IsQuestComplete(qid) then
@@ -384,15 +393,15 @@ function SLG:GetActivePack()
         return SLG_CharDB.activePack
     end
     -- Auto-default per character:
-    --   Alliance Mage      -> AoE Mage 1-60 ("leveling")
-    --   Other Alliance     -> Universal Alliance 1-60 ("alliance")
-    --   Horde              -> Universal Horde 1-60 ("horde")
+    --   Alliance / Horde Mage -> AoE Mage 1-60 ("leveling")
+    --   Other Alliance        -> Universal Alliance 1-60 ("alliance")
+    --   Other Horde           -> Universal Horde 1-60 ("horde")
     local fac = self:GetPlayerFaction()
     local def
     if fac == "Alliance" then
         def = (self:GetPlayerClassBit() == 128) and "leveling" or "alliance"
     else
-        def = "horde"
+        def = (self:GetPlayerClassBit() == 128) and "leveling" or "horde"
     end
     if SLG_CharDB then SLG_CharDB.activePack = def end
     return def
@@ -401,6 +410,32 @@ end
 function SLG:SetActivePack(pack)
     if SLG_CharDB then
         SLG_CharDB.activePack = pack
+    end
+end
+
+function SLG:IncludeDungeons()
+    return (SLG_CharDB and SLG_CharDB.includeDungeons == true) or false
+end
+
+function SLG:SetIncludeDungeons(enabled, silent)
+    if not SLG_CharDB then return end
+    local on = enabled and true or false
+    SLG_CharDB.includeDungeons = on
+    SLG_CharDB.onboarded = true
+    if SLG.Engine then
+        SLG.Engine.manualBrowse = false
+        SLG.Engine.browseStepWasDone = false
+        SLG.Engine:Evaluate(true)
+    end
+    if SLG.UI then
+        if SLG.UI.Refresh then SLG.UI:Refresh() end
+        if SLG.UI.menu and SLG.UI.menu:IsShown() and SLG.UI.RebuildChapterList then
+            SLG.UI:RebuildChapterList()
+        end
+    end
+    if SLG.Options and SLG.Options.RefreshAll then SLG.Options:RefreshAll() end
+    if not silent then
+        SLG:Print("Route mode: " .. (on and "|cff33ff99Leveling + Woven Dungeons|r (Classic & Forever dungeons included)" or "|cffffcc00Solo Speedrun|r (dungeons hidden)"))
     end
 end
 
@@ -637,6 +672,17 @@ SlashCmdList["SHARPIESLEVELINGGUIDE"] = function(raw)
             SLG.FishPools.debug = not SLG.FishPools.debug
             SLG:Print("Fishing pool debug: " .. (SLG.FishPools.debug and "|cff00ff00ON|r (fish a pool)" or "|cffff5555OFF|r"))
         end
+    elseif cmd == "dungeons" or cmd == "dungeon" then
+        local arg = string.match(raw or "", "^%s*%S+%s+(%S+)")
+        if arg and (string.lower(arg) == "on" or arg == "1" or string.lower(arg) == "true") then
+            SLG:SetIncludeDungeons(true)
+        elseif arg and (string.lower(arg) == "off" or arg == "0" or string.lower(arg) == "false") then
+            SLG:SetIncludeDungeons(false)
+        else
+            SLG:SetIncludeDungeons(not SLG:IncludeDungeons())
+        end
+    elseif cmd == "setup" or cmd == "onboard" or cmd == "wizard" then
+        if SLG.UI and SLG.UI.ShowOnboarding then SLG.UI:ShowOnboarding(true) end
     elseif cmd == "auto" then
         local newState = not SLG_DB.autoAccept
         SLG_DB.autoAccept = newState

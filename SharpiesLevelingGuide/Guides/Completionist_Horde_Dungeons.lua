@@ -226,7 +226,7 @@ SLG:RegisterCompletionistZone({
   minLevel = 52, maxLevel = 59,
   quests = {
     {4201,"The Love Potion",54,1,{"Mistress Nagmara",nil,0,0},{"Mistress Nagmara",nil,0,0},{{"Azshara",47.3,73.8},{"Azshara",47.5,81.7},{"Azshara",56.5,83.1},{"Azshara",75.7,16.2}},"Bring 4 Gromsblood, 10 Giant Silver Veins and Nagmara's Filled Vial to Mistress Nagmara in Blackrock Depths.",{rl=50,tg="ELITE",si=11412,oc=3}},
-    {4083,"The Spectral Chalice",55,1,{"Spectral Chalice",nil,0,0,"obj"},{"Spectral Chalice",nil,0,0,"obj"},{{"Feralas",76.8,62.9}},nil,{rl=49,oc=3}},
+    {4083,"The Spectral Chalice",55,1,{"Spectral Chalice",nil,0,0,"obj"},{"Spectral Chalice",nil,0,0,"obj"},{{"Feralas",76.8,62.9}},nil,{rl=49,oc=3,sk={"Mining",230}}},
     {3801,"Dark Iron Legacy",52,2,{"Franclorn Forgewright","Burning Steppes",29.0,28.9},{"Franclorn Forgewright","Burning Steppes",29.0,28.9},nil,"Speak with Franclorn Forgewright if you are interested in obtaining a key to the city major.",{rl=48}},
     {3802,"Dark Iron Legacy",52,3,{"Franclorn Forgewright","Burning Steppes",29.0,28.9},{"Monument of Franclorn Forgewright",nil,0,0,"obj"},nil,"Slay Fineous Darkvire and recover the great hammer, Ironfel. Take Ironfel to the Shrine of Thaurissan and place it on the statu...",{rl=48,tg="ELITE",oc=1}},
     {4324,"Yuka Screwspigot",53,4,{"Yorba Screwspigot","Tanaris",67.0,24.0},{"Yuka Screwspigot","Burning Steppes",66.1,21.9},nil,"Speak with Yuka Screwspigot in the Burning Steppes.",{rl=48,ex={4136}}},
@@ -287,7 +287,7 @@ SLG:RegisterCompletionistZone({
     {4983,"Bijou's Reconnaissance Report",59,11,{"Bijou",nil,0,0},{"Lexlort","Badlands",5.9,47.6},nil,"Take Bijou's Reconnaissance Report back to Grandmaster Lexlort in Kargath.",{rl=55,rm=8589934770,si=12652}},
     {4769,"Vivian Lagrave and the Darkstone Tablet",60,12,{"Apothecary Zinge","Undercity",50.1,68.0},{"Shadowmage Vivian Lagrave","Badlands",2.9,47.8},nil,"Speak with Shadowmage Vivian Lagrave.",{rl=57,rm=8589934770,ex={4768},tg="RAID"}},
     {6569,"Oculus Illusions",60,13,{"Myranda the Hag","Western Plaguelands",50.8,77.8},{"Myranda the Hag","Western Plaguelands",50.8,77.8},nil,"Travel to Blackrock Spire and collect 20 Black Dragonspawn Eyes. Return to Myranda the Hag when the task is complete.",{rl=55,rm=8589934770,pq=6568,pz="The Testament of Rexxar (Desolace)",tg="RAID",oc=1}},
-    {5127,"The Demon Forge",60,14,{"Lorax","Winterspring",63.8,73.8},{"Lorax","Winterspring",63.8,73.8},nil,"Travel to Blackrock Spire and find Goraluk Anvilcrack. Slay him and then use the Blood Stained Pike upon his corpse. After his ...",{rl=55,pq=5126,pz="Lorax's Tale (Warrior Quests)",tg="RAID",si=12848,oc=2}},
+    {5127,"The Demon Forge",60,14,{"Lorax","Winterspring",63.8,73.8},{"Lorax","Winterspring",63.8,73.8},nil,"Travel to Blackrock Spire and find Goraluk Anvilcrack. Slay him and then use the Blood Stained Pike upon his corpse. After his ...",{rl=55,pq=5126,pz="Lorax's Tale (Warrior Quests)",tg="RAID",si=12848,oc=2,sk={"Blacksmithing",270}}},
   },
 })
 
