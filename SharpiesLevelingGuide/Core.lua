@@ -7,7 +7,7 @@ local addonName, SLG = ...
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.5.0"
+SLG.VERSION = "1.5.1"
 
 -- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
 _G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"
@@ -195,7 +195,14 @@ end
 
 function SLG:GetCharKey()
     local name = (UnitName and UnitName("player")) or "Player"
-    local realm = (GetRealmName and GetRealmName()) or "Forever"
+    -- Forever can give an empty realm name for a whole login: use the one this character saw
+    -- last time (per-character saved data), so its profile isn't lost for that login.
+    local realm = GetRealmName and GetRealmName() or ""
+    if realm ~= "" then
+        if type(SLG_CharDB) == "table" then SLG_CharDB.realm = realm end
+    else
+        realm = type(SLG_CharDB) == "table" and SLG_CharDB.realm or "Forever"
+    end
     return name .. " - " .. realm
 end
 
@@ -450,8 +457,7 @@ local CLASS_BITS = {
 local RACE_BITS = {
     Human = 1, Orc = 2, Dwarf = 4, NightElf = 8, Scourge = 16,
     Tauren = 32, Gnome = 64, Troll = 128, BloodElf = 512, Draenei = 1024,
-    -- WoW Forever custom races (bit 32 = 4294967296 High Elf, bit 33 = 8589934592)
-    HighElf = 4294967296,
+    -- Skyborne (WoW Forever) is one race name for both factions: see GetPlayerRaceBit
 }
 
 function SLG:GetPlayerFaction()
@@ -462,18 +468,32 @@ function SLG:GetPlayerFaction()
     return "Alliance"
 end
 
+local classBit -- your class can't change during a session: read once (asked for every guide step)
 function SLG:GetPlayerClassBit()
+    if classBit then return classBit end
     if UnitClass then
         local _, cls = UnitClass("player")
-        return CLASS_BITS[cls] or 0
+        if cls then classBit = CLASS_BITS[cls] or 0; return classBit end
     end
     return 0
 end
 
+local raceBit
 function SLG:GetPlayerRaceBit()
+    if raceBit then return raceBit end
+    local bit = self:ReadPlayerRaceBit()
+    -- Not kept while unknown (early in loading), nor for Skyborne: theirs follows the faction they pick.
+    local _, raceFile = UnitRace and UnitRace("player")
+    if bit ~= 0 and raceFile and raceFile ~= "Skyborne" then raceBit = bit end
+    return bit
+end
+function SLG:ReadPlayerRaceBit()
     if UnitRace then
         local _, raceFile, raceID = UnitRace("player")
         if raceFile and RACE_BITS[raceFile] then return RACE_BITS[raceFile] end
+        if raceFile == "Skyborne" then
+            return self:GetPlayerFaction() == "Horde" and 8589934592 or 4294967296
+        end
         if raceID and raceID >= 1 and raceID <= 40 then
             return 2 ^ (raceID - 1)
         end

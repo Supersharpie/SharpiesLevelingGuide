@@ -287,7 +287,11 @@ local function Forget()
     end
     SLG_CharDB.upgradeRun = nil
     if SLG_CharDB.stepByGuide then SLG_CharDB.stepByGuide[RUN_ID] = nil end
+    -- A new run builds new steps under the same id: drop every per-step tick of the old one.
     if SLG_CharDB.manualDone then SLG_CharDB.manualDone[RUN_ID] = nil end
+    if SLG_CharDB.manualActions then SLG_CharDB.manualActions[RUN_ID] = nil end
+    if SLG_CharDB.visitedCamps then SLG_CharDB.visitedCamps[RUN_ID] = nil end
+    if SLG_CharDB.visitedPath then SLG_CharDB.visitedPath[RUN_ID] = nil end
     if SLG_CharDB.lastGuideId == RUN_ID then SLG_CharDB.lastGuideId = nil end
     if SLG_CharDB.lastGuideByPack then SLG_CharDB.lastGuideByPack.upgrade = nil end
 end
@@ -337,6 +341,9 @@ function Run.Stop(finished)
         if back and SLG.GuidesById[back] then
             SLG.Engine:LoadGuide(back, true)
         else
+            -- Loading the run made "upgrade" the active pack; no chapter matches it, which fell through
+            -- to Completionist. Back to your faction's default pack instead.
+            if SLG_CharDB and SLG_CharDB.activePack == "upgrade" then SLG_CharDB.activePack = nil end
             SLG.Engine:LoadBestGuideForLevel(UnitLevel("player") or 1)
         end
         if SLG.UI and SLG.UI.menu and SLG.UI.menu:IsShown() and SLG.UI.RebuildChapterList then SLG.UI:RebuildChapterList() end

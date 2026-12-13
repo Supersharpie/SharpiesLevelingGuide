@@ -62,10 +62,20 @@ SLG:RegisterGuide({
         { faction = "Alliance", target = "Deneb Walker",
           notes = { "|cSLG_WARN_EXPERT FIRST AID BOOK:|r Travel to Stromgarde Keep, Arathi Highlands and buy ALL THREE manuals from |cSLG_NPC_Deneb Walker|r:", "1) |cSLG_LOOT_Expert First Aid - Under Wraps|r (read now!)\n2) |cSLG_LOOT_Manual: Heavy Silk Bandage|r (keep for 180)\n3) |cSLG_LOOT_Manual: Mageweave Bandage|r (keep for 210)" },
           waypoints = { { zone = "Arathi Highlands", x = 27.0, y = 58.8 } },
+          shopBuys = {
+              { itemId = 16084, name = "Expert First Aid - Under Wraps", cost = 9000, vendorNpc = "Deneb Walker", vendorZone = "Arathi Highlands", fromSkill = 125, untilMaxRank = 225 },
+              { itemId = 16112, name = "Manual: Heavy Silk Bandage", cost = 2096, vendorNpc = "Deneb Walker", vendorZone = "Arathi Highlands", fromSkill = 125, untilMaxRank = 225 },
+              { itemId = 16113, name = "Manual: Mageweave Bandage", cost = 4764, vendorNpc = "Deneb Walker", vendorZone = "Arathi Highlands", fromSkill = 125, untilMaxRank = 225 },
+          },
           actions = { { type = "skill", prof = "First Aid", maxRank = 225, text = "Read Expert First Aid - Under Wraps" } } },
         { faction = "Horde", target = "Balai Lok'Wein",
           notes = { "|cSLG_WARN_EXPERT FIRST AID BOOK:|r Travel to Brackenwall Village, Dustwallow Marsh and buy ALL THREE manuals from |cSLG_NPC_Balai Lok'Wein|r:", "1) |cSLG_LOOT_Expert First Aid - Under Wraps|r (read now!)\n2) |cSLG_LOOT_Manual: Heavy Silk Bandage|r (keep for 180)\n3) |cSLG_LOOT_Manual: Mageweave Bandage|r (keep for 210)" },
           waypoints = { { zone = "Dustwallow Marsh", x = 36.5, y = 30.4 } },
+          shopBuys = {
+              { itemId = 16084, name = "Expert First Aid - Under Wraps", cost = 9000, vendorNpc = "Balai Lok'Wein", vendorZone = "Dustwallow Marsh", fromSkill = 125, untilMaxRank = 225 },
+              { itemId = 16112, name = "Manual: Heavy Silk Bandage", cost = 2096, vendorNpc = "Balai Lok'Wein", vendorZone = "Dustwallow Marsh", fromSkill = 125, untilMaxRank = 225 },
+              { itemId = 16113, name = "Manual: Mageweave Bandage", cost = 4764, vendorNpc = "Balai Lok'Wein", vendorZone = "Dustwallow Marsh", fromSkill = 125, untilMaxRank = 225 },
+          },
           actions = { { type = "skill", prof = "First Aid", maxRank = 225, text = "Read Expert First Aid - Under Wraps" } } },
 
         { notes = { "|cSLG_WARN_150-210 SHOPPING LIST:|r Gather or buy ~125 |cSLG_LOOT_Silk Cloth|r.", "|cSLG_OBJ_SELF-FARM (0g):|r Wetlands Dragonmaw Orcs / Hillsbrad Durnholde Syndicate (L23-28), or Scarlet Monastery (L32+)." },
@@ -166,14 +176,17 @@ SLG.Professions:RegisterDynamicGuide({
           },
           options = {
               { name = "Brilliant Smallfish", crafts = 55, recipeCost = 40, recipeItem = "Recipe: Brilliant Smallfish",
+                -- Wowhead Forever "Sold by" (2026-12-13): not Tansy Puddlefizz or Shankys on Forever
                 vendor = {
                     Alliance = {
-                        { npc = "Catherine Leland", zone = "Stormwind City", x = 55.1, y = 69.8 },
-                        { npc = "Tansy Puddlefizz", zone = "Ironforge", x = 48.2, y = 6.5 },
+                        { npc = "Catherine Leland", zone = "Stormwind City", x = 55.0, y = 69.5, note = "Stormwind canals" },
+                        { npc = "Tharynn Bouden", zone = "Elwynn Forest", x = 41.8, y = 67.0 },
+                        { npc = "Khara Deepwater", zone = "Loch Modan", x = 40.4, y = 39.4 },
                     },
                     Horde = {
-                        { npc = "Shankys", zone = "Orgrimmar", x = 70.0, y = 29.8 },
                         { npc = "Lizbeth Cromwell", zone = "Undercity", x = 81.0, y = 30.8 },
+                        { npc = "Sewa Mistrunner", zone = "Thunder Bluff", x = 55.6, y = 47.6 },
+                        { npc = "Harn Longcast", zone = "Mulgore", x = 47.5, y = 55.0 },
                     },
                 },
                 mats = { { itemId = 6291, name = "Raw Brilliant Smallfish", perCraft = 1 } } },
@@ -231,14 +244,17 @@ SLG.Professions:RegisterDynamicGuide({
           },
           options = {
               { name = "Longjaw Mud Snapper", crafts = 60, recipeCost = 400, recipeItem = "Recipe: Longjaw Mud Snapper",
+                -- Wowhead Forever "Sold by" (2026-12-13): not Catherine Leland or Shankys on Forever
                 vendor = {
                     Alliance = {
-                        { npc = "Catherine Leland", zone = "Stormwind City", x = 55.1, y = 69.8 },
-                        { npc = "Tansy Puddlefizz", zone = "Ironforge", x = 48.2, y = 6.5 },
+                        { npc = "Tansy Puddlefizz", zone = "Ironforge", x = 47.8, y = 6.5 },
+                        { npc = "Tharynn Bouden", zone = "Elwynn Forest", x = 41.8, y = 67.0 },
+                        { npc = "Khara Deepwater", zone = "Loch Modan", x = 40.4, y = 39.4 },
                     },
                     Horde = {
-                        { npc = "Shankys", zone = "Orgrimmar", x = 70.0, y = 29.8 },
                         { npc = "Lizbeth Cromwell", zone = "Undercity", x = 81.0, y = 30.8 },
+                        { npc = "Naal Mistrunner", zone = "Thunder Bluff", x = 51.0, y = 52.4 },
+                        { npc = "Harn Longcast", zone = "Mulgore", x = 47.5, y = 55.0 },
                     },
                 },
                 mats = { { itemId = 6289, name = "Raw Longjaw Mud Snapper", perCraft = 1 } } },
@@ -264,9 +280,10 @@ SLG.Professions:RegisterDynamicGuide({
           options = {
               { name = "Bristle Whisker Catfish", crafts = 60, recipeCost = 1200, recipeItem = "Recipe: Bristle Whisker Catfish",
                 vendor = {
+                    -- Wowhead Forever "Sold by" (2026-12-13): Harold Riggs and Laird don't sell it on Forever
                     Alliance = {
-                        { npc = "Harold Riggs", zone = "Wetlands", x = 8.1, y = 58.6 },
-                        { npc = "Laird", zone = "Darkshore", x = 36.8, y = 44.3 },
+                        { npc = "Catherine Leland", zone = "Stormwind City", x = 55.0, y = 69.5, note = "Stormwind canals" },
+                        { npc = "Lindea Rabonne", zone = "Hillsbrad Foothills", x = 50.5, y = 61.0, note = "Southshore" },
                     },
                     Horde = { npc = "Kilxx", zone = "The Barrens", x = 62.8, y = 38.2, note = "Ratchet docks" },
                 },
@@ -287,12 +304,14 @@ SLG.Professions:RegisterDynamicGuide({
             target = "Shandrina",
             notes = { "|cSLG_WARN_EXPERT COOKBOOK (CAP 225):|r Buy & read |cSLG_LOOT_Expert Cookbook|r from |cSLG_NPC_Shandrina|r at Silverwind Refuge, Ashenvale (or buy on AH)." },
             waypoints = { { zone = "Ashenvale", x = 49.5, y = 67.1 } },
+            shopBuys = { { itemId = 16072, name = "Expert Cookbook", cost = 10588, vendorNpc = "Shandrina", vendorZone = "Ashenvale", fromSkill = 125, untilMaxRank = 225 } },
             actions = { { type = "skill", prof = "Cooking", maxRank = 225, text = "Read Expert Cookbook (cap 225)" } },
         } },
         { kind = "step", faction = "Horde", step = {
             target = "Wulan",
             notes = { "|cSLG_WARN_EXPERT COOKBOOK (CAP 225):|r Buy & read |cSLG_LOOT_Expert Cookbook|r from |cSLG_NPC_Wulan|r at Shadowprey Village, Desolace (or buy on AH)." },
             waypoints = { { zone = "Desolace", x = 26.2, y = 69.7 } },
+            shopBuys = { { itemId = 16072, name = "Expert Cookbook", cost = 10588, vendorNpc = "Wulan", vendorZone = "Desolace", fromSkill = 125, untilMaxRank = 225 } },
             actions = { { type = "skill", prof = "Cooking", maxRank = 225, text = "Read Expert Cookbook (cap 225)" } },
         } },
 
@@ -339,7 +358,19 @@ SLG.Professions:RegisterDynamicGuide({
           },
           options = {
               { name = "Mithril Head Trout", crafts = 65, recipeCost = 2200, recipeItem = "Recipe: Mithril Head Trout",
-                vendor = { npc = "Kelsey Yance", zone = "Stranglethorn Vale", x = 28.2, y = 74.3, note = "Booty Bay neutral vendor" },
+                -- Wowhead Forever "Sold by" (2026-12-13): also sold in Menethil, Ironforge, Orgrimmar and Undercity
+                vendor = {
+                    Alliance = {
+                        { npc = "Stuart Fleming", zone = "Wetlands", x = 8.1, y = 58.4, note = "Menethil Harbor" },
+                        { npc = "Tansy Puddlefizz", zone = "Ironforge", x = 47.8, y = 6.5 },
+                        { npc = "Kelsey Yance", zone = "Stranglethorn Vale", x = 28.2, y = 74.3, note = "Booty Bay" },
+                    },
+                    Horde = {
+                        { npc = "Shankys", zone = "Orgrimmar", x = 69.6, y = 29.5 },
+                        { npc = "Lizbeth Cromwell", zone = "Undercity", x = 81.0, y = 30.8 },
+                        { npc = "Kelsey Yance", zone = "Stranglethorn Vale", x = 28.2, y = 74.3, note = "Booty Bay" },
+                    },
+                },
                 mats = { { itemId = 8365, name = "Raw Mithril Head Trout", perCraft = 1 } } },
               { name = "Roast Raptor", crafts = 65,
                 mats = {
@@ -417,31 +448,15 @@ SLG.Professions:RegisterDynamicGuide({
           },
           options = {
               { name = "Nightfin Soup (275-295) / Mightfish Steak (275-300)", crafts = 34, recipeCost = 20000, recipeItem = "Recipe: Nightfin Soup",
-                vendor = {
-                    Alliance = {
-                        { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1 },
-                        { npc = "Vivianna", zone = "Feralas", x = 31.3, y = 43.5 },
-                    },
-                    Horde = {
-                        { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1 },
-                        { npc = "Sheendra Tallgrass", zone = "Feralas", x = 74.5, y = 42.8 },
-                    },
-                },
+                -- Wowhead Forever "Sold by" (2026-12-13): only Gikkix sells it on Forever
+                vendor = { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "Steamwheedle Port" },
                 mats = {
                     { itemId = 13759, name = "Raw Nightfin Snapper", perCraft = 1 },
                     { itemId = 159,   name = "Refreshing Spring Water", perCraft = 1, vendorCost = 5 },
                 } },
               { name = "Poached Sunscale Salmon (275-295) / Mightfish Steak (275-300)", crafts = 34, recipeCost = 20000, recipeItem = "Recipe: Poached Sunscale Salmon",
-                vendor = {
-                    Alliance = {
-                        { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1 },
-                        { npc = "Vivianna", zone = "Feralas", x = 31.3, y = 43.5 },
-                    },
-                    Horde = {
-                        { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1 },
-                        { npc = "Sheendra Tallgrass", zone = "Feralas", x = 74.5, y = 42.8 },
-                    },
-                },
+                -- Wowhead Forever "Sold by" (2026-12-13): only Gikkix sells it on Forever
+                vendor = { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "Steamwheedle Port" },
                 mats = { { itemId = 13760, name = "Raw Sunscale Salmon", perCraft = 1 } } },
               { name = "Mightfish Steak (275-300, orange all the way!)", crafts = 30,
                 mats = {
@@ -473,7 +488,7 @@ SLG.Professions:RegisterDynamicGuide({
     id = "prof_fishing",
     name = "Fishing (1-300 · Gold + Cooking)",
     profName = "Fishing",
-    noShop = true,
+    noModeToggle = true,
     group = "WoW Forever Professions",
     subgroup = "Secondary Professions (1-300)",
     minLevel = 1, maxLevel = 60,
@@ -482,6 +497,10 @@ SLG.Professions:RegisterDynamicGuide({
             trainGoal = "Learn |cSLG_WARN_Apprentice Fishing (cap 75)|r, and buy a Fishing Pole + Shiny Baubles (+25) from the Fishing Supplies vendor right beside them (grab a |cSLG_LOOT_Strong Fishing Pole (+5)|r once you hit skill 10!).",
             notes = { "Learn Apprentice Fishing from your nearest capital trainer." },
             actions = { { type = "skill", prof = "Fishing", maxRank = 75, text = "Learn Apprentice Fishing" } },
+            shopBuys = {
+                { itemId = 6365, name = "Strong Fishing Pole", count = 1, cost = 811, vendorNpc = "Fishing supplier", vendorZone = "next to the trainer", fromSkill = 10, label = "+5 pole, from skill 10" },
+                { itemId = 6529, name = "Shiny Bauble", count = 5, cost = 45, vendorNpc = "Fishing supplier", vendorZone = "next to the trainer", untilSkill = 150, label = "+25 lure, Barrens oases and coast" },
+            },
         } },
 
         { kind = "fish_bracket", fromSkill = 1, toSkill = 50,
@@ -515,6 +534,9 @@ SLG.Professions:RegisterDynamicGuide({
             trainGoal = "Train |cSLG_WARN_Journeyman Fishing (cap 150)|r and restock |cSLG_LOOT_Shiny Baubles / Nightcrawlers|r!",
             notes = { "Train Journeyman Fishing from your nearest capital trainer." },
             actions = { { type = "skill", prof = "Fishing", maxRank = 150, text = "Train Journeyman Fishing" } },
+            shopBuys = {
+                { itemId = 6530, name = "Nightcrawlers", count = 10, cost = 90, vendorNpc = "Fishing supplier", vendorZone = "next to the trainer", fromSkill = 75, untilSkill = 225, label = "+50 lure, coastal pools" },
+            },
         } },
 
         { kind = "fish_bracket", fromSkill = 50, toSkill = 125,
@@ -550,7 +572,7 @@ SLG.Professions:RegisterDynamicGuide({
               { itemId = 8365, name = "Mithril Head Trout" },
           },
           cookingNote = "Save |cSLG_LOOT_Bristle Whisker Catfish|r & |cSLG_LOOT_Mithril Head Trout|r for Cooking 100-225. Sell |cSLG_LOOT_Firefin Snapper|r (Elixir of Firepower) & |cSLG_LOOT_Oily Blackmouth|r!",
-          gearTip = "Keep |cSLG_LOOT_Nightcrawlers (+50)|r active on coastal pools — Floating Wreckage Iron Bound Trunks drop bolts of Silk/Wool, potions & BoE greens! Bring |cSLG_WARN_1g|r for the Expert Fishing book in Booty Bay next.",
+          gearTip = "Keep |cSLG_LOOT_Nightcrawlers (+50)|r active on coastal pools — Floating Wreckage Iron Bound Trunks drop bolts of Silk/Wool, potions & BoE greens! Bring |cSLG_WARN_90s|r for the Expert Fishing book in Booty Bay next.",
           spots = {
               Alliance = {
                   { zone = "Wetlands",            x = 8.1,  y = 58.6, safe = true, tag = "G+C", minSkill = 130, short = "Menethil Docks", note = "Safe docks: Oily Blackmouth, Firefin Snapper pools, Floating Wreckage & Bristle Whisker Catfish!" },
@@ -569,9 +591,13 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "step", step = {
             target = "Old Man Heming",
-            notes = { "|cSLG_WARN_EXPERT FISHING BOOK (CAP 225 — COSTS 1g):|r In Booty Bay, buy & read |cSLG_LOOT_Expert Fishing - The Bass and You|r (|cSLG_WARN_1g|r, requires Level 20 & Fishing 125) from |cSLG_NPC_Old Man Heming|r — also stock up on |cSLG_LOOT_Bright Baubles (+75)|r / |cSLG_LOOT_Nightcrawlers (+50)|r!" },
+            notes = { "|cSLG_WARN_EXPERT FISHING BOOK (CAP 225 — COSTS 90s):|r In Booty Bay, buy & read |cSLG_LOOT_Expert Fishing - The Bass and You|r (|cSLG_WARN_90s|r, requires Level 20 & Fishing 125) from |cSLG_NPC_Old Man Heming|r — also stock up on |cSLG_LOOT_Bright Baubles (+75)|r / |cSLG_LOOT_Nightcrawlers (+50)|r!" },
             waypoints = { { zone = "Stranglethorn Vale", x = 27.4, y = 77.2 } },
-            actions = { { type = "skill", prof = "Fishing", maxRank = 225, text = "Buy (1g) & read Expert Fishing - The Bass and You" } },
+            shopBuys = {
+                { itemId = 16083, name = "Expert Fishing - The Bass and You", cost = 9000, vendorNpc = "Old Man Heming", vendorZone = "Stranglethorn Vale", fromSkill = 125, untilMaxRank = 225 },
+                { itemId = 6532, name = "Bright Baubles", count = 10, cost = 225, vendorNpc = "Old Man Heming", vendorZone = "Stranglethorn Vale", fromSkill = 200, untilSkill = 300, label = "+75 lure, 225-300" },
+            },
+            actions = { { type = "skill", prof = "Fishing", maxRank = 225, text = "Buy (90s) & read Expert Fishing - The Bass and You" } },
         } },
 
         { kind = "fish_bracket", fromSkill = 150, toSkill = 225,

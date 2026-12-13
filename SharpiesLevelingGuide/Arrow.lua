@@ -168,8 +168,11 @@ function Arrow:OnTick(dt)
     if SLG.Nav then R, rpx, rpy = SLG.Nav:Update(wp) end
     -- a flight or boat goes first: the route leads to where it leaves from
     local travel = SLG.Nav and SLG.Nav:JourneyHint(wp)
-    if R and (travel or (sameCont and dist and dist > 12)) then
-        local corner = R.pts[R.idx]
+    local corner = R and R.pts[R.idx]
+    if SLG.Pins and SLG.Pins.MarkCorner then SLG.Pins:MarkCorner(wp, not travel and R or nil, corner) end
+    -- close by as the crow flies, but the way in is round a wall
+    local around = corner and corner[3] and SLG.Nav:Remaining(R, rpx, rpy) > 12
+    if R and (travel or around or (sameCont and dist and dist > 12)) then
         local d2, a2 = SLG.MapData:GetVectorToWorld(R.cont, corner[1], corner[2])
         if d2 then
             angle = a2

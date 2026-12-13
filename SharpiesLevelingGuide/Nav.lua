@@ -401,7 +401,23 @@ local function Snap(cont, r, c)
 end
 
 -- cost of walking straight from one cell to another (nil when blocked, or when it crosses stacked surfaces)
-local function LineCost(cont, r1, c1, r2, c2)
+-- near: cells next to the route's stacked cells, with the height the route walks there; a straight line crosses a
+-- stacked cell (a slanted dock, a bridge) only there, on a surface at that height, and stays level while it does
+local function LineCost(cont, r1, c1, r2, c2, near)
+    local z0
+    local function cost(r, c)
+        local v = Cell(cont, r, c)
+        if v ~= LAYERED then return COST[v] end
+        local z = near and near[r * W + c]
+        if not z then return nil end
+        if z0 and abs(z - z0) > 2.5 then return nil end
+        z0 = z0 or z
+        local S = Surfaces(cont, r, c)
+        for k = 1, min(#S / 2, MAXS) do
+            if COST[S[2 * k]] and abs(S[2 * k - 1] - z) <= 2.5 then return COST[S[2 * k]] end
+        end
+        return nil
+    end
     local dr, dc = r2 - r1, c2 - c1
     local L = math.sqrt(dr * dr + dc * dc)
     local n = floor(L * 2) + 1
@@ -411,7 +427,7 @@ local function LineCost(cont, r1, c1, r2, c2)
         local t = (i + 0.5) / n
         local r, c = r1 + dr * t, c1 + dc * t
         local rf, rc, cf, cc = floor(r), math.ceil(r), floor(c), math.ceil(c)
-        local a, b, d, e = COST[Cell(cont, rf, cf)], COST[Cell(cont, rf, cc)], COST[Cell(cont, rc, cf)], COST[Cell(cont, rc, cc)]
+        local a, b, d, e = cost(rf, cf), cost(rf, cc), cost(rc, cf), cost(rc, cc)
         if not (a and b and d and e) then return nil end
         tot = tot + max(a, b, d, e)
     end
@@ -577,13 +593,38 @@ local function Pull(cont, path, n, g)
     local ar, ac = rc(i)
     pts[1] = { ToWorld(ar, ac) }
     local cells = { { ar, ac } }
+    -- the route's stacked cells and their neighbours, with the height walked: a straight line may cross those
+    -- (a slanted dock), no others
+    local near = {}
+    for k = 1, n do
+        local cell = floor(path[k] / MAXS)
+        local r = floor(cell / W)
+        local c = cell - r * W
+        if Cell(cont, r, c) == LAYERED then
+            local S = Surfaces(cont, r, c)
+            local z = S[2 * (path[k] % MAXS) + 1]
+            -- only where the cell holds water too (a dock, a bridge): by a house a short cut clips the corner
+            local wet = false
+            for j = 1, #S / 2 do
+                if S[2 * j] == 6 then wet = true end
+            end
+            if z and wet then
+                for a = -1, 1 do
+                    for b = -1, 1 do
+                        local q = (r + a) * W + c + b
+                        if not near[q] or (a == 0 and b == 0) then near[q] = z end
+                    end
+                end
+            end
+        end
+    end
     while i > 1 do
         local j = i - 1
         -- go as far as the straight line stays clear
         while j > 1 do
             local br, bc = rc(j - 1)
             if ShouldYield(40) then coroutine.yield() end
-            local lc = LineCost(cont, ar, ac, br, bc)
+            local lc = LineCost(cont, ar, ac, br, bc, near)
             if not lc or lc > (g[path[j - 1]] - g[path[i]]) * 1.03 + 0.5 then break end
             j = j - 1
         end
@@ -721,10 +762,240 @@ local function PickPreferredSurface(S, swimming, forGoal)
     return bestDry or bestNonSwim or bestAny
 end
 
+-- ----------------------------------------------------------------------------
+-- Ways in (Doors.lua): house doors and hallways are narrower than a grid cell, so for each indoor spot in the
+-- guides the real path from open ground through the door is stored. Its points are "tight" ({ X, Y, true }):
+-- followed closely, never cut short.
+-- ----------------------------------------------------------------------------
+local doors = {}                 -- [cont] = { list of { pts, z, hall, nOut, x0, x1, y0, y1 }, at = { [cell] = { ... } } }
+local DOOR_CELL = 4
+
+local function Doors(cont)
+    local D = doors[cont]
+    if D then return D end
+    D = { at = {} }
+    doors[cont] = D
+    for line in string.gmatch(SLG.NavDoors and SLG.NavDoors[cont] or "", "[^\n]+") do
+        local v, n = {}, 0
+        for num in string.gmatch(line, "%-?%d+") do n = n + 1; v[n] = tonumber(num) end
+        -- z of the open ground, hall (1: a cavern street, always "indoors"), points before the door, then x, y steps (0.1 yd)
+        local e = { pts = {}, z = v[1] / 10, hall = v[2] == 1, nOut = v[3] }
+        local x, y = 0, 0
+        for i = 4, n - 1, 2 do
+            x, y = x + v[i], y + v[i + 1]
+            local X, Y = x / 10, y / 10
+            e.pts[#e.pts + 1] = { X, Y, true }
+            e.x0, e.x1 = min(e.x0 or X, X), max(e.x1 or X, X)
+            e.y0, e.y1 = min(e.y0 or Y, Y), max(e.y1 or Y, Y)
+        end
+        local last = e.pts[#e.pts]
+        if last then
+            D[#D + 1] = e
+            local k = floor(last[1] / DOOR_CELL) * 100000 + floor(last[2] / DOOR_CELL)
+            D.at[k] = D.at[k] or {}
+            table.insert(D.at[k], e)
+            -- other ways in to the same spot (a back door, inside stairs): they share the last point
+            local id = last[1] .. "," .. last[2]
+            D.sib = D.sib or {}
+            D.sib[id] = D.sib[id] or {}
+            table.insert(D.sib[id], e)
+            e.sib = D.sib[id]
+        end
+    end
+    return D
+end
+
+-- the way in to a spot (nil: it isn't indoors, or the grid does for it)
+local function DoorTo(cont, X, Y)
+    local at = Doors(cont).at
+    local best, bd = nil, 2 * 2
+    local kx, ky = floor(X / DOOR_CELL), floor(Y / DOOR_CELL)
+    for i = kx - 1, kx + 1 do
+        for j = ky - 1, ky + 1 do
+            for _, e in ipairs(at[i * 100000 + j] or EMPTY) do
+                local p = e.pts[#e.pts]
+                local d = (p[1] - X) ^ 2 + (p[2] - Y) ^ 2
+                if d < bd then best, bd = e, d end
+            end
+        end
+    end
+    return best
+end
+
+-- closest place on a way in: yards off it, the point before it, and that place
+local function OnPath(pts, X, Y, from, to)
+    local bd, bk, bx, by
+    for k = from, to do
+        local a, b = pts[k], pts[k + 1]
+        local dx, dy = b[1] - a[1], b[2] - a[2]
+        local L = dx * dx + dy * dy
+        local t = L > 0 and max(0, min(1, ((X - a[1]) * dx + (Y - a[2]) * dy) / L)) or 0
+        local qx, qy = a[1] + dx * t, a[2] + dy * t
+        local d = math.sqrt((qx - X) ^ 2 + (qy - Y) ^ 2)
+        if not bd or d < bd then bd, bk, bx, by = d, k, qx, qy end
+    end
+    return bd, bk, bx, by
+end
+
+-- you are somewhere along this way in (inside = the game says you're indoors): where to join it
+local function JoinDoor(e, X, Y, inside)
+    local n = #e.pts
+    if n < 2 then return nil end
+    local from, to, off = 1, n - 1, 3
+    if not e.hall then
+        if inside then from, off = max(1, e.nOut), 6 else to = min(n - 1, max(1, e.nOut)) end
+    end
+    local d, k, x, y = OnPath(e.pts, X, Y, from, to)
+    if d and d <= off then return k, x, y, d end
+end
+
+-- the building you are in: the stored way that passes closest to you
+local function DoorHere(cont, X, Y)
+    local best, bd, bk, bx, by
+    for _, e in ipairs(Doors(cont)) do
+        if X > e.x0 - 6 and X < e.x1 + 6 and Y > e.y0 - 6 and Y < e.y1 + 6 then
+            local k, x, y, d = JoinDoor(e, X, Y, true)
+            if k and (not bd or d < bd) then best, bd, bk, bx, by = e, d, k, x, y end
+        end
+    end
+    return best, bk, bx, by
+end
+
+local GridRoute
+
+-- the way out along another way of the same spot: in along the one you're on, then out along the other
+local function ViaSpot(e, k, o)
+    local pts = {}
+    for i = 1, #o.pts do pts[i] = o.pts[i] end
+    for i = #e.pts - 1, k + 1, -1 do pts[#pts + 1] = e.pts[i] end
+    return { pts = pts, z = o.z, hall = o.hall, nOut = o.nOut }
+end
+
+local function Length(pts)
+    local L = 0
+    for i = 2, #pts do L = L + math.sqrt((pts[i][1] - pts[i - 1][1]) ^ 2 + (pts[i][2] - pts[i - 1][2]) ^ 2) end
+    return L
+end
+
+-- one way out (E from point k, or none) and one way in (D, or none)
+local function OneRoute(cont, sx, sy, tx, ty, sz, swimming, D, E, k, x, y)
+    local out = { { sx, sy } }
+    local function add(x, y)
+        local p = out[#out]
+        if (p[1] - x) ^ 2 + (p[2] - y) ^ 2 > 0.25 then out[#out + 1] = { x, y, true } end
+    end
+    local function into(k, x, y)      -- join the target's way in, then follow it to the spot
+        if x then add(x, y) end
+        for i = k, #D.pts do add(D.pts[i][1], D.pts[i][2]) end
+        out[#out] = #out > 1 and { tx, ty, true } or out[1]
+        if #out == 1 then out[2] = { tx, ty, true } end
+        return out
+    end
+    if D and not E and k then return into(k + 1, x, y) end
+    if E then
+        if x then add(x, y) end
+        for i = k, 1, -1 do
+            local p = E.pts[i]
+            add(p[1], p[2])
+            if D then                  -- same building: over to the target's way as soon as they meet
+                local jk, jx, jy, jd = JoinDoor(D, p[1], p[2], i > E.nOut)
+                if jk and jd <= 1 then return into(jk + 1, jx, jy) end
+            end
+        end
+        local o = E.pts[1]
+        sx, sy, sz, swimming = o[1], o[2], E.z, false
+    end
+    -- over the grid, to the open ground by the target's door
+    local gx, gy = tx, ty
+    if D then gx, gy = D.pts[1][1], D.pts[1][2] end
+    local mid = GridRoute(cont, sx, sy, gx, gy, sz, swimming, D and D.z)
+    if not mid and D then D = nil; mid = GridRoute(cont, sx, sy, tx, ty, sz, swimming) end
+    if not mid then return nil end
+    for i = 2, #mid do out[#out + 1] = mid[i] end
+    if D then
+        out[#out] = nil
+        return into(1)
+    end
+    return out
+end
+
+-- inside: true / false from the game for you; nil for a leg between two guide spots
+-- The route in three parts: out of the building you're in, over the grid, in through the door of the target's.
+-- With more than one way in or out, the shortest of the likeliest few.
+local function FullRoute(cont, sx, sy, tx, ty, sz, swimming, inside)
+    local D0 = DoorTo(cont, tx, ty)
+    local Ds = D0 and D0.sib or { false }
+    if D0 and inside ~= nil then         -- already on a way in to the target
+        local bD, bk, bx, by, bd
+        for _, D in ipairs(Ds) do
+            local k, x, y, d = JoinDoor(D, sx, sy, inside)
+            if k and (not bd or d < bd) then bD, bk, bx, by, bd = D, k, x, y, d end
+        end
+        if bD then return OneRoute(cont, sx, sy, tx, ty, sz, swimming, bD, nil, bk, bx, by) end
+    end
+    local Es = { { false } }
+    if inside then
+        local e, k, x, y = DoorHere(cont, sx, sy)
+        if e then
+            Es = { { e, k, x, y } }
+            for _, o in ipairs(e.sib or EMPTY) do
+                if o ~= e then
+                    local v = ViaSpot(e, k, o)
+                    Es[#Es + 1] = { v, #v.pts, x, y }
+                end
+            end
+        end
+    elseif inside == nil then
+        local e = DoorTo(cont, sx, sy)
+        if e then
+            Es = {}
+            for _, o in ipairs(e.sib) do Es[#Es + 1] = { o, #o.pts - 1 } end
+        end
+    end
+    if #Es == 1 and #Ds == 1 then
+        local c = Es[1]
+        return OneRoute(cont, sx, sy, tx, ty, sz, swimming, Ds[1] or nil, c[1] or nil, c[2], c[3], c[4])
+    end
+    -- guess each pair by straight lines, then route the best three for real
+    local pairs = {}
+    for _, c in ipairs(Es) do
+        local E, k = c[1], c[2]
+        local ox, oy, lo = sx, sy, 0
+        if E then
+            ox, oy = E.pts[1][1], E.pts[1][2]
+            local q = { { c[3] or E.pts[k][1], c[4] or E.pts[k][2] } }
+            for i = k, 1, -1 do q[#q + 1] = E.pts[i] end
+            lo = Length(q)
+        end
+        for _, D in ipairs(Ds) do
+            local ix, iy, li = tx, ty, 0
+            if D then ix, iy, li = D.pts[1][1], D.pts[1][2], Length(D.pts) end
+            pairs[#pairs + 1] = { lo + li + 1.3 * math.sqrt((ox - ix) ^ 2 + (oy - iy) ^ 2), c, D }
+        end
+    end
+    table.sort(pairs, function(a, b) return a[1] < b[1] end)
+    local best, bl
+    for i = 1, min(3, #pairs) do
+        local c, D = pairs[i][2], pairs[i][3]
+        local r = OneRoute(cont, sx, sy, tx, ty, sz, swimming, D or nil, c[1] or nil, c[2], c[3], c[4])
+        if r then
+            local L = Length(r)
+            if not bl or L < bl then best, bl = r, L end
+        end
+    end
+    return best
+end
+
 -- the work of one route, as a coroutine: points { {X, Y}, ... } from start to goal, or nil
-local function RouteJob(cont, sx, sy, tx, ty, sz, swimming)
+local function RouteJob(cont, sx, sy, tx, ty, sz, swimming, inside)
     UseRoadCost()
     return coroutine.create(function()
+        return FullRoute(cont, sx, sy, tx, ty, sz, swimming, inside)
+    end)
+end
+
+-- gz: the height of the goal, when known
+GridRoute = function(cont, sx, sy, tx, ty, sz, swimming, gz)
         local r1, c1 = ToCell(sx, sy)
         local r2, c2 = ToCell(tx, ty)
         -- a start on ground you can't stand on (a leg from a cliffside camp): every walkable cell around it is a start
@@ -775,6 +1046,12 @@ local function RouteJob(cont, sx, sy, tx, ty, sz, swimming)
         if Cell(cont, r2, c2) == LAYERED then
             local S = Surfaces(cont, r2, c2)
             local pref = PickPreferredSurface(S, false, true)
+            if gz then
+                local bd = 3
+                for k = 1, min(#S / 2, MAXS) do
+                    if COST[S[2 * k]] and abs(S[2 * k - 1] - gz) < bd then pref, bd = k, abs(S[2 * k - 1] - gz) end
+                end
+            end
             if pref then goalSurf = pref - 1 end
         end
         local path, n, g, _, expanded = Search(cont, starts, r2 * W + c2, goalSurf, goalRadius)
@@ -807,13 +1084,13 @@ local function RouteJob(cont, sx, sy, tx, ty, sz, swimming)
         pts[1] = { sx, sy }
         pts[#pts + 1] = { tx, ty }
         return pts
-    end)
 end
 
 -- cb(points) with points = { {X, Y}, ... } from start to goal, or nil
 function Nav:Request(cont, sx, sy, tx, ty, cb, sz, swimming)
     if not self:HasContinent(cont) then cb(nil); return end
-    self.job = { co = RouteJob(cont, sx, sy, tx, ty, sz, swimming), cb = cb }
+    local inside = (IsIndoors and IsIndoors()) and true or false
+    self.job = { co = RouteJob(cont, sx, sy, tx, ty, sz, swimming, inside), cb = cb }
     runner:Show()
 end
 
@@ -869,6 +1146,8 @@ end
 -- ----------------------------------------------------------------------------
 local STRAY = 45        -- yd off the route before it is planned again
 local REACH = 12        -- yd from a corner counts as reached
+local REACH_TIGHT = 2.5 -- ... for a corner inside a building or at its door
+local STRAY_TIGHT = 12
 local REPLAN_GAP = 3    -- s between plans
 
 Nav.route = nil         -- { wp, cont, pts, rem, idx }
@@ -1005,7 +1284,7 @@ function Nav:Plan(wp)
     local swimming = (IsSwimming and IsSwimming()) and true or false
     local straight = math.sqrt((tx - px) * (tx - px) + (ty - py) * (ty - py))
     -- Already standing right beside the target: skip A* so indoor multi-floor cells never loop!
-    if not self.journey and straight <= 8 then
+    if not self.journey and straight <= 8 and not DoorTo(pCont, tx, ty) then
         local pts = { { px, py }, { gx, gy } }
         self.job = nil
         self.route = { wp = wp, cont = pCont, pts = pts, rem = BuildRemainingTable(pts), idx = 2 }
@@ -1132,7 +1411,8 @@ function Nav:Update(wp)
     -- Already arrived at the final destination: collapse any leftover indoor/stair loop immediately
     if not self.journey and R.idx < #pts then
         local gdx, gdy = pts[#pts][1] - px, pts[#pts][2] - py
-        if gdx * gdx + gdy * gdy <= 8 * 8 then
+        -- ... unless there is still a wall to walk round
+        if gdx * gdx + gdy * gdy <= 8 * 8 and not (pts[#pts][3] and self:Remaining(R, px, py) > 10) then
             R.idx = #pts
         end
     end
@@ -1140,7 +1420,12 @@ function Nav:Update(wp)
     while R.idx < #pts do
         local c = pts[R.idx]
         local dx, dy = c[1] - px, c[2] - py
-        if dx * dx + dy * dy > REACH * REACH then break end
+        local reach = c[3] and REACH_TIGHT or REACH
+        if dx * dx + dy * dy > reach * reach then
+            -- past a corner in a hallway without touching it: already on the next stretch
+            local nx = pts[R.idx + 1]
+            if not (c[3] and SegDist(px, py, c[1], c[2], nx[1], nx[2]) < 1.5) then break end
+        end
         R.idx = R.idx + 1
     end
     -- If player cut slightly wide past a corner and is now closer to a later segment on the route,
@@ -1162,7 +1447,7 @@ function Nav:Update(wp)
         end
     end
     if R.idx ~= oldIdx then BumpRev() end
-    if curD > STRAY and GetTime() - (self.lastPlan or 0) > REPLAN_GAP and not self.job then
+    if curD > (pts[R.idx][3] and STRAY_TIGHT or STRAY) and GetTime() - (self.lastPlan or 0) > REPLAN_GAP and not self.job then
         if not self:TrySplice(wp, R, px, py) then
             self:Plan(wp)
         end

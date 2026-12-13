@@ -583,8 +583,10 @@ function ItemBar:Init()
             if self.pendingRefresh then self:Refresh() end
         elseif event == "BAG_UPDATE_COOLDOWN" or event == "SPELL_UPDATE_COOLDOWN" then
             self:UpdateCooldowns()
-        else
-            self:Refresh()
+        elseif not self.refreshQueued then
+            -- Item info and quest updates come in bursts (every kill, a loot of many): one refresh a moment later.
+            self.refreshQueued = true
+            C_Timer.After(0.1, function() self.refreshQueued = false; self:Refresh() end)
         end
     end)
 

@@ -29,6 +29,7 @@ Travel.TRANSPORTS = {
     { kind = "Tram", fac = "A", t = 150, a = { 0, -8346, 514, "the Stormwind tram" }, b = { 0, -4840, -1330, "the Ironforge tram" } },
     { kind = "Portal", fac = "A", t = 10, a = { 1, 8790, 974, "Rut'theran Village" }, b = { 1, 9947, 2630, "Darnassus" } },
     { kind = "Airship", fac = "A", len = 2690, a = { 0, 545, 424, "Dalaran" }, b = { 2991, 1848, 569, "Zephras Isle" } },
+    { kind = "Portal", fac = "A", race = 4294967296, oneWay = true, t = 10, a = { 0, 442, 444, "Dalaran" }, b = { 0, -9000, 856, "Stormwind" } },   -- Skyborne Portal
     { kind = "Airship", fac = "H", len = 2214, a = { 1, -802, 367, "Thunder Bluff" }, b = { 2991, 1953, 1019, "Zephras Isle" } },
 }
 local RIDE_SPEED, RIDE_WAIT, RIDE_MAX = 25, 120, 330
@@ -137,7 +138,7 @@ function Travel:Plan(pc, px, py, tc, tx, ty, realWalkYards)
         if a and b then link(a, b, f[3] / fs, "Fly", f[3]) end
     end
     for _, tr in ipairs(self.TRANSPORTS) do
-        if tr.fac == "N" or tr.fac == fac then
+        if (tr.fac == "N" or tr.fac == fac) and (not tr.race or tr.race == SLG:GetPlayerRaceBit()) then
             local ca, ax, ay = Dock(tr.a)
             local cb, bx, by = Dock(tr.b)
             if ca and cb and ax and bx then
@@ -145,7 +146,7 @@ function Travel:Plan(pc, px, py, tc, tx, ty, realWalkYards)
                 local ib = add(cb, bx, by, tr.b[4])
                 local t = tr.t or math.min(RIDE_MAX, RIDE_WAIT + tr.len / RIDE_SPEED)
                 link(ia, ib, t, tr.kind)
-                link(ib, ia, t, tr.kind)
+                if not tr.oneWay then link(ib, ia, t, tr.kind) end
             end
         end
     end

@@ -101,8 +101,8 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_45-70 (LINEN CRAFTS):|r",
           milestone = "Linen Bags (6-slot) for extra bag space & Heavy Linen Gloves / Reinforced Linen Cape (Barbaric Linen Vest is trainable at the trainer!).",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Linen Robe", skill = 45, itemId = 6272, npc = "Rann Flamespinner", zone = "Loch Modan", x = 36.0, y = 46.0, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Blue Linen Robe", skill = 45, itemId = 6272, npc = "Borya", zone = "Orgrimmar", x = 63.0, y = 51.2, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Linen Robe", skill = 45, itemId = 6272, npc = "Drake Lindgren", zone = "Elwynn Forest", x = 83.1, y = 66.5, limited = true, note = "also Elynna, Darnassus" },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Blue Linen Robe", skill = 45, itemId = 6272, npc = "Ranik", zone = "The Barrens", x = 61.8, y = 38.6, limited = true, note = "Ratchet; also Andrew Hilbert, Silverpine" },
           },
           farm = {
               Alliance = {
@@ -134,8 +134,8 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_70-85 (WOOL BOLTS OR EARLY WOOL CRAFTS):|r",
           milestone = "Weave Wool Cloth into Bolts right to 85 (Bolt of Woolen Cloth turns grey at 85 on WoW Forever!), then use them immediately for 85-125!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Overalls", skill = 75, itemId = 6274, npc = "Sheri Zipstitch", zone = "Duskwood", x = 75.7, y = 45.5, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Blue Overalls", skill = 75, itemId = 6274, npc = "Werg Thickblade", zone = "Tirisfal Glades", x = 83.2, y = 69.7, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Overalls", skill = 75, itemId = 6274, npc = "Alexandra Bolero", zone = "Stormwind City", x = 53.2, y = 81.5, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Blue Overalls", skill = 75, itemId = 6274, npc = "Borya", zone = "Orgrimmar", x = 63.1, y = 50.8, limited = true },
               { kind = "drop", name = "Pattern: Red Woolen Boots", skill = 75, itemId = 4345, source = "World Drop L15-25", note = "+2 Sta/+2 Spi" },
               { kind = "drop", name = "Pattern: Heavy Woolen Cloak", skill = 80, itemId = 4346, source = "World Drop L15-25" },
           },
@@ -169,9 +169,9 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_85-125 (ORANGE WOOL CRAFTS & EARLY SILK BOLTS!):|r",
           milestone = "Pearl-clasped Cloak (yel 95) -> Heavy Woolen Cloak (yel 105) -> EQUIP Double-stitched Woolen Shoulders (yel 110, +4 Sta/+4 SP) & Spidersilk Boots (trainable at trainer!)!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Greater Adept's Robe", skill = 90, itemId = 6275, npc = "Micha Yance", zone = "Hillsbrad Foothills", x = 49.0, y = 55.1, limited = true, note = "+4 Int/+4 Spi" },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Greater Adept's Robe", skill = 90, itemId = 6275, npc = "Borya", zone = "Orgrimmar", x = 63.0, y = 51.2, limited = true, note = "+4 Int/+4 Spi" },
-              { kind = "vendor", name = "Pattern: Stylish Blue Shirt", skill = 95, itemId = 6390, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Greater Adept's Robe", skill = 90, itemId = 6275, npc = "Rann Flamespinner", zone = "Loch Modan", x = 36.0, y = 46.0, limited = true, note = "+4 Int/+4 Spi" },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Greater Adept's Robe", skill = 90, itemId = 6275, npc = "Millie Gregorian", zone = "Undercity", x = 70.6, y = 29.9, limited = true, note = "+4 Int/+4 Spi" },
+              { kind = "drop", name = "Pattern: Stylish Blue Shirt", skill = 95, itemId = 6390, source = "World drop / AH (no vendor on Forever)" },
               { kind = "drop", name = "Pattern: Phoenix Gloves / Pants", skill = 100, itemId = 4348, source = "World Drop L18-28", note = "+9 Fire SP" },
           },
           farm = {
@@ -229,9 +229,8 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_125-150 (AZURE SILK SET & MAGEWEAVE BOLTS!):|r",
           milestone = "EQUIP trainer-learned Spidersilk Boots (yel 125), Azure Silk Pants (yel 135, +10 Frost SP), Azure Silk Hood (yel 130, +8 Int), & Azure Silk Vest (yel 145, +7 Frost SP)!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Enchanter's Cowl", skill = 130, itemId = 14630, npc = "Dalria", zone = "Ashenvale", x = 35.1, y = 52.1, limited = true, note = "+8 Int/+9 Spi" },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Enchanter's Cowl", skill = 130, itemId = 14630, npc = "Millie Gregorian", zone = "Undercity", x = 70.6, y = 30.1, limited = true, note = "+8 Int/+9 Spi" },
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Azure Silk Cloak", skill = 140, itemId = 7089, npc = "Neal Allen", zone = "Wetlands", x = 10.7, y = 56.8, limited = true, note = "grab right in Menethil!" },
+              { kind = "vendor", name = "Pattern: Enchanter's Cowl", skill = 130, itemId = 14630, npc = "Xizk Goodstitch", zone = "Stranglethorn Vale", x = 28.6, y = 76.8, limited = true, note = "+8 Int/+9 Spi" },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Azure Silk Cloak", skill = 140, itemId = 7089, npc = "Brienna Starglow", zone = "Feralas", x = 89.0, y = 45.8, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Pattern: Azure Silk Cloak", skill = 140, itemId = 7089, npc = "Jun'ha", zone = "Arathi Highlands", x = 72.7, y = 36.5, limited = true },
           },
           farm = {
@@ -267,8 +266,8 @@ SLG.Professions:RegisterDynamicGuide({
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Pattern: Tuxedo Jacket", skill = 140, itemId = 10326, npc = "Outfitter Eric", zone = "Ironforge", x = 43.2, y = 29.3, limited = true },
               { kind = "vendor", faction = "Horde",    name = "Pattern: Tuxedo Jacket", skill = 140, itemId = 10326, npc = "Millie Gregorian", zone = "Undercity", x = 70.6, y = 30.1, limited = true },
-              { kind = "vendor", name = "Pattern: Crimson Silk Shoulders", skill = 155, itemId = 7084, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
-              { kind = "vendor", name = "Pattern: Crimson Silk Robe", skill = 170, itemId = 7088, npc = "Narkk", zone = "Stranglethorn Vale", x = 28.2, y = 74.4, limited = true },
+              { kind = "drop", name = "Pattern: Crimson Silk Shoulders", skill = 155, itemId = 7084, source = "World drop / AH (no vendor on Forever)" },
+              { kind = "vendor", name = "Pattern: Crimson Silk Robe", skill = 170, itemId = 7088, npc = "Vizzklick", zone = "Tanaris", x = 51.0, y = 27.4, limited = true },
               { kind = "drop", name = "Pattern: Red Mageweave Vest", skill = 180, itemId = 10300, source = "World Drop L35-45", note = "great skill-up + DE!" },
           },
           farm = {
@@ -564,8 +563,7 @@ SLG.Professions:RegisterDynamicGuide({
           headerNote = "|cSLG_WARN_200-250 (VISION DUST BRACKET):|r",
           milestone = "Enchant Boots - Minor Speed (trainable at trainer on Forever — permanent +8% run speed!) & Bracer - Intellect/Strength!",
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Formula: Enchant Bracer - Greater Stamina", skill = 245, itemId = 11225, npc = "Mythrin'dir", zone = "Darnassus", x = 60.7, y = 19.3, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Formula: Enchant Bracer - Greater Stamina", skill = 245, itemId = 11225, npc = "Daniel Bartlett", zone = "Undercity", x = 64.2, y = 37.5, limited = true },
+              { kind = "drop", name = "Formula: Enchant Bracer - Greater Stamina", skill = 245, itemId = 11225, source = "World drop / AH (no vendor on Forever)" },
               { kind = "drop", name = "Formula: Enchant Weapon - Fiery Weapon", skill = 265, itemId = 11207, source = "Pyromancer Loregrain (BRD)", note = "iconic glow!" },
           },
           options = {

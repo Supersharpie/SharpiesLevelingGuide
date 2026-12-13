@@ -106,8 +106,8 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Black Whelp Cloak", skill = 75, itemId = 7289, npc = "Stuart Fleming", zone = "Wetlands", x = 8.3, y = 58.6, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Black Whelp Cloak", skill = 75, itemId = 7289, npc = "Banalash", zone = "Swamp of Sorrows", x = 44.7, y = 56.7, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Black Whelp Cloak", skill = 75, itemId = 7289, npc = "Clyde Ranthal", zone = "Redridge Mountains", x = 88.9, y = 70.6, limited = true },
+              { kind = "drop", faction = "Horde", name = "Pattern: Black Whelp Cloak", skill = 75, itemId = 7289, source = "AH (no Horde vendor on Forever)" },
               { kind = "drop", name = "Pattern: Deviate Scale Belt", skill = 90, itemId = 6476, source = "Wailing Caverns Drops", note = "strong L18 leather!" },
           },
           options = {
@@ -191,10 +191,10 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Thousand Needles", x = 78.0, y = 74.0, radius = 60, short = "Shimmering Flats", note = "Shimmering Flats Basilisks, Scorpids & Turtles (L30-34, Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Barbaric Bracers", skill = 130, itemId = 18949, npc = "Lardan", zone = "Ashenvale", x = 34.8, y = 49.8, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Barbaric Bracers", skill = 130, itemId = 18949, npc = "Jandia", zone = "Thousand Needles", x = 46.1, y = 51.5, limited = true },
-              { kind = "vendor", faction = "Alliance", name = "Pattern: Raptor Hide Harness", skill = 140, itemId = 13287, npc = "Hammon Karwn", zone = "Arathi Highlands", x = 46.5, y = 47.4, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Pattern: Raptor Hide Belt", skill = 140, itemId = 13288, npc = "Tunkk", zone = "Arathi Highlands", x = 74.8, y = 36.4, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Barbaric Bracers", skill = 130, itemId = 18949, npc = "Saenorion", zone = "Darnassus", x = 63.7, y = 22.0, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Barbaric Bracers", skill = 130, itemId = 18949, npc = "Joseph Moore", zone = "Undercity", x = 70.5, y = 58.8, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Pattern: Raptor Hide Belt", skill = 140, itemId = 13288, npc = "Androd Fadran", zone = "Arathi Highlands", x = 45.0, y = 46.8, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Pattern: Raptor Hide Harness", skill = 140, itemId = 13287, npc = "Tunkk", zone = "Arathi Highlands", x = 74.8, y = 34.5, limited = true },
               { kind = "drop", name = "Pattern: Dusky Boots", skill = 175, itemId = 7452, source = "World Drop L30-42" },
           },
           options = {
@@ -263,7 +263,7 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Felwood", x = 44.0, y = 68.0, radius = 60, short = "Bears/Wolves", note = "Angerclaw Bears & Felpaw Wolves (L48-54, Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Pattern: Wicked Leather Bracers", skill = 240, itemId = 15728, npc = "Jase Farlane", zone = "Eastern Plaguelands", x = 74.8, y = 51.8, limited = true },
+              { kind = "drop", name = "Pattern: Wicked Leather Bracers", skill = 240, itemId = 15728, source = "World drop / AH (no vendor on Forever)" },
               { kind = "drop", name = "Pattern: Devilsaur Gauntlets", skill = 265, itemId = 15758, source = "Un'Goro Oozes (Un'Goro Crater)", note = "melee pre-BiS!" },
           },
           options = {
@@ -373,7 +373,7 @@ SLG.Professions:RegisterDynamicGuide({
 
         { kind = "bracket", fromSkill = 65, toSkill = 125, charLvl = { 15, 25 },
           headerNote = "|cSLG_WARN_65-125 (COARSE STONE, GRINDING STONES & BRONZE GEAR!):|r",
-          milestone = "Coarse Sharpening/Weightstones (+3 dmg), Rough Bronze Leggings (105), & Silvered Bronze Shoulders (125)!",
+          milestone = "Coarse Sharpening/Weightstones (+3 dmg), Rough Bronze Leggings (105), & Patterned Bronze Bracers (120, trainer)!",
           farm = {
               Alliance = {
                   { zone = "Redridge Mountains", x = 42.0, y = 32.0, radius = 60, short = "Tin/Copper", note = "Northern Redridge Tin, Copper & Coarse Stone!" },
@@ -388,7 +388,7 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           recipes = {
-              { kind = "vendor", name = "Plans: Silvered Bronze Shoulders", skill = 100, itemId = 2882, npc = "Zarena Cromwind", zone = "Stranglethorn Vale", x = 28.4, y = 75.5, limited = true },
+              { kind = "drop", name = "Plans: Silvered Bronze Shoulders", skill = 100, itemId = 2882, source = "World drop / AH (no vendor on Forever)", note = "optional, the route uses trainer recipes" },
               { kind = "drop", name = "Plans: Runed Copper Breastplate", skill = 55, itemId = 2881, source = "World Drop L12-22" },
           },
           options = {
@@ -403,7 +403,7 @@ SLG.Professions:RegisterDynamicGuide({
                     { itemId = 3478, name = "Coarse Grinding Stone", perCraft = 1 },
                     { itemId = 2841, name = "Bronze Bar", perCraft = 4 },
                 } },
-              { name = "Runed Copper Belt -> Silvered Bronze Shoulders", crafts = 65,
+              { name = "Runed Copper Belt -> Patterned Bronze Bracers (trainer)", crafts = 65,
                 mats = { { itemId = 2841, name = "Bronze Bar", perCraft = 5 } } },
           } },
 
@@ -421,7 +421,7 @@ SLG.Professions:RegisterDynamicGuide({
         } },
 
         { kind = "bracket", fromSkill = 125, toSkill = 185, charLvl = { 24, 38 },
-          headerNote = "|cSLG_WARN_125-185 (SILVERED BRONZE, GREEN IRON & SOLID GRINDING STONES!):|r",
+          headerNote = "|cSLG_WARN_125-185 (PATTERNED BRONZE, GREEN IRON & SOLID GRINDING STONES!):|r",
           milestone = "Green Iron Helm/Hauberk (trainable on Forever!), Green Iron Bracers (yel 165), Solid Grinding Stone (yel 175), & Golden Scale Bracers (yel 185)!",
           farm = {
               { zone = "Arathi Highlands", x = 48.0, y = 44.0, radius = 60, short = "Iron Veins", note = "Arathi perimeter Iron & Heavy Stone loop (EK)!" },
@@ -435,7 +435,7 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "vendor", name = "Plans: Moonsteel Broadsword", skill = 155, itemId = 12163, npc = "Zarena Cromwind", zone = "Stranglethorn Vale", x = 28.4, y = 75.5, limited = true },
           },
           options = {
-              { name = "Silvered Bronze Shoulders (125-145) -> Green Iron Leggings / Bracers (145-175) -> Solid Grinding Stone / Golden Scale Bracers (175-185)", crafts = 65, tip = "Stays orange/yellow on WoW Forever — Green Iron Helm & Hauberk are trainable at the trainer!",
+              { name = "Patterned Bronze Bracers (125-145, trainer) -> Green Iron Leggings / Bracers (145-175) -> Solid Grinding Stone / Golden Scale Bracers (175-185)", crafts = 65, tip = "Stays orange/yellow on WoW Forever — Green Iron Helm & Hauberk are trainable at the trainer!",
                 produces = { itemId = 7966, perCraft = 1 },
                 mats = {
                     { itemId = 7912, name = "Solid Stone", perCraft = 2 },
@@ -491,7 +491,7 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Burning Steppes", x = 51.2, y = 42.9, radius = 60, short = "Thorium", note = "Burning Steppes northern ridge Thorium + Dense Stone (EK)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Plans: Imperial Plate Belt", skill = 240, itemId = 12688, npc = "Derotain Mudsipper", zone = "Tanaris", x = 51.4, y = 28.7, note = "Gadgetzan Thorium quests" },
+              { kind = "drop", name = "Plans: Imperial Plate Belt", skill = 240, itemId = 12688, source = "Quest reward: Gadgetzan Thorium quests (Derotain Mudsipper, Tanaris 51.4, 28.7)" },
               { kind = "drop", name = "Plans: Lionheart Helm", skill = 300, itemId = 12717, source = "World Drop L55-60", note = "Warrior BiS!" },
               { kind = "drop", name = "Plans: Arcanite Reaper", skill = 300, itemId = 12838, source = "Bannok Grimaxe (LBRS)" },
           },
@@ -614,9 +614,9 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 10601, npc = "Gearcutter Cogspinner", zone = "Ironforge", x = 68.0, y = 43.1, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 10601, npc = "Sovik", zone = "Orgrimmar", x = 75.6, y = 25.2, limited = true },
-              { kind = "vendor", name = "Schematic: Gnomish Universal Remote", skill = 125, itemId = 7560, npc = "Jinky Twizzlefixxit", zone = "Thousand Needles", x = 77.7, y = 77.8, limited = true },
+              { kind = "drop", name = "Schematic: Bright-Eye Goggles", skill = 175, itemId = 10601, source = "World drop / AH (no vendor on Forever)" },
+              { kind = "vendor", faction = "Alliance", name = "Schematic: Gnomish Universal Remote", skill = 125, itemId = 7560, npc = "Gearcutter Cogspinner", zone = "Ironforge", x = 68.0, y = 43.5, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Schematic: Gnomish Universal Remote", skill = 125, itemId = 7560, npc = "Jinky Twizzlefixxit", zone = "Thousand Needles", x = 77.6, y = 77.8, limited = true },
               { kind = "drop", name = "Schematic: Shadow Goggles", skill = 120, itemId = 4410, source = "World Drop L18-28", note = "+9 Shadow SP!" },
               { kind = "drop", name = "Schematic: Goblin Jumper Cables", skill = 165, itemId = 7561, source = "World Drop / AH Watch", note = "out-of-combat ress!" },
           },
@@ -664,7 +664,7 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Desolace", x = 52.0, y = 46.0, radius = 60, short = "Iron/Heavy", note = "Desolace hills Iron & Heavy Stone (Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Schematic: Deadly Scope", skill = 210, itemId = 10602, npc = "Mazk Snipeshot", zone = "Stranglethorn Vale", x = 28.5, y = 75.1, limited = true },
+              { kind = "vendor", name = "Schematic: Deadly Scope", skill = 210, itemId = 10602, npc = "Knaz Blunderflame", zone = "Stranglethorn Vale", x = 51.0, y = 35.5, limited = true, note = "also Yuka Screwspigot, Burning Steppes 66, 22" },
               { kind = "drop", name = "Schematic: Parachute Cloak", skill = 225, itemId = 10606, source = "World Drop / AH Watch", note = "fall-damage lifesaver!" },
               { kind = "drop", name = "Schematic: Catseye Ultra Goggles", skill = 220, itemId = 10603, source = "World Drop L35-48" },
           },
@@ -705,8 +705,7 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Feralas", x = 52.0, y = 46.0, radius = 60, short = "Mithril", note = "Feralas hills Mithril + Solid Stone (Kalimdor)!" },
           },
           recipes = {
-              { kind = "vendor", faction = "Alliance", name = "Schematic: Mithril Mechanical Dragonling", skill = 250, itemId = 10609, npc = "Ruppo Zipcoil", zone = "The Hinterlands", x = 34.3, y = 37.9, limited = true },
-              { kind = "vendor", faction = "Horde",    name = "Schematic: Mithril Mechanical Dragonling", skill = 250, itemId = 10609, npc = "Gagsprocket", zone = "The Barrens", x = 62.7, y = 36.3, limited = true },
+              { kind = "vendor", name = "Schematic: Mithril Mechanical Dragonling", skill = 250, itemId = 10609, npc = "Ruppo Zipcoil", zone = "The Hinterlands", x = 34.2, y = 37.8, limited = true },
               { kind = "drop", name = "Schematic: Sniper Scope", skill = 240, itemId = 10608, source = "World Drop L42-55", note = "+7 ranged dmg!" },
           },
           options = {
@@ -740,7 +739,8 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Burning Steppes", x = 51.2, y = 42.9, radius = 60, short = "Thorium", note = "Burning Steppes Thorium + Dense Stone (EK)!" },
           },
           recipes = {
-              { kind = "vendor", name = "Schematic: Thorium Widget", skill = 260, itemId = 16042, npc = "Xizzer Fizzbolt", zone = "Winterspring", x = 60.8, y = 38.6, limited = true },
+              { kind = "vendor", faction = "Alliance", name = "Schematic: Thorium Widget", skill = 260, itemId = 16042, npc = "Gearcutter Cogspinner", zone = "Ironforge", x = 68.0, y = 43.5, limited = true },
+              { kind = "vendor", faction = "Horde",    name = "Schematic: Thorium Widget", skill = 260, itemId = 16042, npc = "Sovik", zone = "Orgrimmar", x = 75.4, y = 25.0, limited = true },
               { kind = "vendor", name = "Schematic: Gyrofreeze Ice Reflector", skill = 260, itemId = 18652, npc = "Xizzer Fizzbolt", zone = "Winterspring", x = 60.8, y = 38.6, limited = true, note = "PvP trinket!" },
               { kind = "drop", name = "Schematic: Arcanite Dragonling", skill = 300, itemId = 16054, source = "Cobalt Mageweaver (Winterspring)" },
           },

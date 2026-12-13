@@ -1,5 +1,36 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.5.1
+
+### Changed
+- With Sharpie's Gear Judge 3.12.0, the guide's scrollbars use its slim flat style.
+
+### Fixed
+- **Hearthstone steps:** auto-bind sets your inn again. Before, the innkeeper's window closed right away and the inn wasn't set.
+- **Routes into buildings:** the route, the arrow and the in-world marker now lead you through the door to over 1,300 indoor quest givers, flight masters and other stops, as in Darkshire's Town Hall and Booty Bay, and back out again. Before, they often led into a wall.
+- **Docks and bridges:** routes across docks and bridges are straighter and no longer zigzag as much.
+- **"Fly to" steps:** the guide now notices you landed when the flight master stands outside the town, as in Lakeshire.
+- **Skyborne characters:** the guide now recognizes them on both factions, so they start on Zephras Isle and only get steps their race can do.
+- **Horde Skyborne 1-12:** their own Zephras Isle route with the Windshaper quests and each class's quests, then the airship to Thunder Bluff and on to the Barrens.
+- **Alliance Skyborne 1-12:** about 8 to 17 minutes less walking on Zephras Isle. The route now ends by taking you through Dalaran and the Skyborne Portal to Stormwind.
+- **Troll and Orc start:** Troll class tablets now come after Cutting Teeth, the quest that unlocks them. Orc Warriors, Hunters, Rogues and Warlocks now get their class letter too.
+- **Elwynn Forest:** A Fishy Peril and Further Concerns now come on a later Goldshire stop, once you're level 7.
+- **Elwynn Forest: The Collector and Manhunt** now come during the Riverpaw Gnoll Bounty, and only once a Riverpaw gnoll has dropped the Gold Pickup Schedule. Before, the route stopped and waited on that rare drop.
+- **Hunters in Loch Modan:** Mercenaries and A Dark Threat Looms now come after the trogg quests, once you're high enough to take them.
+- **Human and Dwarf Paladins:** removed repeated Tome of Divinity and Tome of Valor steps, including the ones that still pointed to Alterac Mountains.
+- **Tauren Druids:** removed repeated Great Bear Spirit steps in Mulgore.
+- **Profiles:** on logins where the game gives no realm name, your character keeps its profile instead of falling back to Default.
+- **Upgrade runs:** a new run no longer shows steps ticked from the run before.
+- **Completionist:** after a level-up adds quests, ticks no longer land on the wrong quests.
+- **XP bar (Gear Judge):** the coming turn-ins counted on the bar leave out other classes' and races' quests.
+- **Auto turn-in:** a Gear Judge error while picking the reward no longer stops the turn-in.
+- **Minimap:** pins and the route redraw 20 times a second instead of 50, which uses less CPU while you run.
+- **Upgrade runs:** a finished run with no chapter to go back to now picks your faction's chapter, not Completionist.
+- **Less CPU:** your map position is read once a frame instead of for every arrow, pin and route check, and the item bar redraws once per burst of loot or quest updates.
+- **Cooking guide:** recipe vendors now match WoW Forever. Bristle Whisker Catfish: Catherine Leland in Stormwind or Lindea Rabonne in Southshore (Harold Riggs in Wetlands only trains Fishing). Brilliant Smallfish and Longjaw Mud Snapper: the right city and town vendors for each faction. Mithril Head Trout: also sold in Menethil Harbor, Ironforge, Orgrimmar and Undercity, so you don't have to go to Booty Bay. Nightfin Soup and Poached Sunscale Salmon: only Gikkix in Tanaris sells them on Forever, so the Feralas vendors are gone.
+- **Crafting guides:** recipe vendors for Leatherworking, Blacksmithing, Engineering, Tailoring and Enchanting now match WoW Forever. About 20 recipes point to the right vendor, such as Thorium Widget in Ironforge and Orgrimmar and Blue Overalls in Stormwind and Orgrimmar. Recipes with no vendor on Forever, such as Bright-Eye Goggles and Wicked Leather Bracers, now say to look for them as world drops or on the AH. Plans: Imperial Plate Belt now shows as a Gadgetzan quest reward. Blacksmithing 100-145 now uses Patterned Bronze Bracers from the trainer instead of Silvered Bronze Shoulders, whose plans have no vendor on Forever.
+- **Shopping list: skill books.** From skill 125 the Cooking and First Aid shopping lists include the books that raise your cap to 225: Expert Cookbook, Expert First Aid - Under Wraps and the Heavy Silk and Mageweave bandage manuals. They drop off once you've learned them. The Fishing guide now has a Shop List too, with the Expert Fishing book (90s, not 1g as the guide said), a Strong Fishing Pole and lures for each skill range: Shiny Baubles, Nightcrawlers and Bright Baubles.
+
 ## v1.5.0
 
 ### Added

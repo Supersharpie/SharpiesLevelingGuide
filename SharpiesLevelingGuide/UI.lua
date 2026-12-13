@@ -55,6 +55,12 @@ function SLG.GetTheme()
     return T
 end
 
+-- Gear Judge 3.12.0+ restyles stock scrollbars to its flat slim look; without it they stay as they are
+function UI.SkinScroll(sf)
+    local Skin = _G.MSC and _G.MSC.Skin
+    if Skin and Skin.ScrollBar and (not Skin.Enabled or Skin.Enabled()) then pcall(Skin.ScrollBar, sf) end
+end
+
 local function Hex(c)
     return string.format("|cff%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
 end
@@ -1004,6 +1010,7 @@ function UI:BuildChapterMenu()
     end
 
     local scroll = CreateFrame("ScrollFrame", "SLG_ChapterScroll", menu, "UIPanelScrollFrameTemplate")
+    UI.SkinScroll(scroll) -- 1.5.1: Gear Judge 3.12.0's slim scrollbar when it is loaded
     scroll:SetPoint("TOPLEFT", PAD, -(HEADER_H + 36))
     scroll:SetPoint("BOTTOMRIGHT", -28, 10)
     menu.scroll = scroll
@@ -1337,7 +1344,7 @@ function UI:UpdateHeader()
         f.xpFS:Hide()
         if f.shopBtn and not g.noShop then
             f.shopBtn:Show()
-            if f.profModeBtn and g.isDynamicProf and SLG.Professions then
+            if f.profModeBtn and g.isDynamicProf and not g.noModeToggle and SLG.Professions then
                 local isLvl = SLG.Professions:IsLevelingMode()
                 if isLvl then
                     f.profModeBtn.fs:SetText("As You Go")
@@ -1384,7 +1391,7 @@ function UI:UpdateHeader()
         local cur, maxR = SLG:GetProfessionSkill(g.profName)
         local pCol = (cur >= 300) and Hex(T.Section.Green) or Hex(T.Value)
         local modeTag
-        if g.noShop and g.isDynamicProf then
+        if (g.noShop or g.noModeToggle) and g.isDynamicProf then
             modeTag = Hex(T.Section.Gold) .. "Gold + Cook|r"
         elseif g.isDynamicProf and SLG.Professions then
             modeTag = SLG.Professions:IsLevelingMode() and (Hex(T.Section.Green) .. "As You Go|r") or (Hex(T.Section.Gold) .. "AH Power|r")
@@ -2122,6 +2129,7 @@ function UI:BuildShoppingList()
 
     -- Scroll area
     local scroll = CreateFrame("ScrollFrame", nil, sf, "UIPanelScrollFrameTemplate")
+    UI.SkinScroll(scroll) -- 1.5.1: Gear Judge 3.12.0's slim scrollbar when it is loaded
     scroll:SetPoint("TOPLEFT", PAD, -82)
     scroll:SetPoint("BOTTOMRIGHT", -28, 44)
     local content = CreateFrame("Frame", nil, scroll)
@@ -2184,6 +2192,7 @@ function UI:BuildShoppingList()
     expClose:SetPoint("TOPRIGHT", -6, -4)
     expClose:SetScript("OnClick", function() exp:Hide() end)
     local expScroll = CreateFrame("ScrollFrame", nil, exp, "UIPanelScrollFrameTemplate")
+    UI.SkinScroll(expScroll) -- 1.5.1: Gear Judge 3.12.0's slim scrollbar when it is loaded
     expScroll:SetPoint("TOPLEFT", 8, -26)
     expScroll:SetPoint("BOTTOMRIGHT", -28, 8)
     local eb = CreateFrame("EditBox", nil, expScroll)

@@ -72,7 +72,7 @@ local function HasRelevantHomeStep()
             seen = seen + 1
             if st.actions then
                 for _, a in ipairs(st.actions) do
-                    if a.type == "home" then
+                    if a.type == "home" and not E:EvalActionRaw(a, i) then
                         if seen == 1 then return true end
                         if npcLow and st.target and string.lower(st.target) == npcLow then return true end
                     end
@@ -82,6 +82,33 @@ local function HasRelevantHomeStep()
         end
     end
     return false
+end
+
+-- Accept the innkeeper's "make this inn your home" box. The game ignores an accept sent while the
+-- box is still opening, so it goes out a frame later. The box stays up until the inn is really set
+-- (HEARTHSTONE_BOUND), so it can still be clicked if that fails.
+function AutoHelper:ConfirmBind()
+    local PIM = C_PlayerInteractionManager
+    local binder = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.Binder
+    self._binding = true
+    local function accept()
+        if not self._binding then return end
+        if PIM and PIM.ConfirmationInteraction and binder then
+            pcall(PIM.ConfirmationInteraction, binder)
+        elseif ConfirmBinder then
+            ConfirmBinder()
+        end
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(0, accept) else accept() end
+end
+
+function AutoHelper:OnBound()
+    if not self._binding then return end
+    self._binding = nil
+    local PIM = C_PlayerInteractionManager
+    local binder = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.Binder
+    if PIM and PIM.ClearInteraction and binder then pcall(PIM.ClearInteraction, binder) end
+    if StaticPopup_Hide then pcall(StaticPopup_Hide, "CONFIRM_BINDER") end
 end
 
 -- Unpack GetTrainerServiceInfo(i) across both WoW Forever 16001 (name, status, _, _, subText)
@@ -127,8 +154,8 @@ local function PickBestRewardChoice()
         for i = 1, num do
             local link = GetQuestItemLink and GetQuestItemLink("choice", i)
             if link then
-                local res = sgj.ScoreItem(link)
-                if res and res.upgradePct and res.upgradePct > bestPct then
+                local ok, res = pcall(sgj.ScoreItem, link) -- a Gear Judge error mustn't stop the turn-in
+                if ok and type(res) == "table" and res.upgradePct and res.upgradePct > bestPct then
                     bestPct = res.upgradePct
                     bestIdx = i
                 end
@@ -179,7 +206,7 @@ function AutoHelper:Init()
         "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL",
         "QUEST_PROGRESS", "QUEST_COMPLETE",
         "TRAINER_SHOW", "TRAINER_UPDATE", "TRAINER_CLOSED",
-        "TAXIMAP_OPENED", "CONFIRM_BINDER",
+        "TAXIMAP_OPENED", "CONFIRM_BINDER", "HEARTHSTONE_BOUND",
     }
     for _, ev in ipairs(events) do
         pcall(f.RegisterEvent, f, ev)
@@ -326,6 +353,10 @@ function AutoHelper:OnEvent(event)
         end
         return
     end
+    if event == "HEARTHSTONE_BOUND" then
+        self:OnBound()
+        return
+    end
     if IsShiftKeyDown and IsShiftKeyDown() then return end
 
     local accepts, turnins, trainSpells, trainers = GetRelevantQuests()
@@ -354,7 +385,9 @@ function AutoHelper:OnEvent(event)
         local g = SLG.Engine and SLG.Engine.currentGuide
         local step = g and g.steps[SLG.Engine.stepIdx]
         if C_GossipInfo and C_GossipInfo.GetOptions then
-            local wantHome = SLG_DB.autoBind and HasRelevantHomeStep()
+            -- once per step: if the inn didn't get set, the window stays open for you the next time
+            local homeKey = g and (tostring(g.id) .. ":" .. tostring(SLG.Engine.stepIdx))
+            local wantHome = SLG_DB.autoBind and homeKey ~= self._homeTried and HasRelevantHomeStep()
             local wantFly = false
             local wantTrain = SLG_DB.autoTrain and TrainerStepForNpc(trainers) == SLG.Engine.stepIdx
             if step and step.actions then
@@ -373,6 +406,7 @@ function AutoHelper:OnEvent(event)
                         or (string.find(nm, "make this inn your home", 1, true) ~= nil)
                     local isTrainer = (t == "trainer") or (ic == 132058)
                     local isTaxi    = (t == "taxi")    or (ic == 132057)
+                    if wantHome and isBinder then self._homeTried = homeKey end
                     if (wantHome and isBinder) or (wantTrain and isTrainer) or (wantFly and isTaxi) then
                         C_GossipInfo.SelectOption(opt.gossipOptionID or i)
                         return
@@ -450,16 +484,7 @@ function AutoHelper:OnEvent(event)
 
     elseif event == "CONFIRM_BINDER" then
         if SLG_DB.autoBind and HasRelevantHomeStep() then
-            if C_PlayerInteractionManager and C_PlayerInteractionManager.ConfirmationInteraction
-                and Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.Binder then
-                pcall(C_PlayerInteractionManager.ConfirmationInteraction, Enum.PlayerInteractionType.Binder)
-                if StaticPopup_Hide then pcall(StaticPopup_Hide, "CONFIRM_BINDER") end
-                return
-            elseif ConfirmBinder then
-                ConfirmBinder()
-                if StaticPopup_Hide then pcall(StaticPopup_Hide, "CONFIRM_BINDER") end
-                return
-            end
+            self:ConfirmBind()
         end
 
     elseif event == "TAXIMAP_OPENED" then

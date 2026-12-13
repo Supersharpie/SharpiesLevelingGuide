@@ -2,12 +2,12 @@
 
 A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 
-**Version 1.5.0** · WoW Forever only · English
+**Version 1.5.1** · WoW Forever only · English
 
 ## What it does
 
 - **Leveling guides from 1 to 60** for both factions: every race's starting zone, then optimized routes through Classic & Forever's custom zones (Zephras Isle, Riverglades, Shen'dralas, Azshara, Mount Hyjal) — with a live **Solo Speedrun vs. + Weave In Dungeons** toggle (17 Classic & Forever dungeons per faction) and a first-run **Route Setup** panel (`/slg setup`).
-- **Alliance & Horde AoE Mage routes** from 1 to 60 (pure solo Frost Blizzard routes for Human/Gnome/High Elf and Undead/Orc/Troll Mages, with optional BiS gear & Zul'Farrak Solo Graveyard chapters).
+- **Alliance & Horde AoE Mage routes** from 1 to 60 (pure solo Frost Blizzard routes for Human/Gnome/Skyborne and Undead/Orc/Troll Mages, with optional BiS gear & Zul'Farrak Solo Graveyard chapters).
 - **Completionist**: every quest in a zone in True Loremaster order, with automatic profession gating and level-following zone recommendations.
 - **Professions (1–300)**: live skill-tracking routes for all 12 WoW Forever professions (First Aid, Cooking, Fishing, Herbalism, Mining, Skinning, Tailoring, Enchanting, Alchemy, Leatherworking, Blacksmithing and Engineering) with live TSM/Auctionator AH-smart recipe picking.
 - **Fishing pool routes**: every pool you fish is saved for all your characters, and the Fishing guide loops a zone's saved pools nearest first.

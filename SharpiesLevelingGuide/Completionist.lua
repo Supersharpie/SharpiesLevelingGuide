@@ -559,6 +559,10 @@ lvlFrame:SetScript("OnEvent", function(_, _, newLevel)
         local _, _, afterReady = Comp:GetZoneProgress(cur, pLvl)
         cur.steps = Comp:CompileZoneSteps(cur, pLvl)
         cur._dirty = nil
+        -- New quests shift the step numbers: ticks saved by step number would land on other quests.
+        for _, t in ipairs({ "manualDone", "manualActions", "visitedCamps", "visitedPath" }) do
+            if SLG_CharDB[t] then SLG_CharDB[t][cur.id] = nil end
+        end
         if afterReady > beforeReady then
             SLG:Print(string.format("Level %d reached! |cff00ff00+%d quest(s)|r unlocked in |cffffff00%s|r.",
                 pLvl, afterReady - beforeReady, cur.name))

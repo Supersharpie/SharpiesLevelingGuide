@@ -1383,6 +1383,27 @@ function Prof:BuildShoppingList(guide, scope)
         end
     end
 
+    -- Vendor buys on a step (skill books that raise the cap, fishing lures, a better pole).
+    -- A book stays listed until its cap is learned (untilMaxRank); a lure until untilSkill.
+    -- "next" lists one once you reach its fromSkill.
+    for _, st in ipairs(guide.steps or {}) do
+        if st.shopBuys and (not st.faction or st.faction == faction) then
+            for _, bk in ipairs(st.shopBuys) do
+                local id = tonumber(bk.itemId)
+                local done = (bk.untilMaxRank and (maxRank or 0) >= bk.untilMaxRank)
+                    or (bk.untilSkill and out.curSkill >= bk.untilSkill)
+                local inScope = scope == "all" or out.curSkill >= (bk.fromSkill or 0)
+                if id and not done and inScope then
+                    local lbl = bk.label
+                        or (bk.untilMaxRank and ("Book for cap " .. tostring(bk.untilMaxRank)))
+                        or (bk.untilSkill and ("to " .. tostring(bk.untilSkill)))
+                        or "Buy"
+                    AddItemNeed(id, bk.count or 1, bk.name, true, bk.cost, bk.vendorNpc, bk.vendorZone, bk.untilSkill, lbl)
+                end
+            end
+        end
+    end
+
     for _, e in ipairs(order) do
         e.missing = math.max(0, e.need - e.have)
         e.totalCost = e.missing * (e.unitPrice or 0)

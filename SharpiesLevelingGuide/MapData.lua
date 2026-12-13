@@ -108,7 +108,10 @@ function MapData:GetMapID(zoneName)
     return ZONE_TO_MAPID[zoneName] or LOWER_TO_MAPID[string.lower(zoneName)]
 end
 
-function MapData:GetPlayerWorldPos()
+-- The arrow, the minimap and the map ask several times a frame; the player doesn't move within
+-- one, so the answer is kept for the frame (each ask made two tables).
+local posAt, pc, px, py, pm, pmx, pmy = -1
+local function ReadPlayerWorldPos()
     if not C_Map or not C_Map.GetBestMapForUnit then return nil end
     local mapID = C_Map.GetBestMapForUnit("player")
     if not mapID then return nil end
@@ -121,6 +124,15 @@ function MapData:GetPlayerWorldPos()
         end
     end
     return nil, nil, nil, mapID, pos.x * 100, pos.y * 100
+end
+
+function MapData:GetPlayerWorldPos()
+    local now = GetTime()
+    if now ~= posAt then
+        posAt = now
+        pc, px, py, pm, pmx, pmy = ReadPlayerWorldPos()
+    end
+    return pc, px, py, pm, pmx, pmy
 end
 
 -- Active corpse location while the player is a ghost (supports same-zone AND cross-zone graveyards).

@@ -1097,6 +1097,30 @@ function Pins:SetGameWaypoint(wp, force)
     if self.theme then self:ApplyGameWaypoint(force) end
 end
 
+-- At a building the marker goes to the next corner of the way in (the door, then the hallway), not straight
+-- through the wall to the target.
+function Pins:MarkCorner(wp, R, corner)
+    local mark = wp
+    if R and corner and corner[3] and R.idx < #R.pts then   -- R is nil while a flight or boat comes first
+        mark = corner.mark
+        if mark == nil then
+            local c0, X0, Y0 = SLG.MapData:GetWaypointWorldPos(wp.zone, 0, 0)
+            local c1, X1, Y1 = SLG.MapData:GetWaypointWorldPos(wp.zone, 100, 100)
+            mark = false
+            if c0 == R.cont and c1 == R.cont and X0 ~= X1 and Y0 ~= Y1 then
+                mark = { zone = wp.zone, x = (corner[2] - Y0) / (Y1 - Y0) * 100, y = (corner[1] - X0) / (X1 - X0) * 100 }
+            end
+            corner.mark = mark
+        end
+        mark = mark or wp
+    end
+    if mark == self.cornerMark then return end
+    -- the arrow sets the marker itself for a new target: only step in for a corner, or to go back from one
+    self.cornerMark = mark
+    if mark ~= wp or self.cornerOn then self:SetGameWaypoint(mark) end
+    self.cornerOn = mark ~= wp
+end
+
 function Pins:Layout()
     if not self.theme then return end   -- before Init (the first chapter loads earlier)
     self:LayoutWorld()
@@ -1172,7 +1196,8 @@ function Pins:Init()
         local acc = 0
         t:SetScript("OnUpdate", function(_, dt)
             acc = acc + dt
-            if acc >= 0.02 then acc = 0; self:LayoutMinimap() end
+            -- 20 a second: smooth enough on the minimap, and while running it redraws every tick
+            if acc >= 0.05 then acc = 0; self:LayoutMinimap() end
         end)
     end
 

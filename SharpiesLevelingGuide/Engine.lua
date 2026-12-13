@@ -64,7 +64,7 @@ function Engine:Init()
         "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
         "COMMODITY_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_UPDATED", "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED",
         "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS",
-        "HEARTHSTONE_BOUND", "TAXIMAP_OPENED", "UI_INFO_MESSAGE",
+        "HEARTHSTONE_BOUND", "TAXIMAP_OPENED", "PLAYER_CONTROL_GAINED", "UI_INFO_MESSAGE",
         "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST",
         "PLAYER_EQUIPMENT_CHANGED", "CHARACTER_POINTS_CHANGED",
         "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED",
@@ -93,7 +93,6 @@ local RACE_STARTER_ZONE = {
     Dwarf    = "comp_a_z_dun_morogh",
     Gnome    = "comp_a_z_dun_morogh",
     NightElf = "comp_a_z_teldrassil",
-    HighElf  = "comp_a_z_zephras_isle",
     Orc      = "comp_h_z_durotar",
     Troll    = "comp_h_z_durotar",
     Scourge  = "comp_h_z_tirisfal_glades",
@@ -105,7 +104,7 @@ local ALLY_RACE_STARTER = {
     Dwarf    = "ally_01_12_dun_morogh",
     Gnome    = "ally_01_12_dun_morogh",
     NightElf = "ally_01_12_teldrassil",
-    HighElf  = "ally_01_12_zephras",
+    Skyborne = "ally_01_12_zephras",
 }
 
 local HORDE_RACE_STARTER = {
@@ -113,6 +112,7 @@ local HORDE_RACE_STARTER = {
     Troll   = "horde_01_12_durotar",
     Tauren  = "horde_01_12_mulgore",
     Scourge = "horde_01_12_tirisfal",
+    Skyborne = "horde_01_12_zephras",
 }
 
 function Engine:LoadBestGuideForLevel(lvl)
@@ -187,6 +187,9 @@ function Engine:LoadBestGuideForLevel(lvl)
         if not best and lvl <= 12 and UnitRace then
             local _, raceFile = UnitRace("player")
             local startId = raceFile and RACE_STARTER_ZONE[raceFile]
+            if raceFile == "Skyborne" then
+                startId = SLG:GetPlayerFaction() == "Horde" and "comp_h_z_zephras_isle" or "comp_a_z_zephras_isle"
+            end
             local sg = startId and SLG.GuidesById[startId]
             if sg and SLG:IsGuideEligible(sg) then best = sg end
         end
@@ -323,6 +326,38 @@ function SLG.SpotFor(act)
 end
 
 -- ============================================================================
+-- Landed? Some flight masters stand outside the town they are named after (Lakeshire's is south of
+-- the bridge), so a "fly" step also counts as done next to the destination's flight master, or
+-- anywhere in its zone once the step has been up for a few seconds. Never while still in the air.
+-- ============================================================================
+local FLY_NEAR = 200 -- yards
+function Engine:AtFlightDest(target, zone, stepIdx)
+    local data = _G.SLG_NAV_TRAVEL
+    if target == "" or not data or not data.nodes then return false end
+    if UnitOnTaxi and UnitOnTaxi("player") then return false end
+    local g = self.currentGuide
+    if not g or self.paceKey ~= g.id .. ":" .. tostring(stepIdx) then return false end -- the current step only
+    local settled = GetTime() - (self.paceSince or 0) >= 5
+    local fac = (UnitFactionGroup and UnitFactionGroup("player") == "Horde") and "H" or "A"
+    local cont, px, py
+    if SLG.MapData then cont, px, py = SLG.MapData:GetPlayerWorldPos() end
+    for _, n in pairs(data.nodes) do
+        local town, area = string.match(string.lower(n[1]), "^([^,]+),%s*(.+)$")
+        if (n[5] == "B" or n[5] == fac) and town and string.find(town, target, 1, true) then
+            if cont == n[2] and px and py then
+                local dx, dy = px - n[3], py - n[4]
+                if dx * dx + dy * dy <= FLY_NEAR * FLY_NEAR then return true end
+            end
+            -- A city's own zone text already matched above: the land around it is not the city.
+            local city = target == "stormwind" or target == "ironforge" or target == "undercity"
+                or target == "orgrimmar" or target == "thunder bluff" or target == "darnassus"
+            if settled and not city and zone ~= "" and string.find(zone, area, 1, true) then return true end
+        end
+    end
+    return false
+end
+
+-- ============================================================================
 -- Single Action Evaluation
 -- ============================================================================
 local function AnyAltDone(altDone)
@@ -446,6 +481,7 @@ function Engine:EvalActionRaw(act, stepIdx)
         local sz = string.lower(GetSubZoneText() or "")
         local target = string.lower(act.dest or "")
         local done = (target ~= "" and (string.find(z, target, 1, true) ~= nil or string.find(sz, target, 1, true) ~= nil))
+        if not done and t == "fly" then done = self:AtFlightDest(target, z, stepIdx) end
         return done, act.text or ((t == "fly" and "Fly to " or "Travel to ") .. (act.dest or ""))
     elseif t == "cast" or t == "hs" then
         local done = self.castSeen[stepIdx] and true or false
@@ -556,6 +592,26 @@ function Engine:IsStepEligible(step)
         if rBit ~= 0 and not SLG.HasBitOverlap(step.raceMask, rBit) then
             return false
         end
+    end
+    -- Item-started side chains: shown only once the item has dropped (ifItem) or the quest
+    -- they hang off is in the log or done (ifQuest), so a rare drop never blocks the route.
+    if step.ifItem or step.ifQuest then
+        local held = false
+        if step.ifQuest and (SLG:IsOnQuest(step.ifQuest) or SLG.IsQuestCompleted(step.ifQuest)) then
+            held = true
+        end
+        if not held and step.ifItem and (SLG.GetItemCount(step.ifItem) or 0) > 0 then
+            held = true
+        end
+        if not held then
+            for _, act in ipairs(step.actions or {}) do
+                if act.qid and (SLG:IsOnQuest(act.qid) or SLG.IsQuestCompleted(act.qid)) then
+                    held = true
+                    break
+                end
+            end
+        end
+        if not held then return false end
     end
     if step.dungeon then
         if not (SLG.IncludeDungeons and SLG:IncludeDungeons()) then
@@ -1241,6 +1297,10 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
         if SLG.UI and SLG.UI.menu and SLG.UI.menu:IsShown() and SLG:GetActivePack() == "professions" then
             SLG.UI:RebuildChapterList()
         end
+    elseif event == "PLAYER_CONTROL_GAINED" then
+        -- Landed from a flight; the game can still report "on taxi" for a moment
+        if C_Timer and C_Timer.After then C_Timer.After(0.5, function() self:ScheduleEventEvaluate() end) end
+        return
     elseif event == "ZONE_CHANGED_NEW_AREA" then
         if self.currentGuide and self.currentGuide.isDynamicProf and SLG.Professions and SLG.MapData then
             local _, _, _, pMapID = SLG.MapData:GetPlayerWorldPos()

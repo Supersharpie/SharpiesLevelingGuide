@@ -28,6 +28,7 @@ function API.GetUpcomingTurnins(maxSteps)
     local seen = {}
     for i = E.stepIdx, last do
         local st = g.steps[i]
+        if st and E.IsStepEligible and not E:IsStepEligible(st) then st = nil end -- other class/race steps
         for _, act in ipairs(st and st.actions or {}) do
             if act.type == "turnin" and act.qid and not seen[act.qid] and not SLG.IsQuestCompleted(act.qid) then
                 seen[act.qid] = true
@@ -64,7 +65,9 @@ function API.GetChapterProgress()
     if not E then return nil end
     local turnins = 0
     for i = E.stepIdx, #g.steps do
-        for _, act in ipairs(g.steps[i].actions or {}) do
+        local st = g.steps[i]
+        if E.IsStepEligible and not E:IsStepEligible(st) then st = nil end -- other class/race steps
+        for _, act in ipairs(st and st.actions or {}) do
             if act.type == "turnin" and act.qid and not SLG.IsQuestCompleted(act.qid) then turnins = turnins + 1 end
         end
     end
