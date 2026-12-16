@@ -1286,6 +1286,13 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
             SLG.Professions:RefreshAll(false)
             return
         end
+    elseif (event == "LEARNED_SPELL_IN_TAB" or event == "SPELLS_CHANGED")
+        and self.currentGuide and self.currentGuide.isDynamicProf and SLG.Professions
+        and SLG.Professions.RecipeSignature
+        and SLG.Professions:RecipeSignature(self.currentGuide) ~= self.currentGuide._recipeSig then
+        -- a vendor recipe was just learned: drop its buy step and re-rank the bracket
+        SLG.Professions:RefreshAll(false)
+        return
     elseif event == "SKILL_LINES_CHANGED" or event == "CHAT_MSG_SKILL" then
         if self.currentGuide and self.currentGuide.isDynamicProf and SLG.Professions then
             local liveSkill = SLG:GetProfessionSkill(self.currentGuide.profName)

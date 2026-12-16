@@ -1,5 +1,23 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.5.2
+
+### Changed
+- **Profession Shopping List:** each row now shows how many you still have to buy ("Buy 28"), with what you own next to the name.
+- **QuestieDB:** Upgrade Runs read QuestieDB the new way it asks addons to (QuestieDB 1.1.12 and later), so a later QuestieDB won't name the guide as needing an update. Older QuestieDB versions still work.
+
+### Fixed
+- **Cooking 150-175:** Curiously Tasty Omelet, Lean Wolf Steak, Hot Lion Chops and Big Bear Steak come from recipe vendors, not the trainer. The guide now sends you to buy the recipe first and puts it on the Shopping List.
+- **Cooking, all brackets:** recipe colors now match the game. Curiously Tasty Omelet, Lean Wolf Steak and Hot Lion Chops carry on to 185 (still yellow) instead of stopping at 175, and Smoked Bear Meat is good all the way to 100 (it doesn't go grey at 90). Craft counts allow for missed skill-ups once a recipe turns yellow.
+- **Human AoE Mage, Raven Hill:** the spider step now says where the Pygmy Venom Web Spiders are (Duskwood's west edge and northern woods). The level 25-26 Carrion Recluses inside Raven Hill don't count for the quest. The Raven Hill camp now lists each mob's level and is rated L23-26 (the Rotted One ghouls are 25-26), so the AoE readiness check judges it against the right mobs.
+- **AoE Mage camps:** checked every camp against the mobs' Forever levels and fixed the ones that were off. Horde Hillsbrad Fields and the Smithy are 1-2 levels higher than listed. Shimmering Flats is 30-32. Arathi's Highland Fleshstalkers are 36-37. Redridge's first gnoll camp and the Alther's Mill spiders are lower than listed. The AoE readiness check now judges each camp by these levels.
+- **Human AoE Mage, Raven Hill skeletons:** moved from level 23 to the 27-29 Duskwood chapter. At 23 they are above you and a 3-mob pull took all your mana. You still take The Night Watch part 2 and The Totem of Infliction at 23, and finish both at 27. The 22-24 chapter now ends at the Tranquil Gardens skeletons (L21-22).
+- **Human AoE Mage, Tranquil Gardens:** the camp now has you loot the 10 Skeleton Fingers for Madame Eva, since these skeletons drop them. Only the Ghoul Fangs wait for Raven Hill at 27.
+- **Horde AoE Mage, Hillsbrad:** the camps now start once the mobs are below you. At 22 you AoE Durnholde Keep (L20-22) to 23. At 23-24 you AoE the Farmhands and Farmers, and pull Peasants in small groups. The Smithy (L24-26) moved to the start of the 24-27 chapter, where you grind it to 25.
+- **Horde AoE Mage, 28-34:** reordered so each camp comes once its mobs are your level or below. The new order is the Torn Fin murloc coast (28-30), then the Hillsbrad Yeti Cave (30-32), then Arathi (32-34). Shimmering Flats (L30-32) now comes at 34, on the way to Dustwallow. Arathi skips the L36-37 Fleshstalkers. Three Horde chapters were renamed, so a Horde mage partway through 28-34 needs to pick the chapter again.
+- **Fishing:** each fishing spot now lists the skill you really need there, and the guide only sends you to waters you can fish at your current skill. Wetlands, Hillsbrad and Ashenvale open at 55 (not 130). Stranglethorn, Dustwallow and Swamp of Sorrows open at 130 (not 205). Azshara opens at 205 (not 330). Capital waters were wrongly called zero-miss: a few fish get away there until 75.
+- **Cooking recipe vendors:** the guide now sends you to buy every vendor recipe it uses, including Smoked Bear Meat, Roast Raptor, Jungle Stew, Tender Wolf Steak, Monster Omelet and Mightfish Steak, and skips the step for recipes you already know.
+
 ## v1.5.1
 
 ### Changed

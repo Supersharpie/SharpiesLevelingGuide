@@ -2430,10 +2430,13 @@ function UI:RefreshShoppingList()
                 row.costFS:SetText("Done")
                 row.costFS:SetTextColor(unpack(T.Section.Green))
             else
+                -- the row leads with what is left to buy; owned/needed sits dimmed after the name
                 row.nameFS:SetTextColor(unpack(T.Text))
-                row.qtyFS:SetText(string.format("%d/%d", it.have, it.need))
-                local qCol = (it.have > 0) and T.Value or T.Section.Gold
-                row.qtyFS:SetTextColor(qCol[1], qCol[2], qCol[3])
+                if it.have > 0 then
+                    row.nameFS:SetText(string.format("%s  %s(have %d/%d)|r", it.name, Hex(T.Muted), it.have, it.need))
+                end
+                row.qtyFS:SetText(string.format("Buy %d", it.missing))
+                row.qtyFS:SetTextColor(unpack(T.Section.Gold))
                 row.costFS:SetText(SLG.Professions:FormatCopper(it.totalCost))
                 row.costFS:SetTextColor(unpack(T.Muted))
             end

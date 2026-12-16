@@ -175,7 +175,7 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           options = {
-              { name = "Brilliant Smallfish", crafts = 55, recipeCost = 40, recipeItem = "Recipe: Brilliant Smallfish",
+              { name = "Brilliant Smallfish", crafts = 51, skillUp = { 45, 85 }, tip = "Orange to 45, yellow to 65, green to 85!", recipeCost = 40, recipeItem = "Recipe: Brilliant Smallfish", recipeSpell = 7751, recipeBuyId = 6325,
                 -- Wowhead Forever "Sold by" (2026-12-13): not Tansy Puddlefizz or Shankys on Forever
                 vendor = {
                     Alliance = {
@@ -190,12 +190,12 @@ SLG.Professions:RegisterDynamicGuide({
                     },
                 },
                 mats = { { itemId = 6291, name = "Raw Brilliant Smallfish", perCraft = 1 } } },
-              { name = "Spiced Wolf Meat", crafts = 55,
+              { name = "Spiced Wolf Meat", crafts = 49, skillUp = { 50, 90 }, tip = "Orange all the way to 50, yellow to 70!",
                 mats = {
                     { itemId = 2672, name = "Stringy Wolf Meat", perCraft = 1 },
                     { itemId = 2678, name = "Mild Spices", perCraft = 1, vendorCost = 10 },
                 } },
-              { name = "Roasted Boar Meat", crafts = 55,
+              { name = "Roasted Boar Meat", crafts = 51, skillUp = { 45, 85 }, tip = "Orange to 45, yellow to 65, green to 85!",
                 mats = { { itemId = 769, name = "Chunk of Boar Meat", perCraft = 1 } } },
           } },
 
@@ -243,7 +243,7 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "drop", name = "Recipe: Savory Deviate Delight", skill = 85, itemId = 6661, source = "The Barrens World Drop / AH Watch", note = "Pirate/Ninja transform!" },
           },
           options = {
-              { name = "Longjaw Mud Snapper", crafts = 60, recipeCost = 400, recipeItem = "Recipe: Longjaw Mud Snapper",
+              { name = "Longjaw Mud Snapper", crafts = 52, skillUp = { 90, 130 }, tip = "Orange to 90, yellow to 110, green to 130!", recipeCost = 400, recipeItem = "Recipe: Longjaw Mud Snapper", recipeSpell = 7753, recipeBuyId = 6328,
                 -- Wowhead Forever "Sold by" (2026-12-13): not Catherine Leland or Shankys on Forever
                 vendor = {
                     Alliance = {
@@ -258,14 +258,20 @@ SLG.Professions:RegisterDynamicGuide({
                     },
                 },
                 mats = { { itemId = 6289, name = "Raw Longjaw Mud Snapper", perCraft = 1 } } },
-              { name = "Smoked Bear Meat (50-85) -> Dry Pork Ribs / Boiled Clams (85-100)", crafts = 60, tip = "Smoked Bear Meat turns grey at 90 — switch to Dry Pork Ribs (80), Crab Cake (75), or Boiled Clams at 85!",
+              { name = "Smoked Bear Meat (40-100)", crafts = 58, skillUp = { 80, 120 }, tip = "Orange to 80, yellow to 100, green to 120 — good all the way to 100!",
+                recipeCost = 250, recipeItem = "Recipe: Smoked Bear Meat", recipeSpell = 8607, recipeBuyId = 6892,
+                -- Wowhead Forever "Sold by" (2026-12-13); their coordinates weren't reachable, so the step has no map pin
+                vendor = {
+                    Alliance = { npc = "Drac Roughcut", zone = "Loch Modan", note = "Thelsamar" },
+                    Horde = { npc = "Andrew Hilbert", zone = "Silverpine Forest", note = "The Sepulcher" },
+                },
                 mats = { { itemId = 3173, name = "Bear Meat", perCraft = 1 } } },
-              { name = "Boiled Clams", crafts = 60,
+              { name = "Boiled Clams", crafts = 52, skillUp = { 90, 130 }, tip = "Orange to 90, yellow to 110, green to 130!",
                 mats = {
                     { itemId = 5503, name = "Clam Meat", perCraft = 1 },
                     { itemId = 159,  name = "Refreshing Spring Water", perCraft = 1, vendorCost = 5 },
                 } },
-              { name = "Coyote Steak", crafts = 60,
+              { name = "Coyote Steak", crafts = 52, skillUp = { 90, 130 }, tip = "Orange to 90, yellow to 110, green to 130!",
                 mats = { { itemId = 2673, name = "Coyote Meat", perCraft = 1 } } },
           } },
 
@@ -278,7 +284,7 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Duskwood", x = 45.4, y = 59.6, radius = 55, short = "Wolves", note = "Hunt Duskwood Wolves for Lean Wolf Flank (EK)!" },
           },
           options = {
-              { name = "Bristle Whisker Catfish", crafts = 60, recipeCost = 1200, recipeItem = "Recipe: Bristle Whisker Catfish",
+              { name = "Bristle Whisker Catfish", crafts = 52, skillUp = { 140, 180 }, tip = "Orange to 140, yellow to 160, green to 180!", recipeCost = 1200, recipeItem = "Recipe: Bristle Whisker Catfish", recipeSpell = 7755, recipeBuyId = 6330,
                 vendor = {
                     -- Wowhead Forever "Sold by" (2026-12-13): Harold Riggs and Laird don't sell it on Forever
                     Alliance = {
@@ -288,12 +294,20 @@ SLG.Professions:RegisterDynamicGuide({
                     Horde = { npc = "Kilxx", zone = "The Barrens", x = 62.8, y = 38.2, note = "Ratchet docks" },
                 },
                 mats = { { itemId = 6308, name = "Raw Bristle Whisker Catfish", perCraft = 1 } } },
-              { name = "Seasoned Wolf Kabob (100-125) -> Lean Wolf Steak (125-150)", crafts = 60, tip = "Lean Wolf Steak unlocks at 125 (stays orange to 155, yellow to 165)!",
+              { name = "Seasoned Wolf Kabob (100-125) -> Lean Wolf Steak (125-150)", crafts = 50, tip = "Both stay orange the whole way (Kabob to 140, Lean Wolf Steak to 165). Recipes: Seasoned Wolf Kabob from Kendor Kabonka in Stormwind or a quest reward; Lean Wolf Steak from Super-Seller 680 in Desolace.",
                 mats = {
                     { itemId = 1015, name = "Lean Wolf Flank", perCraft = 1 },
                     { itemId = 2678, name = "Mild Spices", perCraft = 1, vendorCost = 10 },
                 } },
-              { name = "Bristle Whisker Catfish (100-110) -> Big Bear Steak (110-150)", crafts = 60, tip = "Big Bear Steak unlocks at 110 (stays orange to 140, yellow to 150)!",
+              { name = "Bristle Whisker Catfish (100-110) -> Big Bear Steak (110-150)", crafts = 50, tip = "Big Bear Steak unlocks at 110 (orange to 150, yellow to 170)!",
+                recipeCost = 1600, recipeItem = "Recipe: Big Bear Steak", recipeSpell = 3397, recipeBuyId = 3734,
+                vendor = {
+                    Alliance = {
+                        { npc = "Ulthaan", zone = "Ashenvale", x = 50.0, y = 66.4, note = "Silverwind Refuge" },
+                        { npc = "Super-Seller 680", zone = "Desolace", x = 40.4, y = 79.2 },
+                    },
+                    Horde = { npc = "Super-Seller 680", zone = "Desolace", x = 40.4, y = 79.2 },
+                },
                 mats = {
                     { itemId = 3730, name = "Big Bear Meat", perCraft = 1 },
                     { itemId = 2692, name = "Hot Spices", perCraft = 1, vendorCost = 40 },
@@ -315,8 +329,8 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Cooking", maxRank = 225, text = "Read Expert Cookbook (cap 225)" } },
         } },
 
-        { kind = "bracket", fromSkill = 150, toSkill = 175, charLvl = { 22, 32 },
-          headerNote = "|cSLG_WARN_BRACKET 150-175 (EXPERT):|r",
+        { kind = "bracket", fromSkill = 150, toSkill = 185, charLvl = { 22, 32 },
+          headerNote = "|cSLG_WARN_BRACKET 150-185 (EXPERT):|r",
           farm = {
               { zone = "Wetlands", x = 67.0, y = 46.0, radius = 55, short = "Wetlands Raptors", note = "Hunt Highland/Mottled Raptors (L24-28, EK) — fast Raptor Eggs!" },
               { zone = "Hillsbrad Foothills", x = 38.0, y = 32.0, radius = 55, short = "Hillsbrad Lions", note = "Hunt Mountain Lions (L23-28, EK) — fast Lion Meat!" },
@@ -326,25 +340,45 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Ashenvale", x = 54.0, y = 58.0, radius = 55, short = "Ashenvale Wolves", note = "Hunt Ghostpaw/Timber Wolves (L22-27, Kalimdor) — Lean Wolf Flank!" },
           },
           options = {
-              { name = "Curiously Tasty Omelet (130-175)", crafts = 32, tip = "Orange to 160, yellow to 170, green to 180 — Bristle Whisker Catfish is grey at 150!",
+              -- Recipe vendors and spells from Wowhead Forever (2026-12-13). recipeSpell: the guide skips the buy step once you know it.
+              -- skillUp = { yellow, grey } from the client's SkillLineAbility table (green is halfway); crafts are worked out from it.
+              { name = "Curiously Tasty Omelet (130-185)", crafts = 39, skillUp = { 170, 210 }, tip = "Orange to 170, yellow to 190, green to 210 — keep cooking it past 175, it still skills up most crafts to 185!",
+                recipeCost = 1600, recipeItem = "Recipe: Curiously Tasty Omelet", recipeSpell = 3376, recipeBuyId = 3682,
+                vendor = {
+                    Alliance = { npc = "Kendor Kabonka", zone = "Stormwind City", x = 77.2, y = 52.4 },
+                    Horde = {
+                        { npc = "Keena", zone = "Arathi Highlands", x = 74.0, y = 32.4, note = "Hammerfall" },
+                        { npc = "Nerrist", zone = "Stranglethorn Vale", x = 32.6, y = 29.2, note = "Grom'gol" },
+                    },
+                },
                 mats = {
                     { itemId = 3685, name = "Raptor Egg", perCraft = 1 },
                     { itemId = 2692, name = "Hot Spices", perCraft = 1, vendorCost = 40 },
                 } },
-              { name = "Lean Wolf Steak (125-175)", crafts = 32, tip = "Stays orange/yellow through 165 and green to 175!",
+              { name = "Lean Wolf Steak (125-185)", crafts = 42, skillUp = { 165, 205 }, tip = "Orange to 165, yellow to 185, green to 205!",
+                recipeCost = 1600, recipeItem = "Recipe: Lean Wolf Steak", recipeSpell = 15853, recipeBuyId = 12227,
+                vendor = { npc = "Super-Seller 680", zone = "Desolace", x = 40.4, y = 79.2 },
                 mats = {
                     { itemId = 1015, name = "Lean Wolf Flank", perCraft = 1 },
                     { itemId = 2678, name = "Mild Spices", perCraft = 1, vendorCost = 10 },
                 } },
-              { name = "Hot Lion Chops (125-175)", crafts = 32, tip = "Stays orange/yellow through 165 and green to 175!",
+              { name = "Hot Lion Chops (125-185)", crafts = 36, skillUp = { 175, 215 }, tip = "Orange to 175, yellow to 195, green to 215!",
+                recipeCost = 1800, recipeItem = "Recipe: Hot Lion Chops", recipeSpell = 3398, recipeBuyId = 3735,
+                vendor = {
+                    Alliance = { npc = "Vendor-Tron 1000", zone = "Desolace", x = 60.2, y = 38.0 },
+                    Horde = {
+                        { npc = "Zargh", zone = "The Barrens", x = 52.4, y = 29.8, note = "Crossroads" },
+                        { npc = "Vendor-Tron 1000", zone = "Desolace", x = 60.2, y = 38.0 },
+                    },
+                },
                 mats = {
                     { itemId = 3731, name = "Lion Meat", perCraft = 1 },
                     { itemId = 2692, name = "Hot Spices", perCraft = 1, vendorCost = 40 },
                 } },
           } },
 
-        { kind = "bracket", fromSkill = 175, toSkill = 225, charLvl = { 30, 40 },
-          headerNote = "|cSLG_WARN_BRACKET 175-225 (EXPERT -> ARTISAN):|r",
+        { kind = "bracket", fromSkill = 185, toSkill = 225, charLvl = { 30, 40 },
+          headerNote = "|cSLG_WARN_BRACKET 185-225 (EXPERT -> ARTISAN):|r",
           farm = {
               { zone = "Stranglethorn Vale", x = 34.0, y = 32.0, radius = 55, short = "Raptors/Tigers", note = "Hunt STV Raptors & Tigers or fish Mithril Head Trout (EK)!" },
               { zone = "Arathi Highlands", x = 52.0, y = 52.0, radius = 55, short = "Raptors", note = "Hunt Highland Raptors for Raptor Flesh (EK)!" },
@@ -357,7 +391,7 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "vendor", name = "Recipe: Mithril Head Trout", skill = 175, itemId = 17062, npc = "Kelsey Yance", zone = "Stranglethorn Vale", x = 28.2, y = 74.3 },
           },
           options = {
-              { name = "Mithril Head Trout", crafts = 65, recipeCost = 2200, recipeItem = "Recipe: Mithril Head Trout",
+              { name = "Mithril Head Trout", crafts = 41, skillUp = { 215, 255 }, tip = "Orange to 215, yellow to 235!", recipeCost = 2200, recipeItem = "Recipe: Mithril Head Trout", recipeSpell = 20916, recipeBuyId = 17062,
                 -- Wowhead Forever "Sold by" (2026-12-13): also sold in Menethil, Ironforge, Orgrimmar and Undercity
                 vendor = {
                     Alliance = {
@@ -372,14 +406,40 @@ SLG.Professions:RegisterDynamicGuide({
                     },
                 },
                 mats = { { itemId = 8365, name = "Raw Mithril Head Trout", perCraft = 1 } } },
-              { name = "Roast Raptor", crafts = 65,
+              { name = "Roast Raptor", crafts = 41, skillUp = { 215, 255 }, tip = "Orange to 215, yellow to 235!",
+                recipeCost = 4800, recipeItem = "Recipe: Roast Raptor", recipeSpell = 15855, recipeBuyId = 12228,
+                vendor = {
+                    Alliance = {
+                        { npc = "Corporal Bluth", zone = "Stranglethorn Vale", x = 38.0, y = 3.0, note = "Rebel Camp" },
+                        { npc = "Hammon Karwn", zone = "Arathi Highlands", x = 46.5, y = 47.4, note = "Refuge Pointe" },
+                        { npc = "Vendor-Tron 1000", zone = "Desolace", x = 60.2, y = 38.0 },
+                        { npc = "Helenia Olden", zone = "Dustwallow Marsh" },
+                    },
+                    Horde = {
+                        { npc = "Nerrist", zone = "Stranglethorn Vale", x = 32.6, y = 29.2, note = "Grom'gol" },
+                        { npc = "Keena", zone = "Arathi Highlands", x = 74.0, y = 32.4, note = "Hammerfall" },
+                        { npc = "Vendor-Tron 1000", zone = "Desolace", x = 60.2, y = 38.0 },
+                        { npc = "Ogg'marr", zone = "Dustwallow Marsh" },
+                    },
+                },
                 mats = {
                     { itemId = 12184, name = "Raptor Flesh", perCraft = 1 },
                     { itemId = 2692,  name = "Hot Spices", perCraft = 1, vendorCost = 40 },
                 } },
-              { name = "Roast Raptor (175-200) -> Spider Sausage (200-225)", crafts = 65, tip = "Spider Sausage unlocks at 200 (orange to 220, yellow to 230)!",
+              { name = "Roast Raptor (185-200) -> Spider Sausage (200-225)", crafts = 42, tip = "Spider Sausage unlocks at 200 (orange to 240, yellow to 260)!",
                 mats = { { itemId = 12205, name = "White Spider Meat", perCraft = 2 } } },
-              { name = "Jungle Stew", crafts = 65,
+              { name = "Jungle Stew", crafts = 41, skillUp = { 215, 255 }, tip = "Orange to 215, yellow to 235!",
+                recipeCost = 2900, recipeItem = "Recipe: Jungle Stew", recipeSpell = 15861, recipeBuyId = 12231,
+                vendor = {
+                    Alliance = {
+                        { npc = "Corporal Bluth", zone = "Stranglethorn Vale", x = 38.0, y = 3.0, note = "Rebel Camp" },
+                        { npc = "Vendor-Tron 1000", zone = "Desolace", x = 60.2, y = 38.0 },
+                    },
+                    Horde = {
+                        { npc = "Nerrist", zone = "Stranglethorn Vale", x = 32.6, y = 29.2, note = "Grom'gol" },
+                        { npc = "Vendor-Tron 1000", zone = "Desolace", x = 60.2, y = 38.0 },
+                    },
+                },
                 mats = {
                     { itemId = 12202, name = "Tiger Meat", perCraft = 1 },
                     { itemId = 159,   name = "Refreshing Spring Water", perCraft = 1, vendorCost = 5 },
@@ -420,15 +480,38 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "vendor", name = "Recipe: Nightfin Soup", skill = 250, itemId = 13945, npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "+8 mp5 caster food!" },
           },
           options = {
-              { name = "Spotted Yellowtail", crafts = 62, recipeCost = 16000, recipeItem = "Recipe: Spotted Yellowtail",
+              { name = "Spotted Yellowtail", crafts = 52, skillUp = { 265, 305 }, tip = "Orange to 265, yellow to 285, green to 305!", recipeCost = 16000, recipeItem = "Recipe: Spotted Yellowtail", recipeSpell = 18238, recipeBuyId = 13939,
                 vendor = { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "Steamwheedle Port (also sells Sunscale & Nightfin!)" },
                 mats = { { itemId = 4603, name = "Raw Spotted Yellowtail", perCraft = 1 } } },
-              { name = "Tender Wolf Steak", crafts = 62,
+              { name = "Tender Wolf Steak", crafts = 52, skillUp = { 265, 305 }, tip = "Orange to 265, yellow to 285, green to 305!",
+                recipeCost = 12000, recipeItem = "Recipe: Tender Wolf Steak", recipeSpell = 22480, recipeBuyId = 18046,
+                vendor = {
+                    Alliance = {
+                        { npc = "Dirge Quikcleave", zone = "Tanaris", x = 52.6, y = 28.1, note = "Gadgetzan Inn" },
+                        { npc = "Innkeeper Fizzgrimble", zone = "Tanaris", x = 52.5, y = 27.9, note = "Gadgetzan Inn" },
+                        { npc = "Truk Wildbeard", zone = "The Hinterlands", note = "Aerie Peak" },
+                    },
+                    Horde = {
+                        { npc = "Dirge Quikcleave", zone = "Tanaris", x = 52.6, y = 28.1, note = "Gadgetzan Inn" },
+                        { npc = "Innkeeper Fizzgrimble", zone = "Tanaris", x = 52.5, y = 27.9, note = "Gadgetzan Inn" },
+                    },
+                },
                 mats = {
                     { itemId = 12208, name = "Tender Wolf Meat", perCraft = 1 },
                     { itemId = 3713,  name = "Soothing Spices", perCraft = 1, vendorCost = 160 },
                 } },
-              { name = "Monster Omelet", crafts = 62,
+              { name = "Monster Omelet", crafts = 52, skillUp = { 265, 305 }, tip = "Orange to 265, yellow to 285, green to 305!",
+                recipeCost = 12000, recipeItem = "Recipe: Monster Omelet", recipeSpell = 15933, recipeBuyId = 16110,
+                vendor = {
+                    Alliance = {
+                        { npc = "Malygen", zone = "Felwood", x = 62.3, y = 25.6, note = "Talonbranch Glade" },
+                        { npc = "Himmik", zone = "Winterspring", x = 61.3, y = 39.1, note = "Everlook" },
+                    },
+                    Horde = {
+                        { npc = "Himmik", zone = "Winterspring", x = 61.3, y = 39.1, note = "Everlook" },
+                        { npc = "Bale", zone = "Felwood", note = "Bloodvenom Post" },
+                    },
+                },
                 mats = {
                     { itemId = 12207, name = "Giant Egg", perCraft = 1 },
                     { itemId = 3713,  name = "Soothing Spices", perCraft = 1, vendorCost = 160 },
@@ -447,18 +530,23 @@ SLG.Professions:RegisterDynamicGuide({
               { kind = "drop", name = "Recipe: Runn Tum Tuber Surprise", skill = 275, itemId = 18267, source = "Pusillin (Dire Maul East)", note = "+10 Int caster food!" },
           },
           options = {
-              { name = "Nightfin Soup (275-295) / Mightfish Steak (275-300)", crafts = 34, recipeCost = 20000, recipeItem = "Recipe: Nightfin Soup",
+              { name = "Nightfin Soup (275-300)", crafts = 27, skillUp = { 290, 330 }, tip = "Orange to 290, yellow to 310 — good all the way to 300!", recipeCost = 20000, recipeItem = "Recipe: Nightfin Soup", recipeSpell = 18243, recipeBuyId = 13945,
                 -- Wowhead Forever "Sold by" (2026-12-13): only Gikkix sells it on Forever
                 vendor = { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "Steamwheedle Port" },
                 mats = {
                     { itemId = 13759, name = "Raw Nightfin Snapper", perCraft = 1 },
                     { itemId = 159,   name = "Refreshing Spring Water", perCraft = 1, vendorCost = 5 },
                 } },
-              { name = "Poached Sunscale Salmon (275-295) / Mightfish Steak (275-300)", crafts = 34, recipeCost = 20000, recipeItem = "Recipe: Poached Sunscale Salmon",
+              { name = "Poached Sunscale Salmon (275-300)", crafts = 27, skillUp = { 290, 330 }, tip = "Orange to 290, yellow to 310 — good all the way to 300!", recipeCost = 20000, recipeItem = "Recipe: Poached Sunscale Salmon", recipeSpell = 18244, recipeBuyId = 13946,
                 -- Wowhead Forever "Sold by" (2026-12-13): only Gikkix sells it on Forever
                 vendor = { npc = "Gikkix", zone = "Tanaris", x = 66.6, y = 22.1, note = "Steamwheedle Port" },
                 mats = { { itemId = 13760, name = "Raw Sunscale Salmon", perCraft = 1 } } },
-              { name = "Mightfish Steak (275-300, orange all the way!)", crafts = 30,
+              { name = "Mightfish Steak (275-300, orange all the way!)", crafts = 25, skillUp = { 315, 355 }, tip = "Orange to 315 — one point every craft!",
+                recipeCost = 20000, recipeItem = "Recipe: Mightfish Steak", recipeSpell = 18246, recipeBuyId = 13948,
+                vendor = {
+                    Alliance = { npc = "Vivianna", zone = "Feralas", x = 31.3, y = 43.5, note = "Feathermoon Stronghold" },
+                    Horde = { npc = "Sheendra Tallgrass", zone = "Feralas", x = 74.5, y = 42.7, note = "Camp Mojache" },
+                },
                 mats = {
                     { itemId = 13893, name = "Large Raw Mightfish", perCraft = 1 },
                     { itemId = 2692,  name = "Hot Spices", perCraft = 1, vendorCost = 40 },
@@ -511,22 +599,22 @@ SLG.Professions:RegisterDynamicGuide({
               { itemId = 6291, name = "Brilliant Smallfish" },
           },
           cookingNote = "Keep |cSLG_LOOT_Brilliant Smallfish|r & |cSLG_LOOT_Longjaw Mud Snapper|r to level Cooking 1-100 for 0g. Sell |cSLG_LOOT_Deviate Fish|r & |cSLG_LOOT_Oily Blackmouth|r on the AH!",
-          gearTip = "Capital waters need skill 1 (zero misses). Use |cSLG_LOOT_Shiny Baubles (+25)|r on Barrens Oases or coastal pools to stop fish getting away!",
+          gearTip = "You can fish anywhere on this list from skill 1. Starter-zone waters (Elwynn, Dun Morogh, Teldrassil, Durotar, Mulgore, Tirisfal) stop losing fish at 25; capital, Barrens and coast waters at 75 — use |cSLG_LOOT_Shiny Baubles (+25)|r there to lose fewer!",
           spots = {
               Alliance = {
-                  { zone = "Stormwind City", x = 55.0, y = 69.7, safe = true, tag = "COOK", minSkill = 1, short = "Canals", note = "Zero-miss starter water — fast Brilliant Smallfish & Mud Snappers for free Cooking 1-100!" },
+                  { zone = "Stormwind City", x = 55.0, y = 69.7, safe = true, tag = "COOK", minSkill = 1, short = "Canals", note = "Starter water (a few fish get away until 75) — fast Brilliant Smallfish & Mud Snappers for free Cooking 1-100!" },
                   { zone = "Ironforge",      x = 48.1, y = 6.9,  safe = true, tag = "COOK", minSkill = 1, short = "Forlorn Cavern", note = "Safe indoor pool right beside Grimnur Stonebrand — Smallfish & Mud Snappers!" },
                   { zone = "Darnassus",      x = 47.9, y = 56.7, safe = true, tag = "COOK", minSkill = 1, short = "Craftsmen Pool", note = "Safe pool right beside Astaia — Smallfish & Mud Snappers for free Cooking!" },
-                  { zone = "Westfall",       x = 34.9, y = 18.5, tag = "GOLD", minSkill = 55, short = "NW Coast · Oily", note = "Fish Oily Blackmouth pools & Floating Wreckage (use Shiny Baubles!) — strong early AH gold!" },
-                  { zone = "Darkshore",      x = 36.2, y = 44.5, tag = "GOLD", minSkill = 55, short = "Auberdine Coast", note = "Oily Blackmouth schools & Wreckage right outside Auberdine (use Shiny Baubles)!" },
+                  { zone = "Westfall",       x = 34.9, y = 18.5, tag = "GOLD", minSkill = 1, short = "NW Coast · Oily", note = "Fish Oily Blackmouth pools & Floating Wreckage (use Shiny Baubles!) — strong early AH gold!" },
+                  { zone = "Darkshore",      x = 36.2, y = 44.5, tag = "GOLD", minSkill = 1, short = "Auberdine Coast", note = "Oily Blackmouth schools & Wreckage right outside Auberdine (use Shiny Baubles)!" },
                   { zone = "The Barrens",    x = 52.5, y = 41.5, tag = "GOLD", minSkill = 1,  short = "Deviate Oases", note = "Deviate Fish sell HUGE on the AH (Savory Deviate Delight) — works even at low Fishing!" },
               },
               Horde = {
                   { zone = "The Barrens",       x = 52.5, y = 41.5, tag = "GOLD", minSkill = 1,  short = "Deviate Oases", note = "Forgotten Pools / Lushwater Oasis: Deviate Fish sell HUGE on the AH right from skill 1!" },
-                  { zone = "Orgrimmar",         x = 69.8, y = 29.2, safe = true, tag = "COOK", minSkill = 1, short = "Valley of Honor", note = "Zero-miss starter pond beside Lumak — Smallfish & Mud Snappers for free Cooking 1-100!" },
+                  { zone = "Orgrimmar",         x = 69.8, y = 29.2, safe = true, tag = "COOK", minSkill = 1, short = "Valley of Honor", note = "Starter pond beside Lumak (a few fish get away until 75) — Smallfish & Mud Snappers for free Cooking 1-100!" },
                   { zone = "Undercity",         x = 80.7, y = 31.3, safe = true, tag = "COOK", minSkill = 1, short = "Canals", note = "Safe water beside Armand Cromwell — fast Smallfish & Mud Snappers!" },
                   { zone = "Thunder Bluff",     x = 56.1, y = 46.4, safe = true, tag = "COOK", minSkill = 1, short = "Pools of Vision", note = "Safe pond beside Kah Mistrunner — fast Smallfish & Mud Snappers!" },
-                  { zone = "Silverpine Forest", x = 36.8, y = 44.0, tag = "GOLD", minSkill = 55, short = "West Coast · Oily", note = "Oily Blackmouth schools & Floating Wreckage trunks along the coast (use Shiny Baubles)!" },
+                  { zone = "Silverpine Forest", x = 36.8, y = 44.0, tag = "GOLD", minSkill = 1, short = "West Coast · Oily", note = "Oily Blackmouth schools & Floating Wreckage trunks along the coast (use Shiny Baubles)!" },
               },
           } },
 
@@ -550,16 +638,16 @@ SLG.Professions:RegisterDynamicGuide({
           gearTip = "Equip |cSLG_LOOT_Strong Fishing Pole (+5)|r + |cSLG_LOOT_Nightcrawlers (+50)|r so coastal Oily Blackmouth & Floating Wreckage pools never slip away!",
           spots = {
               Alliance = {
-                  { zone = "Westfall",           x = 34.9, y = 18.5, tag = "GOLD", minSkill = 55, short = "Coast · Oily/Trunks", note = "Run the Westfall beach for Oily Blackmouth schools (Free Action Potion gold) + Floating Wreckage trunks!" },
-                  { zone = "Darkshore",          x = 36.2, y = 44.5, tag = "GOLD", minSkill = 55, short = "Coast · Oily/Trunks", note = "Auberdine north/south coast: dense Oily Blackmouth schools + Floating Wreckage trunks!" },
-                  { zone = "The Barrens",        x = 52.5, y = 41.5, tag = "GOLD", minSkill = 55, short = "Deviate Oases", note = "Forgotten Pools & Lushwater Oasis — nonstop Deviate Fish (huge AH seller at every level)!" },
-                  { zone = "Loch Modan",         x = 40.8, y = 52.5, tag = "COOK", minSkill = 55, short = "The Loch Shore", note = "Fast Longjaw Mud Snapper & Bristle Whisker Catfish to power Cooking 50-175!" },
+                  { zone = "Westfall",           x = 34.9, y = 18.5, tag = "GOLD", minSkill = 1, short = "Coast · Oily/Trunks", note = "Run the Westfall beach for Oily Blackmouth schools (Free Action Potion gold) + Floating Wreckage trunks!" },
+                  { zone = "Darkshore",          x = 36.2, y = 44.5, tag = "GOLD", minSkill = 1, short = "Coast · Oily/Trunks", note = "Auberdine north/south coast: dense Oily Blackmouth schools + Floating Wreckage trunks!" },
+                  { zone = "The Barrens",        x = 52.5, y = 41.5, tag = "GOLD", minSkill = 1, short = "Deviate Oases", note = "Forgotten Pools & Lushwater Oasis — nonstop Deviate Fish (huge AH seller at every level)!" },
+                  { zone = "Loch Modan",         x = 40.8, y = 52.5, tag = "COOK", minSkill = 1, short = "The Loch Shore", note = "Fast Longjaw Mud Snapper & Bristle Whisker Catfish to power Cooking 50-175!" },
                   { zone = "Redridge Mountains", x = 27.1, y = 48.6, tag = "COOK", minSkill = 55, short = "Lake Everstill", note = "Right by Lakeshire bridge — safe Mud Snapper & Bristle Whisker Catfish!" },
               },
               Horde = {
-                  { zone = "The Barrens",       x = 52.5, y = 41.5, tag = "GOLD", minSkill = 55, short = "Deviate Oases", note = "Forgotten Pools (52,41) & Lushwater Oasis (46,39): Deviate Fish fund all your L10-30 skills & gear!" },
-                  { zone = "Silverpine Forest", x = 36.8, y = 44.0, tag = "GOLD", minSkill = 55, short = "Coast · Oily/Trunks", note = "West coast Oily Blackmouth pools + Floating Wreckage (cloth, leather, potions, greens)!" },
-                  { zone = "The Barrens",       x = 63.8, y = 38.5, safe = true, tag = "G+C", minSkill = 55, short = "Ratchet Docks", note = "Safe docks: Oily Blackmouth pools + Bristle Whisker Catfish (Cooking 100-175)!" },
+                  { zone = "The Barrens",       x = 52.5, y = 41.5, tag = "GOLD", minSkill = 1, short = "Deviate Oases", note = "Forgotten Pools (52,41) & Lushwater Oasis (46,39): Deviate Fish fund all your L10-30 skills & gear!" },
+                  { zone = "Silverpine Forest", x = 36.8, y = 44.0, tag = "GOLD", minSkill = 1, short = "Coast · Oily/Trunks", note = "West coast Oily Blackmouth pools + Floating Wreckage (cloth, leather, potions, greens)!" },
+                  { zone = "The Barrens",       x = 63.8, y = 38.5, safe = true, tag = "G+C", minSkill = 1, short = "Ratchet Docks", note = "Safe docks: Oily Blackmouth pools + Bristle Whisker Catfish (Cooking 100-175)!" },
                   { zone = "Hillsbrad Foothills", x = 61.5, y = 26.5, tag = "COOK", minSkill = 55, short = "Tarren Mill River", note = "Easy Bristle Whisker Catfish right by Tarren Mill for Cooking 100-175!" },
               },
           } },
@@ -575,16 +663,16 @@ SLG.Professions:RegisterDynamicGuide({
           gearTip = "Keep |cSLG_LOOT_Nightcrawlers (+50)|r active on coastal pools — Floating Wreckage Iron Bound Trunks drop bolts of Silk/Wool, potions & BoE greens! Bring |cSLG_WARN_90s|r for the Expert Fishing book in Booty Bay next.",
           spots = {
               Alliance = {
-                  { zone = "Wetlands",            x = 8.1,  y = 58.6, safe = true, tag = "G+C", minSkill = 130, short = "Menethil Docks", note = "Safe docks: Oily Blackmouth, Firefin Snapper pools, Floating Wreckage & Bristle Whisker Catfish!" },
-                  { zone = "Hillsbrad Foothills", x = 50.4, y = 66.3, tag = "GOLD", minSkill = 130, short = "Southshore Coast", note = "Dense Firefin Snapper, Oily Blackmouth & Floating Wreckage right outside Southshore!" },
-                  { zone = "Ashenvale",           x = 15.2, y = 20.4, tag = "GOLD", minSkill = 130, short = "Zoram Strand", note = "Kalimdor coast: Oily Blackmouth, Firefin Snapper & Floating Wreckage trunks!" },
-                  { zone = "Ashenvale",           x = 47.6, y = 44.6, tag = "COOK", minSkill = 130, short = "Falfarren River", note = "Nonstop Bristle Whisker Catfish & Mithril Head Trout for Cooking 100-225!" },
+                  { zone = "Wetlands",            x = 8.1,  y = 58.6, safe = true, tag = "G+C", minSkill = 55, short = "Menethil Docks", note = "Safe docks: Oily Blackmouth, Firefin Snapper pools, Floating Wreckage & Bristle Whisker Catfish!" },
+                  { zone = "Hillsbrad Foothills", x = 50.4, y = 66.3, tag = "GOLD", minSkill = 55, short = "Southshore Coast", note = "Dense Firefin Snapper, Oily Blackmouth & Floating Wreckage right outside Southshore!" },
+                  { zone = "Ashenvale",           x = 15.2, y = 20.4, tag = "GOLD", minSkill = 55, short = "Zoram Strand", note = "Kalimdor coast: Oily Blackmouth, Firefin Snapper & Floating Wreckage trunks!" },
+                  { zone = "Ashenvale",           x = 47.6, y = 44.6, tag = "COOK", minSkill = 55, short = "Falfarren River", note = "Nonstop Bristle Whisker Catfish & Mithril Head Trout for Cooking 100-225!" },
               },
               Horde = {
-                  { zone = "Hillsbrad Foothills", x = 50.4, y = 66.3, tag = "GOLD", minSkill = 130, short = "Hillsbrad Coast", note = "Coast east/west of Southshore: Firefin Snapper, Oily Blackmouth & Wreckage trunks!" },
-                  { zone = "Ashenvale",           x = 15.2, y = 20.4, tag = "GOLD", minSkill = 130, short = "Zoram Strand", note = "Right beside Zoram'gar Outpost: Oily Blackmouth, Firefin Snapper & Wreckage!" },
-                  { zone = "The Barrens",         x = 63.8, y = 38.5, safe = true, tag = "G+C", minSkill = 130, short = "Ratchet Coast", note = "Safe Ratchet shore: Oily Blackmouth, Firefin Snapper & Catfish!" },
-                  { zone = "Hillsbrad Foothills", x = 61.5, y = 26.5, tag = "COOK", minSkill = 130, short = "Tarren Mill River", note = "Safe river near Tarren Mill: Bristle Whisker Catfish & Mithril Head Trout!" },
+                  { zone = "Hillsbrad Foothills", x = 50.4, y = 66.3, tag = "GOLD", minSkill = 55, short = "Hillsbrad Coast", note = "Coast east/west of Southshore: Firefin Snapper, Oily Blackmouth & Wreckage trunks!" },
+                  { zone = "Ashenvale",           x = 15.2, y = 20.4, tag = "GOLD", minSkill = 55, short = "Zoram Strand", note = "Right beside Zoram'gar Outpost: Oily Blackmouth, Firefin Snapper & Wreckage!" },
+                  { zone = "The Barrens",         x = 63.8, y = 38.5, safe = true, tag = "G+C", minSkill = 1, short = "Ratchet Coast", note = "Safe Ratchet shore: Oily Blackmouth, Firefin Snapper & Catfish!" },
+                  { zone = "Hillsbrad Foothills", x = 61.5, y = 26.5, tag = "COOK", minSkill = 55, short = "Tarren Mill River", note = "Safe river near Tarren Mill: Bristle Whisker Catfish & Mithril Head Trout!" },
               },
           },
           actions = { { type = "skill", prof = "Fishing", level = 150, text = "Fish to Fishing 150 (ready for Expert book!)" } } },
@@ -611,16 +699,16 @@ SLG.Professions:RegisterDynamicGuide({
           gearTip = "In Desolace (Shadowprey), loot underwater |cSLG_OBJ_Shellfish Traps|r for |cSLG_LOOT_Big Iron Fishing Pole (+20 Fishing)|r! (Horde L44+: grab |cSLG_LOOT_Nat Pagle's Extreme Angler FC-5000 (+25)|r from |cSLG_NPC_Katoom the Angler|r in Hinterlands 80.3, 81.5!)",
           spots = {
               Alliance = {
-                  { zone = "Stranglethorn Vale", x = 26.5, y = 74.0, safe = true, tag = "GOLD", minSkill = 205, short = "Booty Bay Coast", note = "Firefin Snapper, Oily Blackmouth, Stonescale Eel (south!) & Floating Wreckage right next to Booty Bay AH!" },
-                  { zone = "Desolace",           x = 34.0, y = 30.0, tag = "GOLD", minSkill = 150, short = "Sar'theris · +20 Pole", note = "Firefin Snapper, Wreckage trunks & Shellfish Traps (chance at Big Iron Fishing Pole +20)!" },
-                  { zone = "Dustwallow Marsh",   x = 68.0, y = 51.0, safe = true, tag = "G+C", minSkill = 205, short = "Theramore Docks", note = "Safe docks: Firefin Snapper, Mithril Head Trout & Spotted Yellowtail!" },
-                  { zone = "Swamp of Sorrows",   x = 94.0, y = 52.0, tag = "G+C", minSkill = 205, short = "Misty Reed Strand", note = "Firefin Snapper, Stonescale Eel (with lure) & Spotted Yellowtail!" },
+                  { zone = "Stranglethorn Vale", x = 26.5, y = 74.0, safe = true, tag = "GOLD", minSkill = 130, short = "Booty Bay Coast", note = "Firefin Snapper, Oily Blackmouth, Stonescale Eel (south!) & Floating Wreckage right next to Booty Bay AH!" },
+                  { zone = "Desolace",           x = 34.0, y = 30.0, tag = "GOLD", minSkill = 130, short = "Sar'theris · +20 Pole", note = "Firefin Snapper, Wreckage trunks & Shellfish Traps (chance at Big Iron Fishing Pole +20)!" },
+                  { zone = "Dustwallow Marsh",   x = 68.0, y = 51.0, safe = true, tag = "G+C", minSkill = 130, short = "Theramore Docks", note = "Safe docks: Firefin Snapper, Mithril Head Trout & Spotted Yellowtail!" },
+                  { zone = "Swamp of Sorrows",   x = 94.0, y = 52.0, tag = "G+C", minSkill = 130, short = "Misty Reed Strand", note = "Firefin Snapper, Stonescale Eel (with lure) & Spotted Yellowtail!" },
               },
               Horde = {
-                  { zone = "Stranglethorn Vale", x = 26.5, y = 74.0, safe = true, tag = "GOLD", minSkill = 205, short = "Booty Bay Coast", note = "Firefin Snapper, Oily Blackmouth, Stonescale Eel & Floating Wreckage right by Booty Bay!" },
-                  { zone = "Desolace",           x = 25.0, y = 71.0, safe = true, tag = "GOLD", minSkill = 150, short = "Shadowprey · +20 Pole", note = "Safe docks + underwater Shellfish Traps (Big Iron Fishing Pole +20!) + Firefin & Wreckage!" },
-                  { zone = "Stranglethorn Vale", x = 28.0, y = 30.0, tag = "G+C", minSkill = 150, short = "Savage Coast", note = "Near Grom'gol: Firefin Snapper, Oily Blackmouth, Wreckage & Mithril Head Trout!" },
-                  { zone = "Swamp of Sorrows",   x = 94.0, y = 52.0, tag = "G+C", minSkill = 205, short = "Misty Reed Strand", note = "Near Stonard: Firefin Snapper, Stonescale Eel & Spotted Yellowtail!" },
+                  { zone = "Stranglethorn Vale", x = 26.5, y = 74.0, safe = true, tag = "GOLD", minSkill = 130, short = "Booty Bay Coast", note = "Firefin Snapper, Oily Blackmouth, Stonescale Eel & Floating Wreckage right by Booty Bay!" },
+                  { zone = "Desolace",           x = 25.0, y = 71.0, safe = true, tag = "GOLD", minSkill = 130, short = "Shadowprey · +20 Pole", note = "Safe docks + underwater Shellfish Traps (Big Iron Fishing Pole +20!) + Firefin & Wreckage!" },
+                  { zone = "Stranglethorn Vale", x = 28.0, y = 30.0, tag = "G+C", minSkill = 130, short = "Savage Coast", note = "Near Grom'gol: Firefin Snapper, Oily Blackmouth, Wreckage & Mithril Head Trout!" },
+                  { zone = "Swamp of Sorrows",   x = 94.0, y = 52.0, tag = "G+C", minSkill = 130, short = "Misty Reed Strand", note = "Near Stonard: Firefin Snapper, Stonescale Eel & Spotted Yellowtail!" },
               },
           },
           actions = {
@@ -686,9 +774,9 @@ SLG.Professions:RegisterDynamicGuide({
               { itemId = 13893, name = "Large Mightfish" },
           },
           cookingNote = "Use |cSLG_LOOT_Sunscale Salmon|r, |cSLG_LOOT_Nightfin Snapper|r & |cSLG_LOOT_Large Raw Mightfish|r (+10 Sta) to finish Cooking 250-300 for free — sell the surplus + |cSLG_LOOT_Winter Squid|r & |cSLG_LOOT_Essence of Water|r for big epic-mount gold!",
-          gearTip = "Azshara Bay of Storms needs |cSLG_WARN_330+ effective skill|r (425 for zero misses) — always keep |cSLG_LOOT_Bright Baubles (+75)|r or |cSLG_LOOT_Aquadynamic Fish Attractor (+100)|r + your best pole equipped!",
+          gearTip = "Azshara, Tanaris, Feralas, The Hinterlands and Moonglade need skill 205; fish stop getting away at 300 — always keep |cSLG_LOOT_Bright Baubles (+75)|r or |cSLG_LOOT_Aquadynamic Fish Attractor (+100)|r + your best pole equipped!",
           spots = {
-              { zone = "Azshara",         x = 55.2, y = 40.1, tag = "GOLD", minSkill = 330, short = "Bay of Storms", note = "Best endgame gold loop: Stonescale Eel, Winter Squid (autumn/winter), Large Mightfish, Mithril Trunks & Elemental Water pools (Essence of Water)!" },
+              { zone = "Azshara",         x = 55.2, y = 40.1, tag = "GOLD", minSkill = 205, short = "Bay of Storms", note = "Best endgame gold loop: Stonescale Eel, Winter Squid (autumn/winter), Large Mightfish, Mithril Trunks & Elemental Water pools (Essence of Water)!" },
               { zone = "Moonglade",       x = 51.7, y = 45.1, safe = true, tag = "G+C", minSkill = 205, short = "Lake Elune'ara", note = "100% safe zero-mob lake: farm Nightfin Snapper (night MP5 gold!) & Sunscale Salmon (Cooking 250-300)!" },
               { zone = "Tanaris",         x = 64.0, y = 48.0, tag = "GOLD", minSkill = 205, short = "Lost Rigger Coast", note = "Stonescale Eel schools, Winter Squid & Mithril Bound Trunks along the southern cliffs!" },
               { zone = "The Hinterlands", x = 80.4, y = 58.2, tag = "G+C",  minSkill = 205, short = "Overlook Coast", note = "EK endgame coast: Stonescale Eel, Large Raw Mightfish, Winter Squid & Spotted Yellowtail!" },

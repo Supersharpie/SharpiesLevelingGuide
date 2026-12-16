@@ -17,9 +17,16 @@ local MAX_CHAIN = 30
 -- ----------------------------------------------------------------------------
 -- QuestieDB (optional)
 -- ----------------------------------------------------------------------------
+local function QuestTable()
+    local lib = SLG.LibQuestieDB
+    local db = type(lib) == "table" and lib.Quest
+    if type(db) == "table" and type(db.Get) == "function" then return db end
+    return nil
+end
+
 local function QGet(qid, key)
-    local db = _G.QuestDB
-    if type(db) ~= "table" or type(db.Get) ~= "function" then return nil end
+    local db = QuestTable()
+    if not db then return nil end
     local ok, v = pcall(db.Get, qid, key)
     if ok then return v end
 end
@@ -316,7 +323,7 @@ function Run.Start(qid, itemName, itemID)
     if #chain == 0 then chain = { qid } end
     local spec = {
         qid = qid, itemName = itemName, itemID = itemID, chain = chain, returnTo = returnTo,
-        questie = (type(_G.QuestDB) == "table" and type(_G.QuestDB.Get) == "function") or false,
+        questie = QuestTable() ~= nil,
     }
     SLG_CharDB.upgradeRun = spec
     local g = MakeGuide(spec)

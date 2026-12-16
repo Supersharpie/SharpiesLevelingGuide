@@ -4,10 +4,18 @@
 -- ============================================================================
 
 local addonName, SLG = ...
+
+-- QuestieDB (optional): ask for it once, here; other files read SLG.LibQuestieDB.
+if GetLibQuestieDB then
+    SLG.LibQuestieDB = GetLibQuestieDB(6, addonName) -- nil if refused; QuestieDB tells the player why
+else
+    SLG.LibQuestieDB = _G.LibQuestieDB -- a QuestieDB from before 1.1.12
+end
+
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.5.1"
+SLG.VERSION = "1.5.2"
 
 -- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
 _G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"

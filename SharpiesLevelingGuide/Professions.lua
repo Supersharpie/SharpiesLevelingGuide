@@ -543,6 +543,31 @@ function Prof:GetItemPrice(itemId, vendorCost)
     return self.DefaultCosts[itemId] or 500, "Est."
 end
 
+-- True once the player has learned the option's vendor recipe (opt.recipeSpell = the cooking/craft spell it teaches)
+function Prof:KnowsOptionRecipe(opt)
+    local sid = opt and opt.recipeSpell
+    if not sid then return false end
+    if IsPlayerSpell and IsPlayerSpell(sid) then return true end
+    if IsSpellKnown and IsSpellKnown(sid) then return true end
+    return false
+end
+
+-- Which of a guide's vendor recipes are known, as a short string (changes when one is learned)
+function Prof:RecipeSignature(guide)
+    local def = guide and (guide.def or guide)
+    local parts = {}
+    for _, entry in ipairs((def and def.entries) or {}) do
+        if entry.kind == "bracket" then
+            for _, opt in ipairs(entry.options or {}) do
+                if opt.recipeSpell then
+                    parts[#parts + 1] = self:KnowsOptionRecipe(opt) and "1" or "0"
+                end
+            end
+        end
+    end
+    return table.concat(parts)
+end
+
 -- Evaluate a single candidate recipe option for a bracket [fromSkill -> toSkill]
 function Prof:EvaluateOption(opt, fromSkill, toSkill, curSkill, faction)
     if opt.faction and opt.faction ~= faction then
@@ -553,6 +578,19 @@ function Prof:EvaluateOption(opt, fromSkill, toSkill, curSkill, faction)
     local remPts = math.max(0, toSkill - startAt)
     local baseCrafts = opt.crafts or span
     local needCrafts = (remPts <= 0) and baseCrafts or math.max(1, math.ceil(baseCrafts * (remPts / span)))
+    -- skillUp = { yellow, grey }: expected crafts from the skill-up chance (1 while orange, then (grey - skill) / (grey - yellow))
+    local su = opt.skillUp
+    if remPts > 0 and su and su[1] and su[2] and su[2] > su[1] then
+        local sum = 0
+        for s = startAt, toSkill - 1 do
+            if s < su[1] then
+                sum = sum + 1
+            else
+                sum = sum + (su[2] - su[1]) / math.max(1, su[2] - s)
+            end
+        end
+        needCrafts = math.max(1, math.ceil(sum))
+    end
 
     local buyCost, fullCost = 0, 0
     local primarySrc = nil
@@ -591,7 +629,7 @@ function Prof:EvaluateOption(opt, fromSkill, toSkill, curSkill, faction)
     end
 
     -- Include one-time vendor recipe scroll cost if specified (only when you don't own the recipe / haven't passed bracket)
-    local recipeFee = (remPts > 0 and opt.recipeCost) or 0
+    local recipeFee = (remPts > 0 and not self:KnowsOptionRecipe(opt) and opt.recipeCost) or 0
     return {
         opt = opt,
         needCrafts = needCrafts,
@@ -688,7 +726,7 @@ function Prof:CompileGuide(def)
 
                 -- Optional vendor recipe pickup step (auto-picks closest faction-matched vendor + clickable alt locations!)
                 local vendor, altVendors = self:PickClosestLocation(opt.vendor, faction)
-                if vendor and vendor.zone and curSkill < toS then
+                if vendor and vendor.zone and curSkill < toS and not self:KnowsOptionRecipe(opt) then
                     local altHint = ""
                     if altVendors and #altVendors > 0 then
                         local names = {}
@@ -700,9 +738,11 @@ function Prof:CompileGuide(def)
                         altHint = " (" .. vendor.note .. ")"
                     end
                     local vNotes = {
-                        string.format("Buy |cSLG_LOOT_%s|r from |cSLG_NPC_%s|r in %s (%.1f, %.1f)%s.",
+                        string.format("Buy |cSLG_LOOT_%s|r from |cSLG_NPC_%s|r in %s%s%s.",
                             opt.recipeItem or ("Recipe: " .. opt.name),
-                            vendor.npc, vendor.zone, vendor.x or 0, vendor.y or 0, altHint)
+                            vendor.npc, vendor.zone,
+                            (vendor.x and vendor.y) and string.format(" (%.1f, %.1f)", vendor.x, vendor.y) or "",
+                            altHint)
                     }
                     local vActions = {}
                     if opt.recipeItemId then
@@ -729,22 +769,32 @@ function Prof:CompileGuide(def)
                         })
                     end
                     local vAltLocs = nil
-                    if altVendors and #altVendors > 0 then
+                    if altVendors and #altVendors > 0 and vendor.x and vendor.y then
                         vAltLocs = {
                             { npc = vendor.npc, zone = vendor.zone, x = vendor.x, y = vendor.y, label = vendor.zone .. " · " .. vendor.npc, isDefault = true },
                         }
                         for _, av in ipairs(altVendors) do
-                            table.insert(vAltLocs, {
-                                npc = av.npc, zone = av.zone, x = av.x, y = av.y,
-                                label = av.zone .. " · " .. av.npc,
-                            })
+                            if av.x and av.y then -- pins only for vendors with known coordinates
+                                table.insert(vAltLocs, {
+                                    npc = av.npc, zone = av.zone, x = av.x, y = av.y,
+                                    label = av.zone .. " · " .. av.npc,
+                                })
+                            end
                         end
+                        if #vAltLocs < 2 then vAltLocs = nil end
                     end
                     table.insert(steps, {
                         target = vendor.npc,
                         notes = vNotes,
-                        waypoints = { { zone = vendor.zone, x = vendor.x, y = vendor.y } },
+                        -- a vendor without known coordinates gets the step text only, no map pin
+                        waypoints = (vendor.x and vendor.y) and { { zone = vendor.zone, x = vendor.x, y = vendor.y } } or nil,
                         actions = vActions,
+                        -- the unlearned recipe also goes on the Shopping List (the step is dropped once learned)
+                        shopBuys = opt.recipeBuyId and {
+                            { itemId = opt.recipeBuyId, name = opt.recipeItem, cost = opt.recipeCost or 0,
+                              vendorNpc = vendor.npc, vendorZone = vendor.zone, fromSkill = fromS, untilSkill = toS,
+                              label = "Recipe" },
+                        } or nil,
                         altLocations = vAltLocs,
                         _selectedLocKey = vAltLocs and (vendor.npc .. ":" .. vendor.zone) or nil,
                     })
@@ -988,6 +1038,14 @@ function Prof:CompileGuide(def)
                 if type(spotsList) == "table" and (spotsList.Alliance or spotsList.Horde) then
                     spotsList = spotsList[faction] or spotsList.Alliance or spotsList.Horde
                 end
+                -- Only offer waters you can catch fish in at your skill (falls back to all if none fit)
+                if type(spotsList) == "table" and spotsList[1] then
+                    local fit = {}
+                    for _, sp in ipairs(spotsList) do
+                        if (sp.minSkill or 1) <= math.max(1, curSkill or 1) then table.insert(fit, sp) end
+                    end
+                    if #fit > 0 then spotsList = fit end
+                end
                 local bestSpot, altSpots = self:PickClosestLocation(spotsList, faction)
                 local stepWaypoints, allPins, selKey = nil, nil, nil
                 if bestSpot then
@@ -1136,6 +1194,7 @@ function Prof:CompileGuide(def)
     def._lastCost = totalEstCost
     def._lastPriceSource = liveSource or "Est."
     def._compiledSkill = curSkill
+    def._recipeSig = self:RecipeSignature(def)
     if SLG.MapData and SLG.MapData.GetPlayerWorldPos then
         local _, _, _, pMapID = SLG.MapData:GetPlayerWorldPos()
         def._compiledMapId = pMapID
