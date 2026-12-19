@@ -1,5 +1,36 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.5.3
+
+### Added
+- **Feast of Winter Veil chapter (Events/PvP, Alliance and Horde):** the holiday now has its own chapter, in the order you can do it: Greatfather Winter, the treats and the lore quests from level 10, the Abominable Greench at 30, Metzen the Reindeer at 40, and the presents under the tree from December 25. It includes A Gently Shaken Gift, which was missing.
+- **Trainer stops at 16 and 22 (Alliance):** the 12-26 route now sends every class to their trainer in Stormwind (Shamans to Ironforge) before Westfall and before Duskwood. It had no trainer stop between 10 and 30.
+- **Level 40 mounts:** the Alliance route now has the Paladin quest The Tome of Nobility, and both factions have the Warlock quest Summon Felsteed.
+- **Level 60 mounts:** the last chapter now starts the epic mount quests for Paladins and Warlocks, and tells you which Completionist chapter to follow.
+- **Two new settings (Automation tab):** Save Gold for Riding (on) and Also Train Situational Spells (off).
+
+### Changed
+- **Auto-training:** trainer stops now buy the spells that matter most for your talents first, then your other main spells, then the rest. The order comes from our leveling models: how much leveling time each spell rank saves for its price. It used to buy from the bottom of the trainer's list up. Spells you rarely need while leveling are skipped, and the guide names them in chat so you can still buy them.
+- **Gold for riding:** from level 30 until you can ride, less important spells are bought only if you keep 100 gold. Your main spells are always bought. This doesn't affect Paladins and Warlocks, who get riding from a quest.
+- **AoE Mage talents (Alliance and Horde):** every talent note now follows the Frost: AoE Leveling build in Sharpie's Gear Judge [Talents] 1.5.3. Improved Frostbolt first, Improved Frost Nova at 15-16, Improved Blizzard at 20-22, Ice Lance at 23, Cold Snap at 30, Improved Cone of Cold at 34-36, Fingers of Frost at 37-38, Ice Shards at 39-44 and Arcane Concentration at 53-57. If you followed the old notes, you can keep your talents and pick up the new order from your level.
+- **AoE Mage pull sizes:** camps now ask for what average leveling gear can survive: 3-4 mobs to 25, 4-5 to 33, 5 to 39 and 5-6 from 40. The old notes asked for 6-12. Go bigger only if your health stays high through a pull.
+- **AoE Mage 16-21:** pull 3-4 mobs of level 17 or lower with Frost Nova, Flamestrike and Arcane Explosion, and use Frostbolt on anything higher. Blizzard still starts at 22.
+- **AoE readiness check:** the health targets are higher between 22 and 46 (900 at 22, 1,100 at 28, 1,700 at 35), and the mana target for level 25 camps is 1,900.
+- **AoE Mage camps:** removed the XP per hour figures from the open-world camps, since they came from the bigger pulls. The Alliance chapter "42-44 Tanaris Southsea Pirates AoE" lost its figure too; your saved chapter carries over.
+
+### Fixed
+- **Human AoE Mage, Northshire:** the Nibbled-On Book line now ticks off once you accept its quest. It used to go back to 0/1 when you clicked the book, so the step never finished on its own.
+- **Human AoE Mage, Northshire:** the Stolen Books step now says that any Northshire kobold can drop them, and why to finish all 8 before heading back.
+- **Winter Veil quests:** most were locked until level 55. They now open at their real level (10, 30 or 40).
+- **Event and repeatable quests:** battlegrounds, other holidays, Craftsman's Writs, the Darkmoon Faire and other repeatables now open at their real level. Many were locked until 55.
+- **Upgrade Runs:** a run now asks for the level a quest really needs. The guide had guessed it for some zone, class and dungeon quests, usually 1-4 levels too high, so a run could tell you to level up first when you didn't need to.
+- **Cloth donations:** Wool, Silk and Mageweave donations now show at 12, 26 and 40, not 55. The Darkmoon Faire introduction and a few other simple hand-ins open early too.
+- **Completionist chapters:** "next unlocks at level" now shows the level the next quest really appears.
+- **Winter Veil locations:** Horde is sent to the presents in Orgrimmar and the goblins outside it, not to Ironforge. Metzen is marked in Searing Gorge and Tanaris, not the Alterac Mountains. The Hero of the Day ends in your own capital.
+- **Horde Paladin epic mount (Completionist):** added the three missing quests (An Offering of Vengeance, Blessed Arcanite Barding, Justice and Retribution) and put the whole chain in the right order. Report to Danitha now comes before A Paladin's Steed. Both now show only to Undead, the only race that can take them.
+- **Alliance Paladin epic mount (Completionist):** the horse feed quest now comes before the one that needs it.
+- **Warlock epic mount (Completionist):** Mor'zul Bloodbringer now comes first in the chain, and Horde Warlocks start it at Kurgul in Orgrimmar, not in Stormwind.
+
 ## v1.5.2
 
 ### Changed

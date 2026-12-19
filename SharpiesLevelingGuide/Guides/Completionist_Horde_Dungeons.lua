@@ -12,12 +12,12 @@ SLG:RegisterCompletionistZone({
   subgroup = "Classic Dungeons", category = "dungeon", zone = "Ragefire Chasm",
   minLevel = 15, maxLevel = 16,
   quests = {
-    {5761,"Slaying the Beast",16,1,{"Neeru Fireblade","Orgrimmar",49.5,50.6},{"Neeru Fireblade","Orgrimmar",49.5,50.6},nil,"Enter Ragefire Chasm and slay Taragaman the Hungerer, then bring his heart back to Neeru Fireblade in Orgrimmar.",{rl=10,rm=8589934770,tg="ELITE",oc=1}},
-    {5728,"Hidden Enemies",16,2,{"Thrall","Orgrimmar",31.7,37.8},{"Thrall","Orgrimmar",31.7,37.8},nil,"Kill Bazzalan and Jergosh the Invoker before returning to Thrall in Orgrimmar.",{rl=10,rm=8589934770,pq=5727,pz="Hidden Enemies (Orgrimmar)",tg="ELITE",oc=2}},
+    {5761,"Slaying the Beast",16,1,{"Neeru Fireblade","Orgrimmar",49.5,50.6},{"Neeru Fireblade","Orgrimmar",49.5,50.6},nil,"Enter Ragefire Chasm and slay Taragaman the Hungerer, then bring his heart back to Neeru Fireblade in Orgrimmar.",{rl=9,rm=8589934770,tg="ELITE",oc=1}},
+    {5728,"Hidden Enemies",16,2,{"Thrall","Orgrimmar",31.7,37.8},{"Thrall","Orgrimmar",31.7,37.8},nil,"Kill Bazzalan and Jergosh the Invoker before returning to Thrall in Orgrimmar.",{rl=9,rm=8589934770,pq=5727,pz="Hidden Enemies (Orgrimmar)",tg="ELITE",oc=2}},
     {5723,"Testing an Enemy's Strength",15,3,{"Rahauro","Thunder Bluff",70.1,29.5},{"Rahauro","Thunder Bluff",70.1,29.5},nil,"Search Orgrimmar for Ragefire Chasm, then kill 8 Ragefire Troggs and 8 Ragefire Shaman before returning to Rahauro in Thunder B...",{rl=9,rm=8589934770,tg="ELITE",oc=2}},
-    {5722,"Searching for the Lost Satchel",16,3,{"Rahauro","Thunder Bluff",70.1,29.5},{"Maur Grimtotem",nil,0,0},nil,"Search Ragefire Chasm for Maur Grimtotem's corpse and search it for any items of interest.",{rl=10,rm=8589934770}},
-    {5724,"Returning the Lost Satchel",16,4,{"Maur Grimtotem",nil,0,0},{"Rahauro","Thunder Bluff",70.1,29.5},nil,"Take the Grimtotem Satchel to Rahauro in Thunder Bluff.",{rl=10,rm=8589934770,si=14381}},
-    {5725,"The Power to Destroy...",16,5,{"Varimathras","Undercity",56.2,92.2},{"Varimathras","Undercity",56.2,92.2},nil,"Bring the books Spells of Shadow and Incantations from the Nether to Varimathras in Undercity.",{rl=10,rm=8589934770,tg="ELITE",oc=2}},
+    {5722,"Searching for the Lost Satchel",16,3,{"Rahauro","Thunder Bluff",70.1,29.5},{"Maur Grimtotem",nil,0,0},nil,"Search Ragefire Chasm for Maur Grimtotem's corpse and search it for any items of interest.",{rl=9,rm=8589934770}},
+    {5724,"Returning the Lost Satchel",16,4,{"Maur Grimtotem",nil,0,0},{"Rahauro","Thunder Bluff",70.1,29.5},nil,"Take the Grimtotem Satchel to Rahauro in Thunder Bluff.",{rl=9,rm=8589934770,si=14381}},
+    {5725,"The Power to Destroy...",16,5,{"Varimathras","Undercity",56.2,92.2},{"Varimathras","Undercity",56.2,92.2},nil,"Bring the books Spells of Shadow and Incantations from the Nether to Varimathras in Undercity.",{rl=9,rm=8589934770,tg="ELITE",oc=2}},
   },
 })
 
@@ -32,9 +32,9 @@ SLG:RegisterCompletionistZone({
     {1491,"Smart Drinks",18,1,{"Mebok Mizzyrix","The Barrens",62.4,37.6},{"Mebok Mizzyrix","The Barrens",62.4,37.6},{{"The Barrens",47.6,33.0}},"Bring 6 portions of Wailing Essence to Mebok Mizzyrix in Ratchet.",{rl=13,pq=865,pz="Raptor Horns (The Barrens)",tg="ELITE",oc=1}},
     {1489,"Hamuul Runetotem",16,1,{"Tonga Runetotem","The Barrens",52.3,31.9},{"Arch Druid Hamuul Runetotem","Thunder Bluff",78.6,28.6},nil,"Speak with Hamuul Runetotem.",{rl=12,rm=8589934770,pq=880,pz="Altered Beings (The Barrens)"}},
     {1490,"Nara Wildmane",16,2,{"Arch Druid Hamuul Runetotem","Thunder Bluff",78.6,28.6},{"Nara Wildmane","Thunder Bluff",75.7,31.6},nil,"Speak with Nara Wildmane.",{rl=12,rm=8589934770}},
-    {914,"Leaders of the Fang",22,3,{"Nara Wildmane","Thunder Bluff",75.7,31.6},{"Nara Wildmane","Thunder Bluff",75.7,31.6},nil,"Bring the Gems of Cobrahn, Anacondra, Pythas and Serpentis to Nara Wildmane in Thunder Bluff.",{rl=16,rm=8589934770,tg="ELITE",oc=4}},
+    {914,"Leaders of the Fang",22,3,{"Nara Wildmane","Thunder Bluff",75.7,31.6},{"Nara Wildmane","Thunder Bluff",75.7,31.6},nil,"Bring the Gems of Cobrahn, Anacondra, Pythas and Serpentis to Nara Wildmane in Thunder Bluff.",{rl=11,rm=8589934770,tg="ELITE",oc=4}},
     {962,"Serpentbloom",18,4,{"Apothecary Zamah","Thunder Bluff",22.8,20.9},{"Apothecary Zamah","Thunder Bluff",22.8,20.9},{{"The Barrens",47.6,33.9}},"Apothecary Zamah in Thunder Bluff wants you to collect 10 Serpentbloom.",{rl=14,rm=8589934770,oc=1}},
-    {6981,"The Glowing Shard",26,5,{"Glowing Shard",nil,0,0,"item"},{"Falla Sagewind","The Barrens",48.2,32.8},{{"The Barrens",63.0,37.2}},"Travel to Ratchet to find someone that can tell you more about the glowing shard.; Then, deliver the shard as you are directed.",{rl=20,tg="ITEM DROP",si=10441,oc=1}},
+    {6981,"The Glowing Shard",26,5,{"Glowing Shard",nil,0,0,"item"},{"Falla Sagewind","The Barrens",48.2,32.8},{{"The Barrens",63.0,37.2}},"Travel to Ratchet to find someone that can tell you more about the glowing shard.; Then, deliver the shard as you are directed.",{rl=15,tg="ITEM DROP",si=10441,oc=1}},
   },
 })
 
@@ -43,9 +43,9 @@ SLG:RegisterCompletionistZone({
   subgroup = "Classic Dungeons", category = "dungeon", zone = "Shadowfang Keep",
   minLevel = 25, maxLevel = 27,
   quests = {
-    {1014,"Arugal Must Die",27,1,{"Dalar Dawnweaver","Silverpine Forest",44.2,39.8},{"Dalar Dawnweaver","Silverpine Forest",44.2,39.8},nil,"Kill Arugal and bring his head to Dalar Dawnweaver at the Sepulcher.",{rl=21,rm=8589934770,tg="ELITE",oc=1}},
-    {1098,"Deathstalkers in Shadowfang",25,1,{"High Executor Hadrec","Silverpine Forest",43.4,40.9},{"Deathstalker Vincent",nil,0,0},nil,"Find the Deathstalker Adamant and Deathstalker Vincent.",{rl=19,rm=8589934770}},
-    {1013,"The Book of Ur",26,2,{"Keeper Bel'dugur","Undercity",53.7,54.5},{"Keeper Bel'dugur","Undercity",53.7,54.5},nil,"Bring the Book of Ur to Keeper Bel'dugur at the Apothecarium in the Undercity.",{rl=20,rm=8589934770,oc=1}},
+    {1014,"Arugal Must Die",27,1,{"Dalar Dawnweaver","Silverpine Forest",44.2,39.8},{"Dalar Dawnweaver","Silverpine Forest",44.2,39.8},nil,"Kill Arugal and bring his head to Dalar Dawnweaver at the Sepulcher.",{rl=18,rm=8589934770,tg="ELITE",oc=1}},
+    {1098,"Deathstalkers in Shadowfang",25,1,{"High Executor Hadrec","Silverpine Forest",43.4,40.9},{"Deathstalker Vincent",nil,0,0},nil,"Find the Deathstalker Adamant and Deathstalker Vincent.",{rl=18,rm=8589934770}},
+    {1013,"The Book of Ur",26,2,{"Keeper Bel'dugur","Undercity",53.7,54.5},{"Keeper Bel'dugur","Undercity",53.7,54.5},nil,"Bring the Book of Ur to Keeper Bel'dugur at the Apothecarium in the Undercity.",{rl=16,rm=8589934770,oc=1}},
   },
 })
 
@@ -54,14 +54,14 @@ SLG:RegisterCompletionistZone({
   subgroup = "Classic Dungeons", category = "dungeon", zone = "Blackfathom Deeps",
   minLevel = 22, maxLevel = 30,
   quests = {
-    {6561,"Blackfathom Villainy",27,1,{"Argent Guard Thaelrid",nil,0,0},{"Bashana Runetotem","Thunder Bluff",71.1,34.2},nil,"Bring the head of Twilight Lord Kelris to Bashana Runetotem in Thunder Bluff.",{rl=21,rm=8589934770,tg="ELITE",oc=1}},
+    {6561,"Blackfathom Villainy",27,1,{"Argent Guard Thaelrid",nil,0,0},{"Bashana Runetotem","Thunder Bluff",71.1,34.2},nil,"Bring the head of Twilight Lord Kelris to Bashana Runetotem in Thunder Bluff.",{rl=18,rm=8589934770,tg="ELITE",oc=1}},
     {1198,"In Search of Thaelrid",24,2,{"Dawnwatcher Shaedlass","Darnassus",55.4,25.0},{"Argent Guard Thaelrid",nil,0,0},nil,"Seek out Argent Guard Thaelrid in Blackfathom Deeps.",{rl=18}},
     {6562,"Trouble in the Deeps",22,3,{"Tsunaman","Stonetalon Mountains",47.4,64.2},{"Je'neu Sancrea","Ashenvale",11.6,34.3},nil,"Speak to Je'neu Sancrea in Ashenvale.",{rl=17,rm=8589934770,ex={6563}}},
     {6921,"Amongst the Ruins",27,4,{"Je'neu Sancrea","Ashenvale",11.6,34.3},{"Je'neu Sancrea","Ashenvale",11.6,34.3},nil,"Bring the Fathom Core to Je'neu Sancrea at Zoram'gar Outpost, Ashenvale.",{rl=21,rm=8589934770,oc=1}},
     {6563,"The Essence of Aku'Mai",22,4,{"Je'neu Sancrea","Ashenvale",11.6,34.3},{"Je'neu Sancrea","Ashenvale",11.6,34.3},{{"Darkshore",32.0,92.8}},"Bring 20 Sapphires of Aku'Mai to Je'neu Sancrea in Ashenvale.",{rl=17,rm=8589934770,oc=1}},
     {6564,"Allegiance to the Old Gods",22,5,{"Damp Note","Ashenvale",13.6,12.1,"item"},{"Je'neu Sancrea","Ashenvale",11.6,34.3},nil,"Bring the Damp Note to Je'neu Sancrea in Ashenvale.",{rl=17,rm=8589934770,tg="ITEM DROP",si=16790}},
-    {6565,"Allegiance to the Old Gods",26,6,{"Je'neu Sancrea","Ashenvale",11.6,34.3},{"Je'neu Sancrea","Ashenvale",11.6,34.3},nil,"Kill Lorgus Jett in Blackfathom Deeps and then return to Je'neu Sancrea in Ashenvale.",{rl=20,rm=8589934770,tg="ELITE",oc=1}},
-    {6922,"Baron Aquanis",30,7,{"Strange Water Globe",nil,0,0,"item"},{"Je'neu Sancrea","Ashenvale",11.6,34.3},nil,"Bring the Strange Water Globe to Je'neu Sancrea at Zoram'gar Outpost, Ashenvale.",{rl=24,rm=8589934770,tg="ITEM DROP",si=16782}},
+    {6565,"Allegiance to the Old Gods",26,6,{"Je'neu Sancrea","Ashenvale",11.6,34.3},{"Je'neu Sancrea","Ashenvale",11.6,34.3},nil,"Kill Lorgus Jett in Blackfathom Deeps and then return to Je'neu Sancrea in Ashenvale.",{rl=17,rm=8589934770,tg="ELITE",oc=1}},
+    {6922,"Baron Aquanis",30,7,{"Strange Water Globe",nil,0,0,"item"},{"Je'neu Sancrea","Ashenvale",11.6,34.3},nil,"Bring the Strange Water Globe to Je'neu Sancrea at Zoram'gar Outpost, Ashenvale.",{rl=21,rm=8589934770,tg="ITEM DROP",si=16782}},
   },
 })
 
@@ -76,9 +76,9 @@ SLG:RegisterCompletionistZone({
     {4601,"The Sparklematic 5200!",30,2,{"The Sparklematic 5200",nil,0,0,"obj"},{"The Sparklematic 5200",nil,0,0,"obj"},{{"Dun Morogh",18.1,39.2},{"Dun Morogh",20.9,36.0}},"Insert a Grime-Encrusted Item into the Sparklematic 5200, and be sure to have three silver coins to start the machine.",{rl=25,ex={2951,4602},tg="ELITE",oc=1}},
     {2951,"The Sparklematic 5200!",30,2,{"The Sparklematic 5200",nil,0,0,"obj"},{"The Sparklematic 5200",nil,0,0,"obj"},{{"Dun Morogh",20.9,36.0},{"Dun Morogh",18.1,39.2}},"Insert a Grime-Encrusted Item into the Sparklematic 5200, and be sure to have three silver coins to start the machine.",{rl=25,ex={4601,4602},tg="ELITE",oc=1}},
     {2949,"Return of the Ring",34,2,{"The Sparklematic 5200",nil,0,0,"obj"},{"Nogg","Orgrimmar",76.0,25.4},nil,"You may either keep the ring, or you may find the person responsible for the imprint and engravings on the inside of the band.",{rl=28,rm=8589934770,si=9362}},
-    {2841,"Rig Wars",35,3,{"Nogg","Orgrimmar",76.0,25.4},{"Nogg","Orgrimmar",76.0,25.4},nil,"Retrieve the Rig Blueprints and Thermaplugg's Safe Combination from Gnomeregan and bring them to Nogg in Orgrimmar.",{rl=29,rm=8589934770,tg="ELITE",oc=2}},
-    {2842,"Chief Engineer Scooty",35,3,{"Sovik","Orgrimmar",75.5,25.4},{"Scooty","Stranglethorn Vale",27.6,77.5},nil,"Speak with Scooty in Booty Bay.",{rl=29,rm=8589934770}},
-    {2843,"Gnomer-gooooone!",35,4,{"Scooty","Stranglethorn Vale",27.6,77.5},{"Scooty","Stranglethorn Vale",27.6,77.5},{{"Stranglethorn Vale",27.6,77.5}},"Wait for Scooty to calibrate the Goblin Transponder.",{rl=29,rm=8589934770,oc=1}},
+    {2841,"Rig Wars",35,3,{"Nogg","Orgrimmar",76.0,25.4},{"Nogg","Orgrimmar",76.0,25.4},nil,"Retrieve the Rig Blueprints and Thermaplugg's Safe Combination from Gnomeregan and bring them to Nogg in Orgrimmar.",{rl=25,rm=8589934770,tg="ELITE",oc=2}},
+    {2842,"Chief Engineer Scooty",35,3,{"Sovik","Orgrimmar",75.5,25.4},{"Scooty","Stranglethorn Vale",27.6,77.5},nil,"Speak with Scooty in Booty Bay.",{rl=20,rm=8589934770}},
+    {2843,"Gnomer-gooooone!",35,4,{"Scooty","Stranglethorn Vale",27.6,77.5},{"Scooty","Stranglethorn Vale",27.6,77.5},{{"Stranglethorn Vale",27.6,77.5}},"Wait for Scooty to calibrate the Goblin Transponder.",{rl=20,rm=8589934770,oc=1}},
     {2952,"The Sparklematic 5200!",30,5,{"The Sparklematic 5200",nil,0,0,"obj"},{"The Sparklematic 5200",nil,0,0,"obj"},nil,nil,{rl=25,ex={4605,4606}}},
     {4605,"The Sparklematic 5200!",30,5,{"The Sparklematic 5200",nil,0,0,"obj"},{"The Sparklematic 5200",nil,0,0,"obj"},nil,nil,{rl=25,ex={2952,4606}}},
     {4606,"The Sparklematic 5200!",30,5,{"The Sparklematic 5200",nil,0,0,"obj"},{"The Sparklematic 5200",nil,0,0,"obj"},nil,nil,{rl=25,ex={2952,4605}}},
@@ -90,7 +90,7 @@ SLG:RegisterCompletionistZone({
   subgroup = "Classic Dungeons", category = "dungeon", zone = "Razorfen Kraul",
   minLevel = 26, maxLevel = 34,
   quests = {
-    {1144,"Willix the Importer",30,1,{"Willix the Importer",nil,0,0},{"Willix the Importer",nil,0,0},nil,"Escort Willix the Importer out of Razorfen Kraul.",{rl=24,oc=1}},
+    {1144,"Willix the Importer",30,1,{"Willix the Importer",nil,0,0},{"Willix the Importer",nil,0,0},nil,"Escort Willix the Importer out of Razorfen Kraul.",{rl=23,oc=1}},
     {1221,"Blueleaf Tubers",26,2,{"Mebok Mizzyrix","The Barrens",62.4,37.6},{"Mebok Mizzyrix","The Barrens",62.4,37.6},{{"The Barrens",62.3,37.6}},"Grab a Crate with Holes.; Grab a Snufflenose Command Stick.; Grab and read the Snufflenose Owner's Manual.; In Razorfen Kraul, ...",{rl=20,si=6684,oc=4}},
     {1109,"Going, Going, Guano!",33,3,{"Master Apothecary Faranell","Undercity",48.8,69.3},{"Master Apothecary Faranell","Undercity",48.8,69.3},nil,"Bring 1 pile of Kraul Guano to Master Apothecary Faranell in the Undercity.",{rl=30,rm=8589934770,tg="ELITE",oc=1}},
     {1102,"A Vengeful Fate",34,4,{"Auld Stonespire","Thunder Bluff",36.0,59.9},{"Auld Stonespire","Thunder Bluff",36.0,59.9},nil,"Bring Razorflank's Heart to Auld Stonespire in Thunder Bluff.",{rl=29,rm=8589934770,tg="ELITE",oc=1}},
@@ -102,11 +102,11 @@ SLG:RegisterCompletionistZone({
   subgroup = "Classic Dungeons", category = "dungeon", zone = "Scarlet Monastery",
   minLevel = 33, maxLevel = 42,
   quests = {
-    {1051,"Vorrel's Revenge",33,1,{"Vorrel Sengutz",nil,0,0},{"Monika Sengutz","Hillsbrad Foothills",62.7,18.9},{{"Alterac Mountains",32.3,32.8}},"Return Vorrel Sengutz's wedding ring to Monika Sengutz in Tarren Mill.",{rl=27,rm=8589934770,tg="ELITE",oc=1}},
-    {1160,"Test of Lore",36,2,{"Parqual Fintallas","Undercity",57.8,65.4},{"Parqual Fintallas","Undercity",57.8,65.4},nil,"Find The Beginnings of the Undead Threat, and return it to Parqual Fintallas in Undercity.",{rl=30,rm=8589934770,pq=1159,pz="Test of Lore (Thousand Needles)",oc=1}},
+    {1051,"Vorrel's Revenge",33,1,{"Vorrel Sengutz",nil,0,0},{"Monika Sengutz","Hillsbrad Foothills",62.7,18.9},{{"Alterac Mountains",32.3,32.8}},"Return Vorrel Sengutz's wedding ring to Monika Sengutz in Tarren Mill.",{rl=25,rm=8589934770,tg="ELITE",oc=1}},
+    {1160,"Test of Lore",36,2,{"Parqual Fintallas","Undercity",57.8,65.4},{"Parqual Fintallas","Undercity",57.8,65.4},nil,"Find The Beginnings of the Undead Threat, and return it to Parqual Fintallas in Undercity.",{rl=25,rm=8589934770,pq=1159,pz="Test of Lore (Thousand Needles)",oc=1}},
     {1113,"Hearts of Zeal",33,2,{"Master Apothecary Faranell","Undercity",48.8,69.3},{"Master Apothecary Faranell","Undercity",48.8,69.3},{{"Tirisfal Glades",82.9,33.5}},"Master Apothecary Faranell in the Undercity wants 20 Hearts of Zeal.",{rl=30,rm=8589934770,pq=1109,pz="Going, Going, Guano! (Razorfen Kraul)",tg="ELITE",oc=1}},
-    {1048,"Into The Scarlet Monastery",42,3,{"Varimathras","Undercity",56.2,92.2},{"Varimathras","Undercity",56.2,92.2},nil,"Kill High Inquisitor Whitemane, Scarlet Commander Mograine, Herod, the Scarlet Champion and Houndmaster Loksey and then report ...",{rl=36,rm=8589934770,tg="ELITE",oc=4}},
-    {1049,"Compendium of the Fallen",38,4,{"Sage Truthseeker","Thunder Bluff",34.4,46.9},{"Sage Truthseeker","Thunder Bluff",34.4,46.9},nil,"Retrieve the Compendium of the Fallen from the Monastery in Tirisfal Glades and return to Sage Truthseeker in Thunder Bluff.",{rl=32,rm=8589934754,oc=1}},
+    {1048,"Into The Scarlet Monastery",42,3,{"Varimathras","Undercity",56.2,92.2},{"Varimathras","Undercity",56.2,92.2},nil,"Kill High Inquisitor Whitemane, Scarlet Commander Mograine, Herod, the Scarlet Champion and Houndmaster Loksey and then report ...",{rl=33,rm=8589934770,tg="ELITE",oc=4}},
+    {1049,"Compendium of the Fallen",38,4,{"Sage Truthseeker","Thunder Bluff",34.4,46.9},{"Sage Truthseeker","Thunder Bluff",34.4,46.9},nil,"Retrieve the Compendium of the Fallen from the Monastery in Tirisfal Glades and return to Sage Truthseeker in Thunder Bluff.",{rl=28,rm=8589934754,oc=1}},
   },
 })
 
@@ -117,12 +117,12 @@ SLG:RegisterCompletionistZone({
   quests = {
     {3523,"Scourge of the Downs",37,1,{"Belnistrasz",nil,0,0},{"Belnistrasz",nil,0,0},nil,"If you agree to aid Belnistrasz, speak with him again and hand the Oathstone he gave you back to him.",{rl=32,si=10682}},
     {3525,"Extinguishing the Idol",37,2,{"Belnistrasz",nil,0,0},{"Belnistrasz's Brazier",nil,0,0,"obj"},{{"The Barrens",50.9,92.9}},"Escort Belnistrasz to the Quilboar's idol in Razorfen Downs.; Protect Belnistrasz while he performs the ritual to shut down the...",{rl=32,oc=1}},
-    {6522,"An Unholy Alliance",36,2,{"Small Scroll",nil,0,0,"item"},{"Varimathras","Undercity",56.2,92.2},nil,"Take the Small Scroll to Varimathras in the Undercity.",{rl=30,rm=8589934770,tg="ITEM DROP",si=17008}},
-    {6521,"An Unholy Alliance",36,3,{"Varimathras","Undercity",56.2,92.2},{"Varimathras","Undercity",56.2,92.2},{{"The Barrens",48.2,92.6}},"Bring Ambassador Malcin's Head to Varimathras in the Undercity.",{rl=30,rm=8589934770,tg="ELITE",oc=1}},
-    {6626,"A Host of Evil",35,4,{"Myriam Moonsinger","The Barrens",49.0,94.9},{"Myriam Moonsinger","The Barrens",49.0,94.9},{{"The Barrens",48.6,95.6},{"The Barrens",47.9,90.7}},"Kill 8 Razorfen Battleguard, 8 Razorfen Thornweavers, and 8 Death's Head Cultists and return to Myriam Moonsinger near the entr...",{rl=29,tg="ELITE",oc=3}},
-    {97196,"The Coldbringer's Eye",41,5,{"Sutara Plainstalker","Mulgore",34.6,23.0},{"Sutara Plainstalker","Mulgore",34.6,23.0},nil,"Recover The Coldbringer's Eye from Razorfen Downs.",{rl=35,rm=8589934770,oc=1}},
+    {6522,"An Unholy Alliance",36,2,{"Small Scroll",nil,0,0,"item"},{"Varimathras","Undercity",56.2,92.2},nil,"Take the Small Scroll to Varimathras in the Undercity.",{rl=28,rm=8589934770,tg="ITEM DROP",si=17008}},
+    {6521,"An Unholy Alliance",36,3,{"Varimathras","Undercity",56.2,92.2},{"Varimathras","Undercity",56.2,92.2},{{"The Barrens",48.2,92.6}},"Bring Ambassador Malcin's Head to Varimathras in the Undercity.",{rl=28,rm=8589934770,tg="ELITE",oc=1}},
+    {6626,"A Host of Evil",35,4,{"Myriam Moonsinger","The Barrens",49.0,94.9},{"Myriam Moonsinger","The Barrens",49.0,94.9},{{"The Barrens",48.6,95.6},{"The Barrens",47.9,90.7}},"Kill 8 Razorfen Battleguard, 8 Razorfen Thornweavers, and 8 Death's Head Cultists and return to Myriam Moonsinger near the entr...",{rl=28,tg="ELITE",oc=3}},
+    {97196,"The Coldbringer's Eye",41,5,{"Sutara Plainstalker","Mulgore",34.6,23.0},{"Sutara Plainstalker","Mulgore",34.6,23.0},nil,"Recover The Coldbringer's Eye from Razorfen Downs.",{rl=34,rm=8589934770,oc=1}},
     {3341,"Bring the End",42,6,{"Andrew Brownell","Undercity",74.0,33.3},{"Andrew Brownell","Undercity",74.0,33.3},nil,"Andrew Brownell wants you to kill Amnennar the Coldbringer and return his skull.",{rl=37,rm=8589934770,tg="ELITE",oc=1}},
-    {93604,"Agamaggan's Blood",45,7,{"Kog'thug the Brave","Shen'dralas",72.7,31.2},{"Kog'thug the Brave","Shen'dralas",72.7,31.2},{{"The Barrens",48.9,93.4}},"Venture to Razorfen Downs and acquire Virulent Blood of Agamaggan, then return it to Kog'thug the Brave at Bristleback Retreat ...",{rl=39,pq=93601,pz="Passing the Blame (Shen'dralas)",tg="ELITE",oc=1}},
+    {93604,"Agamaggan's Blood",45,7,{"Kog'thug the Brave","Shen'dralas",72.7,31.2},{"Kog'thug the Brave","Shen'dralas",72.7,31.2},{{"The Barrens",48.9,93.4}},"Venture to Razorfen Downs and acquire Virulent Blood of Agamaggan, then return it to Kog'thug the Brave at Bristleback Retreat ...",{rl=35,pq=93601,pz="Passing the Blame (Shen'dralas)",tg="ELITE",oc=1}},
   },
 })
 
@@ -132,18 +132,18 @@ SLG:RegisterCompletionistZone({
   minLevel = 36, maxLevel = 47,
   quests = {
     {2418,"Power Stones",36,1,{"Rigglefuzz","Badlands",42.4,52.9},{"Rigglefuzz","Badlands",42.4,52.9},{{"Badlands",50.2,33.4},{"Badlands",48.0,12.4}},"Bring 8 Dentrium Power Stones and 8 An'Alleum Power Stones to Rigglefuzz in the Badlands.",{rl=30,tg="ELITE",oc=2}},
-    {709,"Solution to Doom",40,2,{"Theldurin the Lost","Badlands",51.2,76.8},{"Theldurin the Lost","Badlands",51.2,76.8},{{"Badlands",39.3,18.8}},"Bring the Tablet of Ryun'eh to Theldurin the Lost.",{rl=34,oc=1}},
+    {709,"Solution to Doom",40,2,{"Theldurin the Lost","Badlands",51.2,76.8},{"Theldurin the Lost","Badlands",51.2,76.8},{{"Badlands",39.3,18.8}},"Bring the Tablet of Ryun'eh to Theldurin the Lost.",{rl=30,oc=1}},
     {2202,"Uldaman Reagent Run",42,3,{"Jarkal Mossmeld","Badlands",2.4,46.1},{"Jarkal Mossmeld","Badlands",2.4,46.1},{{"Loch Modan",37.0,90.0}},"Bring 12 Magenta Fungus Caps to Jarkal Mossmeld in Kargath.",{rl=36,rm=8589934770,pq=2258,pz="Badlands Reagent Run (Badlands)",oc=1}},
     {2283,"Necklace Recovery",41,4,{"Dran Droffers","Orgrimmar",59.5,36.6},{"Dran Droffers","Orgrimmar",59.5,36.6},{{"Badlands",35.4,23.1},{"Badlands",48.0,12.4},{"Badlands",50.2,33.4}},"Look for a valuable necklace within the Uldaman dig site and bring it back to Dran Droffers in Orgrimmar. The necklace may be d...",{rl=37,rm=8589934770,tg="ELITE",oc=1}},
     {2284,"Necklace Recovery, Take 2",41,5,{"Dran Droffers","Orgrimmar",59.5,36.6},{"Remains of a Paladin",nil,0,0},nil,"Find a clue as to the gems' whereabouts in the depths of Uldaman.",{rl=37,rm=8589934770}},
-    {2278,"The Platinum Discs",47,6,{"The Discs of Norgannon",nil,0,0,"obj"},{"The Discs of Norgannon",nil,0,0,"obj"},nil,"Speak with stone watcher and learn what ancient lore it keeps. Once you have learned what lore it has to offer, activate the Di...",{rl=41,oc=1}},
+    {2278,"The Platinum Discs",47,6,{"The Discs of Norgannon",nil,0,0,"obj"},{"The Discs of Norgannon",nil,0,0,"obj"},nil,"Speak with stone watcher and learn what ancient lore it keeps. Once you have learned what lore it has to offer, activate the Di...",{rl=40,oc=1}},
     {2318,"Translating the Journal",42,6,{"Remains of a Paladin",nil,0,0},{"Jarkal Mossmeld","Badlands",2.4,46.1},nil,"Find someone who can translate the paladin's journal. The closest location that might have someone is Kargath, in the Badlands.",{rl=37,rm=8589934770,si=7886}},
     {2338,"Translating the Journal",42,7,{"Jarkal Mossmeld","Badlands",2.4,46.1},{"Jarkal Mossmeld","Badlands",2.4,46.1},nil,"Let Jarkal borrow the necklace. In exchange, he will translate the journal for you.",{rl=37,rm=8589934770,si=7886}},
-    {2339,"Find the Gems and Power Source",44,8,{"Jarkal Mossmeld","Badlands",2.4,46.1},{"Jarkal Mossmeld","Badlands",2.4,46.1},nil,"Recover all three gems and a power source for the necklace from Uldaman, and then bring them to Jarkal Mossmeld in Kargath. Jar...",{rl=38,rm=8589934770,tg="ELITE",si=7668,oc=4}},
-    {2340,"Deliver the Gems",44,9,{"Jarkal Mossmeld","Badlands",2.4,46.1},{"Dran Droffers","Orgrimmar",59.5,36.6},nil,"Deliver the Necklace and Gem Salvage to Dran Droffers in Orgrimmar.",{rl=38,rm=8589934770,si=7887}},
+    {2339,"Find the Gems and Power Source",44,8,{"Jarkal Mossmeld","Badlands",2.4,46.1},{"Jarkal Mossmeld","Badlands",2.4,46.1},nil,"Recover all three gems and a power source for the necklace from Uldaman, and then bring them to Jarkal Mossmeld in Kargath. Jar...",{rl=37,rm=8589934770,tg="ELITE",si=7668,oc=4}},
+    {2340,"Deliver the Gems",44,9,{"Jarkal Mossmeld","Badlands",2.4,46.1},{"Dran Droffers","Orgrimmar",59.5,36.6},nil,"Deliver the Necklace and Gem Salvage to Dran Droffers in Orgrimmar.",{rl=37,rm=8589934770,si=7887}},
     {2341,"Necklace Recovery, Take 3",44,10,{"Dran Droffers","Orgrimmar",59.5,36.6},{"Jarkal Mossmeld","Badlands",2.4,46.1},nil,"Visit Jarkal Mossmeld in Kargath to see if he was successful.",{rl=40,rm=8589934770}},
-    {2280,"The Platinum Discs",47,11,{"The Discs of Norgannon",nil,0,0,"obj"},{"Sage Truthseeker","Thunder Bluff",34.4,46.9},nil,"Take the miniature version of the Discs of Norgannon to the one of the sages in Thunder Bluff.",{rl=41,rm=8589934770,si=6064}},
-    {2342,"Reclaimed Treasures",43,12,{"Patrick Garrett","Undercity",62.3,48.6},{"Patrick Garrett","Undercity",62.3,48.6},{{"Badlands",34.2,18.6}},"Get Patrick Garrett's family treasure from their family chest in the South Common Hall of Uldaman, and bring it to him in the U...",{rl=37,rm=8589934770,oc=1}},
+    {2280,"The Platinum Discs",47,11,{"The Discs of Norgannon",nil,0,0,"obj"},{"Sage Truthseeker","Thunder Bluff",34.4,46.9},nil,"Take the miniature version of the Discs of Norgannon to the one of the sages in Thunder Bluff.",{rl=40,rm=8589934770,si=6064}},
+    {2342,"Reclaimed Treasures",43,12,{"Patrick Garrett","Undercity",62.3,48.6},{"Patrick Garrett","Undercity",62.3,48.6},{{"Badlands",34.2,18.6}},"Get Patrick Garrett's family treasure from their family chest in the South Common Hall of Uldaman, and bring it to him in the U...",{rl=33,rm=8589934770,oc=1}},
   },
 })
 
@@ -154,14 +154,14 @@ SLG:RegisterCompletionistZone({
   quests = {
     {2864,"Tran'rek",45,1,{"Krazek","Stranglethorn Vale",26.9,77.2},{"Tran'rek","Tanaris",51.6,26.8},nil,"Speak with Tran'rek in Gadgetzan.",{rl=40,ex={2865}}},
     {3042,"Troll Temper",45,2,{"Trenton Lighthammer","Tanaris",51.4,28.8},{"Trenton Lighthammer","Tanaris",51.4,28.8},nil,"Bring 20 Vials of Troll Temper to Trenton Lighthammer in Gadgetzan.",{rl=40,tg="ELITE",oc=1}},
-    {2768,"Divino-matic Rod",47,2,{"Chief Engineer Bilgewhizzle","Tanaris",52.5,28.5},{"Chief Engineer Bilgewhizzle","Tanaris",52.5,28.5},nil,"Bring the Divino-matic Rod to Chief Engineer Bilgewhizzle in Gadgetzan.",{rl=41,tg="ELITE",oc=1}},
+    {2768,"Divino-matic Rod",47,2,{"Chief Engineer Bilgewhizzle","Tanaris",52.5,28.5},{"Chief Engineer Bilgewhizzle","Tanaris",52.5,28.5},nil,"Bring the Divino-matic Rod to Chief Engineer Bilgewhizzle in Gadgetzan.",{rl=40,tg="ELITE",oc=1}},
     {2865,"Scarab Shells",45,2,{"Tran'rek","Tanaris",51.6,26.8},{"Tran'rek","Tanaris",51.6,26.8},nil,"Bring 5 Uncracked Scarab Shells to Tran'rek in Gadgetzan.",{rl=40,oc=1}},
-    {3527,"The Prophecy of Mosh'aru",47,3,{"Yeh'kinya","Tanaris",67.0,22.4},{"Yeh'kinya","Tanaris",67.0,22.4},nil,"Bring the First and Second Mosh'aru Tablets to Yeh'kinya in Tanaris.",{rl=41,pq=3520,pz="Screecher Spirits (Tanaris)",tg="ELITE",oc=2}},
+    {3527,"The Prophecy of Mosh'aru",47,3,{"Yeh'kinya","Tanaris",67.0,22.4},{"Yeh'kinya","Tanaris",67.0,22.4},nil,"Bring the First and Second Mosh'aru Tablets to Yeh'kinya in Tanaris.",{rl=40,pq=3520,pz="Screecher Spirits (Tanaris)",tg="ELITE",oc=2}},
     {2861,"Tabetha's Task",46,4,{"Anastasia Hartwell","Undercity",85.1,10.0},{"Tabetha","Dustwallow Marsh",46.1,57.1},nil,"Speak with Tabetha in Dustwallow Marsh.",{rl=40,ex={2846}}},
     {2846,"Tiara of the Deep",46,5,{"Tabetha","Dustwallow Marsh",46.1,57.1},{"Tabetha","Dustwallow Marsh",46.1,57.1},nil,"Bring the Tiara of the Deep to Tabetha in Dustwallow Marsh.",{rl=40,tg="ELITE",oc=1}},
     {2936,"The Spider God",45,6,{"Master Gadrin","Durotar",56.0,74.7},{"Master Gadrin","Durotar",56.0,74.7},{{"Tanaris",38.7,19.9}},"Read from the Tablet of Theka to learn the name of the Witherbark spider god, then return to Master Gadrin.",{rl=40,rm=8589934770,pq=2935,pz="Consult Master Gadrin (The Hinterlands)",oc=1}},
     {96775,"Zum'rah's Head",46,7,{"Mazu'kon","Mulgore",32.5,20.7},{"Mazu'kon","Mulgore",32.5,20.7},nil,"Slay Witch Doctor Zum'rah and bring Zum'rah's Head to Mazu'kon in Mulgore.",{rl=42,rm=8589934770,tg="ELITE",oc=1}},
-    {2770,"Gahz'rilla",50,8,{"Wizzle Brassbolts","Thousand Needles",78.1,77.1},{"Wizzle Brassbolts","Thousand Needles",78.1,77.1},nil,"Bring Gahz'rilla's Electrified Scale to Wizzle Brassbolts in the Shimmering Flats.",{rl=44,tg="ELITE",oc=1}},
+    {2770,"Gahz'rilla",50,8,{"Wizzle Brassbolts","Thousand Needles",78.1,77.1},{"Wizzle Brassbolts","Thousand Needles",78.1,77.1},nil,"Bring Gahz'rilla's Electrified Scale to Wizzle Brassbolts in the Shimmering Flats.",{rl=40,tg="ELITE",oc=1}},
   },
 })
 
@@ -175,11 +175,11 @@ SLG:RegisterCompletionistZone({
     {7028,"Twisted Evils",47,3,{"Willow","Desolace",62.2,39.6},{"Willow","Desolace",62.2,39.6},{{"Desolace",30.4,60.2}},"Collect 15 Theradric Crystal Carvings for Willow in Desolace.",{rl=41,tg="ELITE",oc=1}},
     {7064,"Corruption of Earth and Seed",51,4,{"Selendra","Desolace",26.9,77.7},{"Selendra","Desolace",26.9,77.7},nil,"Slay Princess Theradras and return to Selendra near Shadowprey Village in Desolace.",{rl=45,rm=8589934770,ex={7065},tg="ELITE",oc=1}},
     {7029,"Vyletongue Corruption",47,4,{"Vark Battlescar","Desolace",23.2,70.3},{"Vark Battlescar","Desolace",23.2,70.3},{{"Desolace",33.2,65.7}},"Fill the Coated Cerulean Vial at the orange crystal pool in Maraudon.; Use the Filled Cerulean Vial on the Vylestem Vines to fo...",{rl=41,rm=8589934770,ex={7041},si=17693,oc=2}},
-    {7044,"Legends of Maraudon",49,4,{"Cavindra","Desolace",31.9,63.8},{"Celebras the Redeemed",nil,0,0},nil,"Recover the two parts of the Scepter of Celebras: the Celebrian Rod and the Celebrian Diamond.; Find a way to speak with Celebras.",{rl=43,tg="ELITE",oc=2}},
-    {7046,"The Scepter of Celebras",49,5,{"Celebras the Redeemed",nil,0,0},{"Celebras the Redeemed",nil,0,0},nil,"Assist Celebras the Redeemed while he creates the Scepter of Celebras.; Speak with him when the ritual is complete.",{rl=43,oc=1}},
-    {7067,"The Pariah's Instructions",48,6,{"Centaur Pariah","Desolace",50.4,86.7},{"Centaur Pariah","Desolace",50.4,86.7},nil,"Read the Pariah's Instructions. Afterwards, obtain the Amulet of Union from Maraudon and return it to the Centaur Pariah in sou...",{rl=42,si=17781,oc=1}},
-    {93404,"Rot and Regret",49,7,{"Woodwyrd","Shen'dralas",69.7,71.8},{"Woodwyrd","Shen'dralas",69.7,71.8},{{"Shen'dralas",69.7,71.8}},"Venture to Maraudon and recover a Vial of Earth Song Water and return it to Woodwyrd at the Forlorn Gardens in Desolace.",{rl=43,pq=93594,pz="Word of the Woods (Shen'dralas)",tg="ELITE",oc=2}},
-    {96776,"An'she's Radiance",51,8,{"Olana Brighthoof","Mulgore",32.6,24.2},{"Olana Brighthoof","Mulgore",32.6,24.2},nil,"Recover the crystal known as An'she's Radiance from Maraudon.",{rl=45,rm=8589934770,oc=1}},
+    {7044,"Legends of Maraudon",49,4,{"Cavindra","Desolace",31.9,63.8},{"Celebras the Redeemed",nil,0,0},nil,"Recover the two parts of the Scepter of Celebras: the Celebrian Rod and the Celebrian Diamond.; Find a way to speak with Celebras.",{rl=41,tg="ELITE",oc=2}},
+    {7046,"The Scepter of Celebras",49,5,{"Celebras the Redeemed",nil,0,0},{"Celebras the Redeemed",nil,0,0},nil,"Assist Celebras the Redeemed while he creates the Scepter of Celebras.; Speak with him when the ritual is complete.",{rl=41,oc=1}},
+    {7067,"The Pariah's Instructions",48,6,{"Centaur Pariah","Desolace",50.4,86.7},{"Centaur Pariah","Desolace",50.4,86.7},nil,"Read the Pariah's Instructions. Afterwards, obtain the Amulet of Union from Maraudon and return it to the Centaur Pariah in sou...",{rl=39,si=17781,oc=1}},
+    {93404,"Rot and Regret",49,7,{"Woodwyrd","Shen'dralas",69.7,71.8},{"Woodwyrd","Shen'dralas",69.7,71.8},{{"Shen'dralas",69.7,71.8}},"Venture to Maraudon and recover a Vial of Earth Song Water and return it to Woodwyrd at the Forlorn Gardens in Desolace.",{rl=35,pq=93594,pz="Word of the Woods (Shen'dralas)",tg="ELITE",oc=2}},
+    {96776,"An'she's Radiance",51,8,{"Olana Brighthoof","Mulgore",32.6,24.2},{"Olana Brighthoof","Mulgore",32.6,24.2},nil,"Recover the crystal known as An'she's Radiance from Maraudon.",{rl=43,rm=8589934770,oc=1}},
   },
 })
 
@@ -188,13 +188,13 @@ SLG:RegisterCompletionistZone({
   subgroup = "Classic Dungeons", category = "dungeon", zone = "Sunken Temple",
   minLevel = 50, maxLevel = 60,
   quests = {
-    {3373,"The Essence of Eranikus",55,1,{"Essence of Eranikus",nil,0,0,"item"},{"Essence Font",nil,0,0,"obj"},nil,"Place the Essence of Eranikus in the Essence Font located in this lair in the Sunken Temple.",{rl=49,tg="ITEM DROP",si=10454}},
-    {1445,"The Temple of Atal'Hakkar",50,2,{"Fel'zerul","Swamp of Sorrows",47.9,54.8},{"Fel'zerul","Swamp of Sorrows",47.9,54.8},{{"Swamp of Sorrows",80.6,47.5}},"Collect 20 Fetishes of Hakkar and bring them to Fel'Zerul in Stonard.",{rl=44,rm=8589934770,pq=1444,pz="Return to Fel'Zerul (The Hinterlands)",tg="ELITE",oc=1}},
+    {3373,"The Essence of Eranikus",55,1,{"Essence of Eranikus",nil,0,0,"item"},{"Essence Font",nil,0,0,"obj"},nil,"Place the Essence of Eranikus in the Essence Font located in this lair in the Sunken Temple.",{rl=48,tg="ITEM DROP",si=10454}},
+    {1445,"The Temple of Atal'Hakkar",50,2,{"Fel'zerul","Swamp of Sorrows",47.9,54.8},{"Fel'zerul","Swamp of Sorrows",47.9,54.8},{{"Swamp of Sorrows",80.6,47.5}},"Collect 20 Fetishes of Hakkar and bring them to Fel'Zerul in Stonard.",{rl=38,rm=8589934770,pq=1444,pz="Return to Fel'Zerul (The Hinterlands)",tg="ELITE",oc=1}},
     {3446,"Into the Depths",51,3,{"Marvon Rivetseeker","Tanaris",52.7,45.9},{"Altar of Hakkar",nil,0,0,"obj"},nil,"Find the Altar of Hakkar in the Sunken Temple in Swamp of Sorrows.",{rl=46,pq=3444,pz="The Stone Circle (Tanaris)",si=10466}},
     {3447,"Secret of the Circle",51,3,{"Marvon Rivetseeker","Tanaris",52.7,45.9},{"Idol of Hakkar",nil,0,0,"obj"},nil,"Travel into the Sunken Temple and discover the secret hidden in the circle of statues.",{rl=46,pq=3444,pz="The Stone Circle (Tanaris)"}},
     {3380,"The Sunken Temple",51,4,{"Witch Doctor Uzer'i","Feralas",74.4,43.4},{"Marvon Rivetseeker","Tanaris",52.7,45.9},nil,"Find Marvon Rivetseeker in Tanaris.",{rl=46,rm=8589934770}},
-    {3528,"The God Hakkar",53,5,{"Yeh'kinya","Tanaris",67.0,22.4},{"Yeh'kinya","Tanaris",67.0,22.4},nil,"Bring the Filled Egg of Hakkar to Yeh'kinya in Tanaris.",{rl=47,pq=4787,pz="The Ancient Egg (The Hinterlands)",si=10465,oc=1}},
-    {1446,"Jammal'an the Prophet",53,6,{"Atal'ai Exile","The Hinterlands",33.8,75.2},{"Atal'ai Exile","The Hinterlands",33.8,75.2},nil,"The Atal'ai Exile in The Hinterlands wants the Head of Jammal'an.",{rl=47,tg="ELITE",oc=1}},
+    {3528,"The God Hakkar",53,5,{"Yeh'kinya","Tanaris",67.0,22.4},{"Yeh'kinya","Tanaris",67.0,22.4},nil,"Bring the Filled Egg of Hakkar to Yeh'kinya in Tanaris.",{rl=40,pq=4787,pz="The Ancient Egg (The Hinterlands)",si=10465,oc=1}},
+    {1446,"Jammal'an the Prophet",53,6,{"Atal'ai Exile","The Hinterlands",33.8,75.2},{"Atal'ai Exile","The Hinterlands",33.8,75.2},nil,"The Atal'ai Exile in The Hinterlands wants the Head of Jammal'an.",{rl=38,tg="ELITE",oc=1}},
     {8733,"Eranikus, Tyrant of the Dream",60,7,{"Malfurion Stormrage",nil,0,0},{"Forest Wisp","Teldrassil",37.5,47.9},nil,"Travel to the continent of Teldrassil and find Malfurion's agent somewhere outside the walls of Darnassus.",{rl=60,pq=8555,pz="The Charge of the Dragonflights (Tanaris)",tg="RAID"}},
   },
 })
@@ -226,22 +226,22 @@ SLG:RegisterCompletionistZone({
   minLevel = 52, maxLevel = 59,
   quests = {
     {4201,"The Love Potion",54,1,{"Mistress Nagmara",nil,0,0},{"Mistress Nagmara",nil,0,0},{{"Azshara",47.3,73.8},{"Azshara",47.5,81.7},{"Azshara",56.5,83.1},{"Azshara",75.7,16.2}},"Bring 4 Gromsblood, 10 Giant Silver Veins and Nagmara's Filled Vial to Mistress Nagmara in Blackrock Depths.",{rl=50,tg="ELITE",si=11412,oc=3}},
-    {4083,"The Spectral Chalice",55,1,{"Spectral Chalice",nil,0,0,"obj"},{"Spectral Chalice",nil,0,0,"obj"},{{"Feralas",76.8,62.9}},nil,{rl=49,oc=3,sk={"Mining",230}}},
+    {4083,"The Spectral Chalice",55,1,{"Spectral Chalice",nil,0,0,"obj"},{"Spectral Chalice",nil,0,0,"obj"},{{"Feralas",76.8,62.9}},nil,{rl=40,oc=3,sk={"Mining",230}}},
     {3801,"Dark Iron Legacy",52,2,{"Franclorn Forgewright","Burning Steppes",29.0,28.9},{"Franclorn Forgewright","Burning Steppes",29.0,28.9},nil,"Speak with Franclorn Forgewright if you are interested in obtaining a key to the city major.",{rl=48}},
     {3802,"Dark Iron Legacy",52,3,{"Franclorn Forgewright","Burning Steppes",29.0,28.9},{"Monument of Franclorn Forgewright",nil,0,0,"obj"},nil,"Slay Fineous Darkvire and recover the great hammer, Ironfel. Take Ironfel to the Shrine of Thaurissan and place it on the statu...",{rl=48,tg="ELITE",oc=1}},
     {4324,"Yuka Screwspigot",53,4,{"Yorba Screwspigot","Tanaris",67.0,24.0},{"Yuka Screwspigot","Burning Steppes",66.1,21.9},nil,"Speak with Yuka Screwspigot in the Burning Steppes.",{rl=48,ex={4136}}},
     {4136,"Ribbly Screwspigot",53,5,{"Yuka Screwspigot","Burning Steppes",66.1,21.9},{"Yuka Screwspigot","Burning Steppes",66.1,21.9},nil,"Bring Ribbly's Head to Yuka Screwspigot in the Burning Steppes.",{rl=48,tg="ELITE",oc=1}},
     {4123,"The Heart of the Mountain",55,5,{"Maxwort Uberglint","Burning Steppes",65.2,23.9},{"Maxwort Uberglint","Burning Steppes",65.2,23.9},nil,"Bring the Heart of the Mountain to Maxwort Uberglint in the Burning Steppes.",{rl=50,oc=1}},
-    {97197,"Fragment of the Firelands",55,6,{"Alaana Stormwalker","Mulgore",33.4,22.6},{"Alaana Stormwalker","Mulgore",33.4,22.6},nil,"Recover a Fragment of the Firelands from Blackrock Depths for Alaana Stormwalker in Mulgore.",{rl=49,rm=8589934770,tg="ELITE",oc=1}},
+    {97197,"Fragment of the Firelands",55,6,{"Alaana Stormwalker","Mulgore",33.4,22.6},{"Alaana Stormwalker","Mulgore",33.4,22.6},nil,"Recover a Fragment of the Firelands from Blackrock Depths for Alaana Stormwalker in Mulgore.",{rl=46,rm=8589934770,tg="ELITE",oc=1}},
     {7201,"The Last Element",54,7,{"Shadowmage Vivian Lagrave","Badlands",2.9,47.8},{"Shadowmage Vivian Lagrave","Badlands",2.9,47.8},nil,"Travel to Blackrock Depths and recover 10 Essence of the Elements. Your first inclination is to search the golems and golem mak...",{rl=48,rm=8589934770,pq=3906,pz="Disharmony of Flame (Blackrock Mountain)",tg="ELITE",oc=1}},
     {4134,"Lost Thunderbrew Recipe",55,7,{"Shadowmage Vivian Lagrave","Badlands",2.9,47.8},{"Shadowmage Vivian Lagrave","Badlands",2.9,47.8},nil,"Bring the Lost Thunderbrew Recipe to Vivian Lagrave in Kargath.",{rl=50,rm=8589934770,tg="ELITE",oc=1}},
-    {3907,"Disharmony of Fire",56,7,{"Thunderheart","Badlands",3.3,48.3},{"Thunderheart","Badlands",3.3,48.3},nil,"Enter Blackrock Depths and track down Lord Incendius. Slay him and return any source of information you may find to Thunderheart.",{rl=50,rm=8589934770,pq=3906,pz="Disharmony of Flame (Blackrock Mountain)",tg="ELITE",oc=2}},
+    {3907,"Disharmony of Fire",56,7,{"Thunderheart","Badlands",3.3,48.3},{"Thunderheart","Badlands",3.3,48.3},nil,"Enter Blackrock Depths and track down Lord Incendius. Slay him and return any source of information you may find to Thunderheart.",{rl=48,rm=8589934770,pq=3906,pz="Disharmony of Flame (Blackrock Mountain)",tg="ELITE",oc=2}},
     {4081,"KILL ON SIGHT: Dark Iron Dwarves",52,7,{"WANTED","Badlands",3.7,47.4,"obj"},{"Warlord Goretooth","Badlands",5.8,47.5},nil,"Venture to Blackrock Depths and destroy the vile aggressors!; Warlord Goretooth wants you to kill 15 Anvilrage Guardsmen, 10 An...",{rl=48,rm=8589934770,tg="ELITE",oc=3}},
     {3981,"Commander Gor'shak",52,7,{"Galamav the Marksman","Badlands",6.0,47.7},{"Commander Gor'shak",nil,0,0},nil,"Find Commander Gor'shak in Blackrock Depths.; You recall that the crudely drawn picture of the orc included bars drawn over the...",{rl=48,rm=8589934770,pq=3906,pz="Disharmony of Flame (Blackrock Mountain)"}},
     {3982,"What Is Going On?",54,8,{"Commander Gor'shak",nil,0,0},{"Commander Gor'shak",nil,0,0},nil,"Defend Gor'shak.",{rl=48,rm=8589934770,tg="ELITE",oc=1}},
     {4001,"What Is Going On?",54,9,{"Commander Gor'shak",nil,0,0},{"Thrall","Orgrimmar",31.7,37.8},nil,"Speak with Kharan Mighthammer and gather information about Princess Moira Bronzebeard's kidnapping. Take that information to Th...",{rl=48,rm=8589934770,tg="ELITE",oc=1}},
     {4002,"The Eastern Kingdom",54,10,{"Thrall","Orgrimmar",31.7,37.8},{"Thrall","Orgrimmar",31.7,37.8},nil,"Speak with Thrall if you are prepared to take on the mission he has planned.",{rl=48,rm=8589934770}},
-    {4003,"The Royal Rescue",59,11,{"Thrall","Orgrimmar",31.7,37.8},{"Princess Moira Bronzebeard",nil,0,0},nil,"Slay Emperor Dagran Thaurissan and free Princess Moira Bronzebeard from his evil spell.",{rl=53,rm=8589934770,tg="ELITE",oc=1}},
+    {4003,"The Royal Rescue",59,11,{"Thrall","Orgrimmar",31.7,37.8},{"Princess Moira Bronzebeard",nil,0,0},nil,"Slay Emperor Dagran Thaurissan and free Princess Moira Bronzebeard from his evil spell.",{rl=48,rm=8589934770,tg="ELITE",oc=1}},
     {4133,"Vivian Lagrave",55,12,{"Apothecary Zinge","Undercity",50.1,68.0},{"Shadowmage Vivian Lagrave","Badlands",2.9,47.8},nil,"Speak with Shadowmaster Vivian Lagrave in Kargath.",{rl=50,rm=8589934770,ex={4134}}},
     {4082,"KILL ON SIGHT: High Ranking Dark Iron Officials",54,13,{"KILL ON SIGHT","Badlands",3.9,46.7,"obj"},{"Warlord Goretooth","Badlands",5.8,47.5},nil,"Venture to Blackrock Depths and destroy the vile aggressors!; Warlord Goretooth wants you to kill 10 Anvilrage Medics, 10 Anvil...",{rl=50,rm=8589934770,tg="ELITE",oc=3}},
     {4122,"Grark Lorkrub",58,14,{"Lexlort","Badlands",5.9,47.6},{"Grark Lorkrub","Burning Steppes",40.2,34.2},nil,"Travel to the Burning Steppes and find Grark Lorkrub. You recall Lexlort mentioning that he was last seen in a massive Blackroc...",{rl=52,rm=8589934770,si=11286}},
@@ -249,7 +249,7 @@ SLG:RegisterCompletionistZone({
     {4132,"Operation: Death to Angerforge",58,16,{"Warlord Goretooth","Badlands",5.8,47.5},{"Warlord Goretooth","Badlands",5.8,47.5},nil,"Travel to Blackrock Depths and slay General Angerforge! Return to Warlord Goretooth when the task is complete.",{rl=52,rm=8589934770,tg="ELITE",oc=1}},
     {4063,"The Rise of the Machines",58,17,{"Lotwil Veriatus","Badlands",25.9,44.9},{"Lotwil Veriatus","Badlands",25.9,44.9},nil,"Find and slay Golem Lord Argelmach. Return his head to Lotwil. You will also need to collect 10 Intact Elemental Cores from the...",{rl=52,rm=8589934770,pq=4062,pz="The Rise of the Machines (Badlands)",tg="ELITE",oc=2}},
     {7604,"A Binding Contract",60,18,{"Thorium Brotherhood Contract",nil,0,0,"item"},{"Lokhtos Darkbargainer",nil,0,0},nil,"Turn the Thorium Brotherhood Contract in to Lokhtos Darkbargainer if you would like to receive the plans for Sulfuron.",{rl=60,tg="ELITE/ITEM DROP",si=18628,oc=1}},
-    {4004,"The Princess Saved?",60,18,{"Princess Moira Bronzebeard",nil,0,0},{"Thrall","Orgrimmar",31.7,37.8},nil,"Return to Thrall!",{rl=54,rm=8589934770}},
+    {4004,"The Princess Saved?",60,18,{"Princess Moira Bronzebeard",nil,0,0},{"Thrall","Orgrimmar",31.7,37.8},nil,"Return to Thrall!",{rl=48,rm=8589934770}},
     {9015,"The Challenge",60,18,{"Falrin Treeshaper",nil,0,0},{"Anthion Harmon","Eastern Plaguelands",26.1,11.3},nil,"Travel to the Ring of the Law in Blackrock Depths and place the Banner of Provocation in its center as you are sentenced by Hig...",{rl=58,pq=8950,pz="The Instigator's Enchantment (Dire Maul)",tg="ELITE",si=21986,oc=2}},
     {4024,"A Taste of Flame",58,19,{"Cyrus Therepentous","Burning Steppes",95.1,31.6},{"Cyrus Therepentous","Burning Steppes",95.1,31.6},nil,"Travel to Blackrock Depths and slay Bael'Gar.; You only know that the giant resides inside Blackrock Depths. Remember to use th...",{rl=52,pq=4022,pz="A Taste of Flame (Burning Steppes)",tg="ELITE",si=11231,oc=1}},
   },
@@ -275,7 +275,7 @@ SLG:RegisterCompletionistZone({
     {4862,"En-Ay-Es-Tee-Why",59,3,{"Kibler","Burning Steppes",65.9,21.9},{"Kibler","Burning Steppes",65.9,21.9},nil,"Travel to Blackrock Spire and collect 15 Spire Spider Eggs for Kibler.; By the sound of it, these eggs could be found near spid...",{rl=55,oc=1}},
     {4735,"Egg Collection",60,4,{"Tinkee Steamboil","Burning Steppes",65.2,24.0},{"Tinkee Steamboil","Burning Steppes",65.2,24.0},nil,"Bring 8 Collected Dragon Eggs and the Collectronic Module to Tinkee Steamboil at Flame Crest in the Burning Steppes.",{rl=57,tg="RAID",si=12287,oc=1}},
     {4743,"Seal of Ascension",60,5,{"Scarshield Infiltrator",nil,0,0},{"Scarshield Infiltrator",nil,0,0},{{"Dustwallow Marsh",56.4,87.8}},"Travel to the Wyrmbog in Dustwallow Marsh. Find the ancient drake, Emberstrife and beat him without mercy until his will is bro...",{rl=57,si=12339,oc=1}},
-    {4788,"The Final Tablets",58,6,{"Prospector Ironboot","Tanaris",66.9,24.0},{"Prospector Ironboot","Tanaris",66.9,24.0},nil,"Bring the Fifth and Sixth Mosh'aru Tablets to Prospector Ironboot in Tanaris.",{rl=52,pq=5065,pz="The Lost Tablets of Mosh'aru (Eastern Plaguelands)",oc=2}},
+    {4788,"The Final Tablets",58,6,{"Prospector Ironboot","Tanaris",66.9,24.0},{"Prospector Ironboot","Tanaris",66.9,24.0},nil,"Bring the Fifth and Sixth Mosh'aru Tablets to Prospector Ironboot in Tanaris.",{rl=40,pq=5065,pz="The Lost Tablets of Mosh'aru (Eastern Plaguelands)",oc=2}},
     {6602,"Blood of the Black Dragon Champion",60,7,{"Rexxar","Desolace",54.0,2.0},{"Rexxar","Desolace",54.0,2.0},nil,"Travel to Blackrock Spire and slay General Drakkisath. Gather his blood and return it to Rexxar.",{rl=55,rm=8589934770,pq=6601,pz="Ascension... (Dustwallow Marsh)",tg="RAID",oc=1}},
     {4974,"For The Horde!",60,8,{"Thrall","Orgrimmar",31.7,37.8},{"Thrall","Orgrimmar",31.7,37.8},nil,"Travel to Blackrock Spire and slay Warchief Rend Blackhand. Take his head and return to Orgrimmar.",{rl=55,rm=8589934770,pq=4941,pz="Eitrigg's Wisdom (Orgrimmar)",tg="RAID",oc=1}},
     {4768,"The Darkstone Tablet",60,9,{"Shadowmage Vivian Lagrave","Badlands",2.9,47.8},{"Shadowmage Vivian Lagrave","Badlands",2.9,47.8},nil,"Bring the Darkstone Tablet to Shadow Mage Vivian Lagrave in Kargath.",{rl=57,rm=8589934770,tg="RAID",oc=1}},
@@ -328,7 +328,7 @@ SLG:RegisterCompletionistZone({
     {5466,"The Lich, Ras Frostwhisper",60,4,{"Magistrate Marduke","Western Plaguelands",70.6,74.1},{"Magistrate Marduke","Western Plaguelands",70.6,74.1},nil,"Find Ras Frostwhisper in the Scholomance. When you have found him, use the Soulbound Keepsake on his undead visage. Should you ...",{rl=57,pq=5465,pz="Soulbound Keepsake (Western Plaguelands)",tg="ELITE",si=13752,oc=1}},
     {5515,"Krastinov's Bag of Horrors",60,5,{"Eva Sarkhoff","Western Plaguelands",70.2,73.7},{"Eva Sarkhoff","Western Plaguelands",70.2,73.7},nil,"Locate Jandice Barov in the Scholomance and destroy her. From her corpse recover Krastinov's Bag of Horrors. Return the bag to ...",{rl=55,tg="ELITE",oc=1}},
     {5384,"Kirtonos the Herald",60,6,{"Eva Sarkhoff","Western Plaguelands",70.2,73.7},{"Eva Sarkhoff","Western Plaguelands",70.2,73.7},nil,"Return to the Scholomance with the Blood of Innocents. Find the porch and place the Blood of Innocents in the brazier. Kirtonos...",{rl=55,tg="ELITE",si=13523,oc=1}},
-    {5341,"Barov Family Fortune",60,7,{"Alexi Barov","Tirisfal Glades",83.1,71.6},{"Alexi Barov","Tirisfal Glades",83.1,71.6},nil,"Venture to the Scholomance and recover the Barov family fortune. Four deeds make up this fortune: The Deed to Caer Darrow; The ...",{rl=54,rm=8589934770,oc=4}},
+    {5341,"Barov Family Fortune",60,7,{"Alexi Barov","Tirisfal Glades",83.1,71.6},{"Alexi Barov","Tirisfal Glades",83.1,71.6},nil,"Venture to the Scholomance and recover the Barov family fortune. Four deeds make up this fortune: The Deed to Caer Darrow; The ...",{rl=52,rm=8589934770,oc=4}},
   },
 })
 
@@ -351,7 +351,7 @@ SLG:RegisterCompletionistZone({
     {6163,"Ramstein",60,5,{"Nathanos Blightcaller","Eastern Plaguelands",22.2,63.5},{"Nathanos Blightcaller","Eastern Plaguelands",22.2,63.5},nil,"Travel to Stratholme and slay Ramstein the Gorger. Take his head as a souvenir for Nathanos.",{rl=56,rm=8589934770,pq=6135,pz="Duskwing, Oh How I Hate Thee... (Eastern Plaguelands)",tg="ELITE",oc=1}},
     {5282,"The Restless Souls",60,6,{"Egan","Eastern Plaguelands",11.4,26.6},{"Egan","Eastern Plaguelands",11.4,26.6},nil,"Use Egan's Blaster on the ghostly and spectral citizens of Stratholme. When the restless souls break free from their ghostly sh...",{rl=55,pq=5281,pz="The Restless Souls (Eastern Plaguelands)",si=13289,oc=1}},
     {8945,"Dead Man's Plea",60,7,{"Anthion Harmon","Eastern Plaguelands",26.1,11.3},{"Ysida Harmon",nil,0,0},nil,"Go into Stratholme and rescue Ysida Harmon from Baron Rivendare.",{rl=58,pq=8929,pz="In Search of Anthion (Eastern Plaguelands)",oc=1}},
-    {5848,"Of Love and Family",60,8,{"Artist Renfray","Western Plaguelands",65.8,75.4},{"Tirion Fordring","Eastern Plaguelands",5.2,35.6},nil,"Travel to Stratholme, in the northern part of the Plaguelands. It is in the Scarlet Bastion that you will find the painting 'Of...",{rl=54,pq=5846,pz="Of Love and Family (Eastern Plaguelands)",oc=1}},
+    {5848,"Of Love and Family",60,8,{"Artist Renfray","Western Plaguelands",65.8,75.4},{"Tirion Fordring","Eastern Plaguelands",5.2,35.6},nil,"Travel to Stratholme, in the northern part of the Plaguelands. It is in the Scarlet Bastion that you will find the painting 'Of...",{rl=52,pq=5846,pz="Of Love and Family (Eastern Plaguelands)",oc=1}},
   },
 })
 
@@ -384,7 +384,7 @@ SLG:RegisterCompletionistZone({
     {8183,"The Heart of Hakkar",60,1,{"Heart of Hakkar",nil,0,0,"item"},{"Molthor","Stranglethorn Vale",15.0,15.1},nil,"Bring the Heart of Hakkar to Molthor on Yojamba Isle.",{rl=58,tg="ITEM DROP",si=19802}},
     {8201,"A Collection of Heads",60,2,{"Exzhal","Stranglethorn Vale",15.3,15.5},{"Exzhal","Stranglethorn Vale",15.3,15.5},nil,"String 5 Channeler's Heads, then return the Collection of Troll Heads to Exzhal on Yojamba Isle.",{rl=58,tg="RAID",si=19883,oc=1}},
     {8240,"A Bijou for Zanza",60,2,{"Vinchaxa","Stranglethorn Vale",14.5,15.8},{"Vinchaxa","Stranglethorn Vale",14.5,15.8},nil,"Destroy any one of the Hakkari Bijous found in Zul'Gurub at the Altar of Zanza on Yojamba Isle. When done, speak with Vinchaxa ...",{rl=58}},
-    {8181,"Confront Yeh'kinya",58,3,{"Prospector Ironboot","Tanaris",66.9,24.0},{"Yeh'kinya","Tanaris",67.0,22.4},nil,"Speak with Yeh'kinya.",{rl=52,pq=4788,pz="The Final Tablets (Blackrock Spire)"}},
+    {8181,"Confront Yeh'kinya",58,3,{"Prospector Ironboot","Tanaris",66.9,24.0},{"Yeh'kinya","Tanaris",67.0,22.4},nil,"Speak with Yeh'kinya.",{rl=40,pq=4788,pz="The Final Tablets (Blackrock Spire)"}},
   },
 })
 
@@ -449,10 +449,10 @@ SLG:RegisterCompletionistZone({
   subgroup = "Forever Dungeons", category = "dungeon", zone = "City of Dalaran",
   minLevel = 33, maxLevel = 33,
   quests = {
-    {96987,"Opportunistic Education",33,1,{"Rexxie Copperclutch",nil,0,0},{"Rexxie Copperclutch",nil,0,0},nil,"Collect the Founding of Dalaran from the City of Dalaran for Rexxie Copperclutch near the sewer entrance.",{rl=27,rm=8589934770,oc=1}},
-    {96984,"Heart of Disruption",33,2,{"Image of Archmage Modera","Silverpine Forest",68.6,45.1},{"Magus Wordeen Voidglare","Hillsbrad Foothills",61.6,20.9},nil,"Collect the Arcane Mote in the City of Dalaran for Magus Wordeen Voidglare in Tarren Mill.",{rl=27,rm=8589934770,ex={92458},pq=92434,pz="Blood in the Streets (Alterac Mountains)",tg="ELITE",si=277507,oc=1}},
-    {96986,"The Grave Knight",33,3,{"Melisara","Hillsbrad Foothills",62.6,20.6},{"Melisara","Hillsbrad Foothills",62.6,20.6},nil,"Defeat Atrexis the Grave Knight in the City of Dalaran for Melisara in Tarren Mill.",{rl=27,rm=8589934770,tg="ELITE",oc=1}},
-    {96988,"Source of Power",33,4,{"Doctor Martin Felben","Undercity",46.6,74.1},{"Doctor Martin Felben","Undercity",46.6,74.1},nil,"Collect 6 Cracked Sentry Cores in the City of Dalaran for Doctor Martin Felben in Undercity.",{rl=27,rm=8589934770,tg="ELITE",oc=1}},
+    {96987,"Opportunistic Education",33,1,{"Rexxie Copperclutch",nil,0,0},{"Rexxie Copperclutch",nil,0,0},nil,"Collect the Founding of Dalaran from the City of Dalaran for Rexxie Copperclutch near the sewer entrance.",{rl=24,rm=8589934770,oc=1}},
+    {96984,"Heart of Disruption",33,2,{"Image of Archmage Modera","Silverpine Forest",68.6,45.1},{"Magus Wordeen Voidglare","Hillsbrad Foothills",61.6,20.9},nil,"Collect the Arcane Mote in the City of Dalaran for Magus Wordeen Voidglare in Tarren Mill.",{rl=24,rm=8589934770,ex={92458},pq=92434,pz="Blood in the Streets (Alterac Mountains)",tg="ELITE",si=277507,oc=1}},
+    {96986,"The Grave Knight",33,3,{"Melisara","Hillsbrad Foothills",62.6,20.6},{"Melisara","Hillsbrad Foothills",62.6,20.6},nil,"Defeat Atrexis the Grave Knight in the City of Dalaran for Melisara in Tarren Mill.",{rl=24,rm=8589934770,tg="ELITE",oc=1}},
+    {96988,"Source of Power",33,4,{"Doctor Martin Felben","Undercity",46.6,74.1},{"Doctor Martin Felben","Undercity",46.6,74.1},nil,"Collect 6 Cracked Sentry Cores in the City of Dalaran for Doctor Martin Felben in Undercity.",{rl=24,rm=8589934770,tg="ELITE",oc=1}},
   },
 })
 
@@ -467,9 +467,9 @@ SLG:RegisterCompletionistZone({
     {97289,"Unending Torment",21,2,{"Master Apothecary Faranell","Undercity",48.8,69.3},{"Unfinished Abomination","Undercity",45.9,61.7},nil,"Bring the Head of the Baron to the body of Othmar in the Undercity.",{rl=15,rm=8589934770,si=268518}},
     {97291,"Unending Torment",21,2,{"Master Apothecary Faranell","Undercity",48.8,69.3},{"Master Apothecary Faranell","Undercity",48.8,69.3},{{"Undercity",65.2,49.8},{"Undercity",54.0,49.3}},"Collect a Toxic Skullcap from Tawny Grisette in the Trade Quarter, Blisterweed near the Herbalism Trainer, and Essence of Agony...",{rl=15,rm=8589934770,pq=97290,pz="Unending Torment (Undercity)",oc=3}},
     {97292,"Unending Torment",21,3,{"Master Apothecary Faranell","Undercity",48.8,69.3},{"Master Apothecary Faranell","Undercity",48.8,69.3},{{"Undercity",46.0,61.9}},"Inject the Hissing Serum into the system above Othmar's body for Master Apothecary Faranell.",{rl=15,rm=8589934770,si=281327,oc=1}},
-    {92421,"Light's Justice",22,4,{"Morbin Lightbane","Undercity",58.1,89.5},{"Morbin Lightbane","Undercity",58.1,89.5},nil,"Collect 25 Intact Limbs within The Ruins of Lordaeron for Morbin Lightbane in the Undercity.",{rl=16,rm=8589934770,tg="ELITE",oc=1}},
-    {92422,"The Wrath of Rath'mael",22,5,{"Deathguard Kristof","Tirisfal Glades",65.2,60.2},{"Deathguard Kristof","Tirisfal Glades",65.2,60.2},nil,"Kill Rath'mael in the Ruins of Lordaeron for Deathguard Kristof in Brill.",{rl=16,rm=8589934770,pq=99156,pz="Rear Guard Patrol (Tirisfal Glades)",tg="ELITE",oc=1}},
-    {92401,"A Frightened Request",22,6,{"Tabitha Heartweaver","Silverpine Forest",44.5,43.0},{"Tabitha Heartweaver","Silverpine Forest",44.5,43.0},nil,"Investigate the disappearance of Edward Heartweaver in the Ruins of Lordaeron.",{rl=16,rm=8589934770,oc=1}},
+    {92421,"Light's Justice",22,4,{"Morbin Lightbane","Undercity",58.1,89.5},{"Morbin Lightbane","Undercity",58.1,89.5},nil,"Collect 25 Intact Limbs within The Ruins of Lordaeron for Morbin Lightbane in the Undercity.",{rl=15,rm=8589934770,tg="ELITE",oc=1}},
+    {92422,"The Wrath of Rath'mael",22,5,{"Deathguard Kristof","Tirisfal Glades",65.2,60.2},{"Deathguard Kristof","Tirisfal Glades",65.2,60.2},nil,"Kill Rath'mael in the Ruins of Lordaeron for Deathguard Kristof in Brill.",{rl=15,rm=8589934770,pq=99156,pz="Rear Guard Patrol (Tirisfal Glades)",tg="ELITE",oc=1}},
+    {92401,"A Frightened Request",22,6,{"Tabitha Heartweaver","Silverpine Forest",44.5,43.0},{"Tabitha Heartweaver","Silverpine Forest",44.5,43.0},nil,"Investigate the disappearance of Edward Heartweaver in the Ruins of Lordaeron.",{rl=15,rm=8589934770,oc=1}},
   },
 })
 
@@ -478,11 +478,11 @@ SLG:RegisterCompletionistZone({
   subgroup = "Forever Dungeons", category = "dungeon", zone = "Excavation Site: Wetlands",
   minLevel = 31, maxLevel = 31,
   quests = {
-    {95664,"Elder Knowledge",31,1,{"Titan Relic",nil,0,0,"item"},{"Bashana Runetotem","Thunder Bluff",71.1,34.2},nil,"Take the Titan Relic to the Elder Rise in Thunder Bluff and look for someone who can tell you more about it.",{rl=25,rm=8589934770,tg="ELITE/ITEM DROP",oc=1}},
-    {98823,"Earthen Echo",31,2,{"Bashana Runetotem","Thunder Bluff",71.1,34.2},{"Muln Earthfury","Mulgore",33.4,22.6},nil,"Bring the Titan Relic to Muln Earthfury at the Skywatcher Plateau in northwest Mulgore.",{rl=25,rm=8589934770,si=287958}},
-    {95697,"Changing Tastes",31,3,{"Borstan","Orgrimmar",57.2,53.3},{"Borstan","Orgrimmar",57.2,53.3},nil,"Enter the Excavation Sites in the Wetlands and bring back Thicket Raptor Meat.",{rl=25,rm=8589934770,tg="ELITE",oc=1}},
-    {95663,"Dragonmaw Rumors",31,4,{"Zaruk","Arathi Highlands",74.5,35.6},{"Deathstalker Agent","Wetlands",51.5,59.3},nil,"Travel to the Wetlands and meet the Deathstalker Agent in the hills above the Dragonmaw camp.",{rl=25,rm=8589934770}},
-    {95682,"Open the Maw",31,5,{"Deathstalker Agent","Wetlands",51.5,59.3},{"Deathstalker Agent","Wetlands",51.5,59.3},nil,"Slay the Dragonmaw forces within the Excavation Site and return to the Deathstalker Agent outside with anything you recover.",{rl=25,rm=8589934770,tg="ELITE",oc=3}},
+    {95664,"Elder Knowledge",31,1,{"Titan Relic",nil,0,0,"item"},{"Bashana Runetotem","Thunder Bluff",71.1,34.2},nil,"Take the Titan Relic to the Elder Rise in Thunder Bluff and look for someone who can tell you more about it.",{rl=24,rm=8589934770,tg="ELITE/ITEM DROP",oc=1}},
+    {98823,"Earthen Echo",31,2,{"Bashana Runetotem","Thunder Bluff",71.1,34.2},{"Muln Earthfury","Mulgore",33.4,22.6},nil,"Bring the Titan Relic to Muln Earthfury at the Skywatcher Plateau in northwest Mulgore.",{rl=24,rm=8589934770,si=287958}},
+    {95697,"Changing Tastes",31,3,{"Borstan","Orgrimmar",57.2,53.3},{"Borstan","Orgrimmar",57.2,53.3},nil,"Enter the Excavation Sites in the Wetlands and bring back Thicket Raptor Meat.",{rl=24,rm=8589934770,tg="ELITE",oc=1}},
+    {95663,"Dragonmaw Rumors",31,4,{"Zaruk","Arathi Highlands",74.5,35.6},{"Deathstalker Agent","Wetlands",51.5,59.3},nil,"Travel to the Wetlands and meet the Deathstalker Agent in the hills above the Dragonmaw camp.",{rl=24,rm=8589934770}},
+    {95682,"Open the Maw",31,5,{"Deathstalker Agent","Wetlands",51.5,59.3},{"Deathstalker Agent","Wetlands",51.5,59.3},nil,"Slay the Dragonmaw forces within the Excavation Site and return to the Deathstalker Agent outside with anything you recover.",{rl=24,rm=8589934770,tg="ELITE",oc=3}},
   },
 })
 
@@ -500,11 +500,11 @@ SLG:RegisterCompletionistZone({
   subgroup = "Forever Dungeons", category = "dungeon", zone = "The Drowned City",
   minLevel = 38, maxLevel = 40,
   quests = {
-    {95775,"The Drowned City",40,1,{"Kin'weelay","Stranglethorn Vale",32.3,27.7},{"Kin'weelay","Stranglethorn Vale",32.3,27.7},nil,"Use the hide and charcoal to create rubbings of the tablets found in the Drowned City.",{rl=34,rm=8589934770,pq=95770,pz="Locating the Lost City (Stranglethorn Vale)",oc=4}},
-    {95776,"The Only Good Brinescale...",38,1,{"Commander Aggro'gosh","Stranglethorn Vale",32.2,28.9},{"Commander Aggro'gosh","Stranglethorn Vale",32.2,28.9},nil,"Slay Var'Taka in the Drowned City.",{rl=32,rm=8589934770,pq=95770,pz="Locating the Lost City (Stranglethorn Vale)",tg="ELITE",oc=1}},
+    {95775,"The Drowned City",40,1,{"Kin'weelay","Stranglethorn Vale",32.3,27.7},{"Kin'weelay","Stranglethorn Vale",32.3,27.7},nil,"Use the hide and charcoal to create rubbings of the tablets found in the Drowned City.",{rl=30,rm=8589934770,pq=95770,pz="Locating the Lost City (Stranglethorn Vale)",oc=4}},
+    {95776,"The Only Good Brinescale...",38,1,{"Commander Aggro'gosh","Stranglethorn Vale",32.2,28.9},{"Commander Aggro'gosh","Stranglethorn Vale",32.2,28.9},nil,"Slay Var'Taka in the Drowned City.",{rl=30,rm=8589934770,pq=95770,pz="Locating the Lost City (Stranglethorn Vale)",tg="ELITE",oc=1}},
     {95789,"Shady Saltseers",40,2,{"Krazek","Stranglethorn Vale",26.9,77.2},{"Krazek","Stranglethorn Vale",26.9,77.2},nil,"Collect 10 Voodoo Infused Artifacts from Saltseer pirates in the Drowned City.",{rl=34,tg="ELITE",oc=1}},
     {95791,"The Saltseer Captain",40,2,{"Krazek","Stranglethorn Vale",26.9,77.2},{"Krazek","Stranglethorn Vale",26.9,77.2},nil,"Slay 3 Saltseer Coroners and Captain Dreadrise in the Drowned City.",{rl=34,tg="ELITE",oc=2}},
-    {96774,"Ancient Gurubashi Idol",40,3,{"Mazu'kon","Mulgore",32.5,20.7},{"Mazu'kon","Mulgore",32.5,20.7},nil,"Recover an Ancient Gurubashi Idol from the Drowned City.",{rl=34,rm=8589934770,tg="ELITE",oc=1}},
+    {96774,"Ancient Gurubashi Idol",40,3,{"Mazu'kon","Mulgore",32.5,20.7},{"Mazu'kon","Mulgore",32.5,20.7},nil,"Recover an Ancient Gurubashi Idol from the Drowned City.",{rl=30,rm=8589934770,tg="ELITE",oc=1}},
   },
 })
 
@@ -513,14 +513,14 @@ SLG:RegisterCompletionistZone({
   subgroup = "Forever Dungeons", category = "dungeon", zone = "Blackmaw Hold",
   minLevel = 55, maxLevel = 60,
   quests = {
-    {92070,"A Lost Memento",55,1,{"Feathered Charm Necklace","Azshara",35.1,24.1,"item"},{"Unele","Azshara",43.2,18.1},{{"Azshara",35.9,26.7},{"Azshara",39.2,34.0}},"Find the owner of the Feathered Charm Necklace.",{rl=49,tg="ELITE/ITEM DROP",oc=1}},
-    {92066,"The Twin Bears",55,1,{"Lorekeeper Nok","Azshara",41.3,20.1},{"Lorekeeper Nok","Azshara",41.3,20.1},nil,"Find the Totem of Ursoc and the Totem of Ursol inside Blackmaw Hold. Then, return them to Lorekeeper Nok at Ursolan.",{rl=49,oc=2}},
-    {92065,"Blackmaw Reclamation",60,1,{"Gatekeeper Rageroar","Azshara",42.3,20.1},{"Gatekeeper Rageroar","Azshara",42.3,20.1},nil,"Bring Varrox Bleakhoof's Head to Gatekeeper Rageroar at Ursolan.",{rl=54,tg="ELITE",oc=1}},
-    {92069,"Claws That Rend, Tusks that Gore",58,2,{"Ogtinc","Azshara",42.4,42.6},{"Ogtinc","Azshara",42.4,42.6},nil,"Bring the Claws of the Great Bear and the Tusks of the Unbroken to Ogtinc, in Azshara.",{rl=52,tg="ELITE",oc=2}},
+    {92070,"A Lost Memento",55,1,{"Feathered Charm Necklace","Azshara",35.1,24.1,"item"},{"Unele","Azshara",43.2,18.1},{{"Azshara",35.9,26.7},{"Azshara",39.2,34.0}},"Find the owner of the Feathered Charm Necklace.",{rl=47,tg="ELITE/ITEM DROP",oc=1}},
+    {92066,"The Twin Bears",55,1,{"Lorekeeper Nok","Azshara",41.3,20.1},{"Lorekeeper Nok","Azshara",41.3,20.1},nil,"Find the Totem of Ursoc and the Totem of Ursol inside Blackmaw Hold. Then, return them to Lorekeeper Nok at Ursolan.",{rl=47,oc=2}},
+    {92065,"Blackmaw Reclamation",60,1,{"Gatekeeper Rageroar","Azshara",42.3,20.1},{"Gatekeeper Rageroar","Azshara",42.3,20.1},nil,"Bring Varrox Bleakhoof's Head to Gatekeeper Rageroar at Ursolan.",{rl=47,tg="ELITE",oc=1}},
+    {92069,"Claws That Rend, Tusks that Gore",58,2,{"Ogtinc","Azshara",42.4,42.6},{"Ogtinc","Azshara",42.4,42.6},nil,"Bring the Claws of the Great Bear and the Tusks of the Unbroken to Ogtinc, in Azshara.",{rl=45,tg="ELITE",oc=2}},
     {97327,"Blackmaw Pouches",60,2,{"Ekkal","Azshara",42.0,38.9},{"Ekkal","Azshara",42.0,38.9},{{"Azshara",35.3,24.5}},"Enter Blackmaw Hold and recover 5 Blackmaw Pouches for Ekkal at the Ruins of Eldarath in Azshara.",{rl=55,tg="ELITE",oc=1}},
     {96246,"Blackmaw Pouches",60,3,{"Ekkal","Azshara",42.0,38.9},{"Ekkal","Azshara",42.0,38.9},{{"Azshara",35.3,24.5}},nil,{rl=55,tg="ELITE",oc=1}},
-    {92343,"Get to the Roots of It",55,4,{"Nara Wildmane","Thunder Bluff",75.7,31.6},{"Nara Wildmane","Thunder Bluff",75.7,31.6},nil,"Gather 10 Nordrassil Root Caps inside Blackmaw Hold for Nara Wildmane in Thunder Bluff.",{rl=49,rm=8589934770,pq=92345,pz="Beneath Nordrassil (Azshara)",oc=1}},
-    {97198,"Blackmaw Magic",59,5,{"Muln Earthfury","Mulgore",33.4,22.6},{"Muln Earthfury","Mulgore",33.4,22.6},nil,"Recover a Blackmaw Ritual Totem from Blackmaw Hold.",{rl=53,rm=8589934770,tg="ELITE",oc=1}},
+    {92343,"Get to the Roots of It",55,4,{"Nara Wildmane","Thunder Bluff",75.7,31.6},{"Nara Wildmane","Thunder Bluff",75.7,31.6},nil,"Gather 10 Nordrassil Root Caps inside Blackmaw Hold for Nara Wildmane in Thunder Bluff.",{rl=45,rm=8589934770,pq=92345,pz="Beneath Nordrassil (Azshara)",oc=1}},
+    {97198,"Blackmaw Magic",59,5,{"Muln Earthfury","Mulgore",33.4,22.6},{"Muln Earthfury","Mulgore",33.4,22.6},nil,"Recover a Blackmaw Ritual Totem from Blackmaw Hold.",{rl=52,rm=8589934770,tg="ELITE",oc=1}},
   },
 })
 

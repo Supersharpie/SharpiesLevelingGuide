@@ -608,9 +608,15 @@ function Options:BuildAutoPanel(p)
     y = self:AddToggle(p, y, "Auto-Pick Best Gear Judge Reward", "Use Sharpie's Gear Judge scoring to pick the top upgrade reward.",
         function() return SLG_DB.autoReward end,
         function(v) SLG_DB.autoReward = v end)
-    y = self:AddToggle(p, y, "Auto-Train Class Spells", "At the guide's class trainer steps, open the trainer and train every class spell you can afford, then move on to the next step.",
+    y = self:AddToggle(p, y, "Auto-Train Class Spells", "At the guide's class trainer steps, open the trainer and train your class spells, the most useful ones for your talents first, then move on to the next step.",
         function() return SLG_DB.autoTrain end,
         function(v) SLG_DB.autoTrain = v end)
+    y = self:AddToggle(p, y, "Save Gold for Riding", "From level 30 until you can ride, buy less important spells only if you keep 100 gold for riding. Your main spells are always bought. Paladins and Warlocks get riding from a quest, so this doesn't affect them.",
+        function() return SLG_DB.trainSaveRiding end,
+        function(v) SLG_DB.trainSaveRiding = v end)
+    y = self:AddToggle(p, y, "Also Train Situational Spells", "Also train spells you rarely need while leveling, like resistance auras. When this is off, the guide tells you in chat which ones it skipped.",
+        function() return SLG_DB.trainSituational end,
+        function(v) SLG_DB.trainSituational = v end)
     y = self:AddToggle(p, y, "Auto-Fly & Auto-Bind Hearthstone", "Automatically fly to the step's destination or bind at its Innkeeper.",
         function() return SLG_DB.autoFly end,
         function(v) SLG_DB.autoFly = v; SLG_DB.autoBind = v end)

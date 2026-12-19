@@ -423,13 +423,15 @@ function Engine:EvalActionRaw(act, stepIdx)
     elseif t == "collect" then
         local have = SLG.GetItemCount(act.itemId, act.includeBank and true or false) or 0
         local need = act.count or 1
-        local qDone = act.qid and SLG.IsQuestCompleted(act.qid)
+        -- startsQuest: the item is used up when its quest is accepted, so having the quest counts too
+        local qDone = act.qid and (SLG.IsQuestCompleted(act.qid) or (act.startsQuest and SLG:IsOnQuest(act.qid)))
         local skillPassed = false
         if act.untilSkill and act.prof then
             local cur = SLG:GetProfessionSkill(act.prof)
             if cur >= act.untilSkill then skillPassed = true end
         end
         local done = qDone or skillPassed or (have >= need)
+        if act.startsQuest and qDone then have = need end
         local label = string.format("%s (%d/%d)", act.text or ("Item " .. tostring(act.itemId)), math.min(have, need), need)
         return done, label
     elseif t == "skill" then
@@ -1463,6 +1465,12 @@ local BLIZZARD_SPELLS = { 10, 6141, 8427, 10185, 10186, 10187 }
 local COC_SPELLS = { 120, 8492, 10159, 10160, 10161 }
 local ICE_BARRIER_SPELLS = { 11426, 13031, 13032, 13033 }
 
+-- This character knows riding (not just a mount in the account's collection).
+function SLG:KnowsRiding()
+    local r = self.GetProfessionSkill and self:GetProfessionSkill("Riding")
+    return (r and r >= 75) or AnySpellKnown(RIDING_SPELLS)
+end
+
 HasMountOrRiding = function()
     if SLG.GetProfessionSkill then
         local r = SLG:GetProfessionSkill("Riding")
@@ -1487,16 +1495,17 @@ end
 
 -- Calibrated AoE Mage Mana & Health baselines by camp top mob level (mobMaxLvl).
 -- Covers a full Blizzard pull cycle: Frost Nova + Blink + 3-4 Blizzards + 2nd Nova / CoC / Ice Barrier.
+-- Health is what the camp's normal pull needs to be safe (3 mobs to L25, 4 to L32, 5 after).
 local function AoETargetsForLevel(campLvl, wantBlizz)
     if not wantBlizz or campLvl <= 20 then return 1050, 550
-    elseif campLvl <= 22 then return 1600, 700
-    elseif campLvl <= 25 then return 1750, 800
-    elseif campLvl <= 28 then return 2100, 950
-    elseif campLvl <= 32 then return 2450, 1150
-    elseif campLvl <= 35 then return 2750, 1300
-    elseif campLvl <= 38 then return 3150, 1500
-    elseif campLvl <= 42 then return 3550, 1700
-    elseif campLvl <= 46 then return 3900, 1900
+    elseif campLvl <= 22 then return 1600, 900
+    elseif campLvl <= 25 then return 1900, 1000
+    elseif campLvl <= 28 then return 2100, 1100
+    elseif campLvl <= 32 then return 2450, 1250
+    elseif campLvl <= 35 then return 2750, 1700
+    elseif campLvl <= 38 then return 3150, 1800
+    elseif campLvl <= 42 then return 3550, 1850
+    elseif campLvl <= 46 then return 3900, 2000
     elseif campLvl <= 51 then return 4300, 2150
     else return 4800, 2450 end
 end
@@ -1806,7 +1815,7 @@ function SLG:EvaluateAoEReadiness(step, guide)
         header = "AoE CHECK — TIGHT (small pulls)"
         detail = table.concat(issues, " · ")
         if lvlSev ~= "green" then
-            tip = string.format("Keep pulls to 3-4 mobs until L%d.", mobLo)
+            tip = string.format("Keep pulls to 2-3 mobs until L%d.", mobLo)
         elseif manaSev ~= "green" or gearSev ~= "green" then
             tip = hasSGJ
                 and "Walk back after Nova (skip Blink), craft Tailoring greens, or click to check Gear Judge."

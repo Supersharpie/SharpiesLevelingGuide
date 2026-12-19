@@ -33,6 +33,13 @@ function Comp:GetQuestReqLevel(q)
     return (ql > 4) and (ql - 4) or 1
 end
 
+-- First level at which IsQuestAvailableAtLevel lets this quest through
+function Comp:GetQuestUnlockLevel(q)
+    local req = self:GetQuestReqLevel(q)
+    if q[9] and q[9].al then return req end
+    return math.max(req, math.min(60, (q[3] or 1) - 5))
+end
+
 function Comp:IsQuestEligible(q)
     local meta = q[9]
     if not meta then return true end
@@ -86,6 +93,8 @@ function Comp:IsQuestAvailableAtLevel(q, pLvl)
     local req = self:GetQuestReqLevel(q)
     local ql = q[3] or 1
     if req > pLvl then return false end
+    -- al: level 60 on paper, but doable from its required level (holiday quests)
+    if q[9] and q[9].al then return true end
     if ql > pLvl + 5 then return false end
     return true
 end
@@ -307,7 +316,7 @@ function Comp:CompileZoneSteps(guide, overrideLevel)
     if #lockedQuests > 0 then
         local nextUnlock = 60
         for _, q in ipairs(lockedQuests) do
-            local r = self:GetQuestReqLevel(q)
+            local r = self:GetQuestUnlockLevel(q)
             if r < nextUnlock then nextUnlock = r end
         end
         introText = string.format(
@@ -508,11 +517,11 @@ function Comp:CompileZoneSteps(guide, overrideLevel)
 
     if #lockedQuests > 0 then
         table.sort(lockedQuests, function(a, b)
-            local ra, rb = self:GetQuestReqLevel(a), self:GetQuestReqLevel(b)
+            local ra, rb = self:GetQuestUnlockLevel(a), self:GetQuestUnlockLevel(b)
             if ra ~= rb then return ra < rb end
             return (a[3] or 0) < (b[3] or 0)
         end)
-        local nextLvl = self:GetQuestReqLevel(lockedQuests[1])
+        local nextLvl = self:GetQuestUnlockLevel(lockedQuests[1])
         local preview = {}
         for i = 1, math.min(3, #lockedQuests) do
             table.insert(preview, string.format("%s (L%d)", lockedQuests[i][2], lockedQuests[i][3] or 0))

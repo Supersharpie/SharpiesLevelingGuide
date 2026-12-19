@@ -2,7 +2,7 @@
 
 A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 
-**Version 1.5.2** · WoW Forever only · English
+**Version 1.5.3** · WoW Forever only · English
 
 ## What it does
 
@@ -15,7 +15,7 @@ A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 - **Walking routes** on the world map and the minimap. They follow roads and go around hills, water, buildings and trees, and they work through caves and multi-floor cities (Ironforge, Undercity), with the Undercity, Thunder Bluff and Great Lift lifts.
 - **Flights, boats, zeppelins, the tram and portals** when they beat walking. Only flight paths you know are used, and the guide picks your flight at the flight master.
 - **Map pins** for the current step's camps and the next steps.
-- **Auto accept, turn-in and training**. At the guide's class trainer stops it trains every class spell you can afford. Hold **Shift** to do it yourself.
+- **Auto accept, turn-in and training**. At the guide's class trainer stops it trains your class spells, the most useful ones for your talents first, and keeps 100 gold for riding from level 30. Rarely needed spells are skipped and named in chat. The AoE Mage routes train only the spells the route needs. Hold **Shift** to do it yourself.
 - **Quest Item Bar** for usable quest items, plus a **HUD opacity slider** and a **keybind to target the current step's NPC or mob** (in Options or ESC → Key Bindings → Sharpie's Leveling Guide).
 - **Works with Sharpie's Gear Judge**: it picks the quest reward that is your best upgrade, and a click on a quest in its Roadmap starts an upgrade run through that quest's chain.
 

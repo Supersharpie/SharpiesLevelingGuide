@@ -11,7 +11,7 @@ local AutoHelper = {}
 SLG.AutoHelper = AutoHelper
 
 -- A class trainer visit ("[Priest Trainer — L4-6 Northshire] Visit ..."): a note step for this class with the trainer
--- as its target. At one of these the auto-trainer buys every class spell the trainer has for you.
+-- as its target. At one of these the auto-trainer buys your class spells in the order TrainData.lua gives.
 local function IsTrainerStep(step)
     if not (step and step.target and step.classMask) then return false end
     if step.actions and #step.actions > 0 then return false end
@@ -243,6 +243,132 @@ local function BuildWantedSpells(trainSpells)
     return wanted
 end
 
+-- What to buy at a class trainer visit (lists: TrainData.lua)
+local KEY, NORMAL, LATER, SITUATIONAL = 1, 2, 3, 4
+local RIDING_COST = 100 * 10000
+
+-- 1, 2 or 3 for the talent tree with most points; nil with no talents, a tie or an unreadable tree.
+local function MainTree(talents)
+    if not (C_Traits and C_Traits.GetConfigInfo and C_Traits.GetTreeNodes and C_Traits.GetNodeInfo) then return nil end
+    local configID
+    local spec = C_SpecializationInfo
+    if spec and spec.GetActiveSpecGroup and spec.GetCombatConfigIDForSpecGroup then
+        local okG, grp = pcall(spec.GetActiveSpecGroup)
+        local okC, cid = false, nil
+        if okG and grp then okC, cid = pcall(spec.GetCombatConfigIDForSpecGroup, grp) end
+        if okC then configID = cid end
+    end
+    if not configID and C_ClassTalents and C_ClassTalents.GetActiveConfigID then
+        local okC, cid = pcall(C_ClassTalents.GetActiveConfigID)
+        if okC then configID = cid end
+    end
+    if not configID then return nil end
+    local okI, info = pcall(C_Traits.GetConfigInfo, configID)
+    local treeID = okI and info and info.treeIDs and info.treeIDs[1]
+    local okN, nodes = false, nil
+    if treeID then okN, nodes = pcall(C_Traits.GetTreeNodes, treeID) end
+    if not okN or type(nodes) ~= "table" then return nil end
+
+    local treeOf, points = {}, { 0, 0, 0 }
+    for t = 1, 3 do
+        for _, id in ipairs(talents[t]) do treeOf[id] = t end
+    end
+    for _, nodeID in ipairs(nodes) do
+        local ok, node = pcall(C_Traits.GetNodeInfo, configID, nodeID)
+        local rank = ok and type(node) == "table" and (tonumber(node.activeRank) or tonumber(node.ranksPurchased)) or 0
+        if rank > 0 then
+            local entryID = (node.activeEntry and node.activeEntry.entryID) or (node.entryIDs and node.entryIDs[1])
+            local okE, entry = false, nil
+            if entryID then okE, entry = pcall(C_Traits.GetEntryInfo, configID, entryID) end
+            local okD, def = false, nil
+            if okE and entry and entry.definitionID then okD, def = pcall(C_Traits.GetDefinitionInfo, entry.definitionID) end
+            local t = okD and def and treeOf[def.spellID]
+            if t then points[t] = points[t] + rank end
+        end
+    end
+    local best = 1
+    for t = 2, 3 do if points[t] > points[best] then best = t end end
+    for t = 1, 3 do
+        if t ~= best and points[t] == points[best] then return nil end
+    end
+    return best
+end
+
+-- Read once per trainer visit. Spells are found by ID, or by the client's own spell name and rank when the trainer
+-- gives no ID.
+local function BuildTrainPlan()
+    local _, class = UnitClass("player")
+    local data = SLG.TrainData and SLG.TrainData[class]
+    if not data then return nil end
+    local plan = { byId = {}, byName = {}, tree = MainTree(data.talents) }
+    for _, row in ipairs(data.spells) do
+        plan.byId[row[1]] = row
+        local name = SLG.GetSpellInfo and SLG.GetSpellInfo(row[1])
+        if name and name ~= "" then
+            name = string.lower(name)
+            plan.byName[name] = plan.byName[name] or {}
+            plan.byName[name][row[2]] = row
+        end
+    end
+    local level = UnitLevel and UnitLevel("player") or 1
+    plan.saveRiding = SLG_DB.trainSaveRiding and level >= 30 and class ~= "PALADIN" and class ~= "WARLOCK"
+        and not SLG:KnowsRiding()
+    return plan
+end
+
+-- The spell's group, and its score when it is one to buy first.
+local function SpellGroup(plan, spellId, name, subText)
+    if not plan then return NORMAL, 0 end
+    local row = spellId and plan.byId[spellId]
+    if not row then
+        local ranks = plan.byName[string.lower(name)]
+        row = ranks and (ranks[tonumber(string.match(subText or "", "%d+")) or 0] or ranks[0])
+    end
+    if not row then return NORMAL, 0 end
+    if row[6] == 1 then return SLG_DB.trainSituational and LATER or SITUATIONAL, 0 end
+    -- before you have talents: what it is worth to the tree that likes it most
+    local score = plan.tree and row[2 + plan.tree] or math.max(row[3], row[4], row[5])
+    if score > 0 then return KEY, score end
+    return score == 0 and NORMAL or LATER, 0
+end
+
+-- The next spell to buy at a class trainer visit: key spells (best score first), then normal ones, then the
+-- rest (cheapest first).
+-- Also returns the names left out on purpose: situational ones, and ones held back for riding.
+local function PickTrainerSpell(plan, num, money, asked)
+    local best, bestKey, bestGroup, bestScore, bestCost
+    local skipped, held, seen = {}, {}, {}
+    for i = 1, num do
+        local name, subText, category = ParseTrainerService(i)
+        if category == "available" and name then
+            local key = string.lower(name) .. "|" .. string.lower(subText or "")
+            local cost, isProf
+            if GetTrainerServiceCost then cost, isProf = GetTrainerServiceCost(i) end
+            if not asked[key] and isProf ~= true then
+                local known = type(cost) == "number"
+                cost = known and cost or 0
+                local group, score = SpellGroup(plan, GetTrainerServiceSpellID and GetTrainerServiceSpellID(i), name, subText)
+                local list
+                if group == SITUATIONAL then
+                    list = skipped
+                elseif cost <= money then
+                    if group == LATER and plan and plan.saveRiding and money - cost < RIDING_COST then
+                        list = held
+                    elseif not best or group < bestGroup or (group == bestGroup
+                        and (score > bestScore or (score == bestScore and cost < bestCost))) then
+                        best, bestKey, bestGroup, bestScore, bestCost = i, key, group, score, cost
+                    end
+                end
+                if list and not seen[name] then
+                    seen[name] = true
+                    list[#list + 1] = name
+                end
+            end
+        end
+    end
+    return best, bestKey, skipped, held
+end
+
 -- Paced exact-spell auto-trainer (1 purchase per 0.16s so server list refreshes cleanly)
 function AutoHelper:StepAutoTrain()
     if not self._trainOpen or not SLG_DB.autoTrain or (IsShiftKeyDown and IsShiftKeyDown()) then
@@ -277,17 +403,23 @@ function AutoHelper:StepAutoTrain()
     end
 
     local money = GetMoney and GetMoney() or math.huge
+    -- the last purchase may not have left the purse yet
+    if self._trainMoneyLeft and self._trainMoneyLeft < money then money = self._trainMoneyLeft end
     local asked = self._trainAsked or {}
     self._trainAsked = asked
 
-    local pickIdx, pickKey = nil, nil
-    for i = num, 1, -1 do
+    local pickIdx, pickKey, skipped, held = nil, nil, nil, nil
+    if trainAll then
+        self._trainPlan = self._trainPlan or BuildTrainPlan()
+        pickIdx, pickKey, skipped, held = PickTrainerSpell(self._trainPlan, num, money, asked)
+    end
+    for i = trainAll and 0 or num, 1, -1 do
         local name, subText, category = ParseTrainerService(i)
         if category == "available" and name then
             local sKey = string.lower(name) .. "|" .. string.lower(subText or "")
             if not asked[sKey] then
                 local spellId = GetTrainerServiceSpellID and GetTrainerServiceSpellID(i)
-                local match = trainAll and true or (spellId and trainSpells[spellId] and true or false)
+                local match = spellId and trainSpells[spellId] and true or false
                 if not match then
                     local lname = string.lower(name)
                     local ranks = wanted[lname]
@@ -322,10 +454,22 @@ function AutoHelper:StepAutoTrain()
             SLG:Print("Auto-trained |cff00ff00" .. self._trainedCount .. "|r spell(s).")
             self._trainedCount = 0
         end
+        if trainAll and not self._trainTold then
+            if #skipped > 0 then
+                self._trainTold = true
+                SLG:Print("Situational spells left untrained: " .. table.concat(skipped, ", ") .. ".")
+            end
+            if #held > 0 then
+                self._trainTold = true
+                SLG:Print("Left for later to save 100 gold for riding: " .. table.concat(held, ", ") .. ".")
+            end
+        end
         return
     end
 
     asked[pickKey] = true
+    local paid = GetTrainerServiceCost and GetTrainerServiceCost(pickIdx)
+    if type(paid) == "number" then self._trainMoneyLeft = money - paid end
     self._trainedCount = (self._trainedCount or 0) + 1
     BuyTrainerService(pickIdx)
 
@@ -343,6 +487,9 @@ function AutoHelper:OnEvent(event)
         self._trainOpen = false
         self._trainBusy = false
         self._trainAsked = nil
+        self._trainPlan = nil
+        self._trainTold = nil
+        self._trainMoneyLeft = nil
         self._trainedCount = 0
         -- the guide's trainer visit is done once you close that trainer
         local stepIdx = self._trainerStep
@@ -467,6 +614,9 @@ function AutoHelper:OnEvent(event)
     elseif event == "TRAINER_SHOW" then
         self._trainOpen = true
         self._trainAsked = {}
+        self._trainPlan = nil
+        self._trainTold = nil
+        self._trainMoneyLeft = nil
         self._trainedCount = 0
         self._trainerStep = TrainerStepForNpc(trainers)
         if not SLG_DB.autoTrain or not (next(trainSpells) or self._trainerStep) then return end

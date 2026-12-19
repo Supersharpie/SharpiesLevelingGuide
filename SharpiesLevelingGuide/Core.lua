@@ -15,7 +15,7 @@ end
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.5.2"
+SLG.VERSION = "1.5.3"
 
 -- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
 _G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"
@@ -148,6 +148,8 @@ local DEFAULT_PROFILE = {
     autoTurnIn = true,
     autoReward = true,
     autoTrain = true,
+    trainSaveRiding = true,    -- from level 30, keep 100g for riding before buying less important spells
+    trainSituational = false,  -- also train the situational spells
     autoFly = true,
     autoBind = true,
     useTomTom = false,
