@@ -15,7 +15,125 @@ end
 _G.SharpiesLevelingGuide = SLG
 _G.SLG = SLG
 
-SLG.VERSION = "1.5.3"
+-- Mages: bought water is the same drink as a conjured rank, but you can buy it 5 levels earlier (Forever client data)
+local BETTER_WATER = { { 5, 10, "Ice Cold Milk" }, { 15, 20, "Melon Juice" }, { 25, 30, "Sweet Nectar" },
+    { 35, 40, "Moonberry Juice" }, { 45, 50, "Morning Glory Dew" } }
+function SLG:WaterTip(step)
+    if not (step and type(step.target) == "string" and step.target:find("^Innkeeper ")) then return nil end
+    local _, cls = UnitClass("player")
+    if cls ~= "MAGE" then return nil end
+    local lvl = UnitLevel("player") or 0
+    for _, w in ipairs(BETTER_WATER) do
+        if lvl >= w[1] and lvl < w[2] then
+            return string.format("Buy some |cSLG_LOOT_%s|r here: it gives more mana than your conjured water until you train the next rank at level %d.", w[3], w[2])
+        end
+    end
+    return nil
+end
+
+-- Weapon masters (Wowhead Forever NPC pages, 12-20) and the weapon skills each class can train
+-- (Wowhead Forever weapon skill guide, patch 1.60.1: Druids can train Polearms). Skill = proficiency spell ID.
+local WEAPON_SKILL = { BOW = 264, XBOW = 5011, DAGGER = 1180, FIST = 15590, GUN = 266, AXE1 = 196, AXE2 = 197,
+    MACE1 = 198, MACE2 = 199, SWORD1 = 201, SWORD2 = 202, POLE = 200, STAFF = 227, THROWN = 2567 }
+local WEAPON_NAME = { BOW = "Bows", XBOW = "Crossbows", DAGGER = "Daggers", FIST = "Fist Weapons", GUN = "Guns",
+    AXE1 = "One-Handed Axes", AXE2 = "Two-Handed Axes", MACE1 = "One-Handed Maces", MACE2 = "Two-Handed Maces",
+    SWORD1 = "One-Handed Swords", SWORD2 = "Two-Handed Swords", POLE = "Polearms", STAFF = "Staves", THROWN = "Thrown" }
+local WEAPON_ORDER = { "DAGGER", "SWORD1", "SWORD2", "AXE1", "AXE2", "MACE1", "MACE2", "FIST", "POLE", "STAFF",
+    "BOW", "GUN", "XBOW", "THROWN" }
+local CLASS_WEAPONS = {
+    WARRIOR = { BOW = 1, XBOW = 1, DAGGER = 1, FIST = 1, GUN = 1, AXE1 = 1, AXE2 = 1, MACE1 = 1, MACE2 = 1, SWORD1 = 1, SWORD2 = 1, POLE = 1, STAFF = 1, THROWN = 1 },
+    PALADIN = { AXE1 = 1, AXE2 = 1, MACE1 = 1, MACE2 = 1, SWORD1 = 1, SWORD2 = 1, POLE = 1 },
+    HUNTER  = { BOW = 1, XBOW = 1, GUN = 1, THROWN = 1, DAGGER = 1, FIST = 1, AXE1 = 1, AXE2 = 1, SWORD1 = 1, SWORD2 = 1, POLE = 1, STAFF = 1 },
+    ROGUE   = { BOW = 1, XBOW = 1, GUN = 1, THROWN = 1, DAGGER = 1, FIST = 1, MACE1 = 1, SWORD1 = 1 },
+    PRIEST  = { DAGGER = 1, MACE1 = 1, STAFF = 1 },
+    SHAMAN  = { DAGGER = 1, FIST = 1, AXE1 = 1, AXE2 = 1, MACE1 = 1, MACE2 = 1, STAFF = 1 },
+    MAGE    = { DAGGER = 1, SWORD1 = 1, STAFF = 1 },
+    WARLOCK = { DAGGER = 1, SWORD1 = 1, STAFF = 1 },
+    DRUID   = { DAGGER = 1, FIST = 1, MACE1 = 1, MACE2 = 1, POLE = 1, STAFF = 1 },
+}
+local WEAPON_MASTERS = {
+    ["Stormwind City"] = { { "Woo Ping", "Weller's Arsenal, Trade District", 63.8, 69.0, { "XBOW", "DAGGER", "SWORD1", "SWORD2", "POLE", "STAFF" } } },
+    ["Ironforge"] = { { "Buliwyf Stonehand", "Timberline Arms, Military Ward", 61.5, 89.4, { "AXE1", "AXE2", "MACE1", "MACE2", "GUN", "FIST" } },
+                      { "Bixi Wobblebonk", "Timberline Arms, Military Ward", 61.4, 88.0, { "XBOW", "DAGGER", "THROWN" } } },
+    ["Darnassus"] = { { "Ilyenia Moonfire", "Warrior's Terrace", 57.3, 46.0, { "BOW", "DAGGER", "FIST", "STAFF", "THROWN" } } },
+    ["Orgrimmar"] = { { "Sayoc", "Valley of Honor", 81.5, 19.5, { "AXE1", "AXE2", "BOW", "DAGGER", "FIST", "THROWN" } },
+                      { "Hanashi", "Valley of Honor", 81.5, 19.5, { "AXE1", "AXE2", "BOW", "STAFF", "THROWN" } } },
+    ["Undercity"] = { { "Archibald", "War Quarter", 56.5, 33.5, { "XBOW", "DAGGER", "SWORD1", "SWORD2", "POLE" } } },
+    ["Thunder Bluff"] = { { "Ansekhwa", "Lower Rise, by the pond", 40.5, 62.5, { "MACE1", "MACE2", "STAFF", "GUN" } } },
+}
+SLG.WeaponMasters = WEAPON_MASTERS
+
+-- Weapon skills this weapon master could teach the player right now, in WEAPON_ORDER.
+function SLG:WeaponMasterOffers(master, cls, lvl, known)
+    local can = CLASS_WEAPONS[cls]
+    if not can then return {} end
+    local teaches = {}
+    for _, k in ipairs(master[5]) do teaches[k] = true end
+    local out = {}
+    for _, k in ipairs(WEAPON_ORDER) do
+        if teaches[k] and can[k] and not known(WEAPON_SKILL[k]) and (k ~= "POLE" or lvl >= 20) then
+            table.insert(out, k)
+        end
+    end
+    return out
+end
+
+-- One line per weapon master in the city you're in, naming the weapon skills you can still learn there.
+-- A weapon master you've opened is left out until a new skill (Polearms at 20) opens up there.
+function SLG:WeaponTip(step, zone)
+    zone = zone or (GetRealZoneText and GetRealZoneText()) or (GetZoneText and GetZoneText()) or ""
+    local masters = WEAPON_MASTERS[zone]
+    if not masters then return nil end
+    local _, cls = UnitClass("player")
+    local lvl = UnitLevel("player") or 1
+    local seen = type(SLG_CharDB) == "table" and SLG_CharDB.weaponSeen or {}
+    local lines, taken = {}, {}
+    for _, m in ipairs(masters) do
+        local offers = {}
+        for _, k in ipairs(self:WeaponMasterOffers(m, cls, lvl, SLG.IsSpellKnown)) do
+            if not taken[k] then table.insert(offers, k) end
+        end
+        local seenLvl = seen[m[1]]
+        local fresh = not seenLvl
+        if seenLvl then
+            for _, k in ipairs(offers) do
+                if k == "POLE" and seenLvl < 20 then fresh = true end
+            end
+        end
+        if #offers > 0 and fresh then
+            for _, k in ipairs(offers) do taken[k] = true end
+            local names = {}
+            for _, k in ipairs(offers) do
+                table.insert(names, WEAPON_NAME[k] .. (k == "POLE" and " (1 gold)" or ""))
+            end
+            table.insert(lines, string.format("|cSLG_NPC_%s|r (%s, %.1f, %.1f) can teach you |cSLG_WARN_%s|r: 10 silver each.",
+                m[1], m[2], m[3], m[4], table.concat(names, ", ")))
+        end
+    end
+    if #lines == 0 then return nil end
+    return "Weapon master in town: " .. table.concat(lines, " ")
+end
+
+do
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("TRAINER_SHOW")
+    f:SetScript("OnEvent", function()
+        local name = UnitName("npc")
+        if type(name) ~= "string" or type(SLG_CharDB) ~= "table" then return end
+        for _, list in pairs(WEAPON_MASTERS) do
+            for _, m in ipairs(list) do
+                if m[1] == name then
+                    SLG_CharDB.weaponSeen = SLG_CharDB.weaponSeen or {}
+                    SLG_CharDB.weaponSeen[name] = UnitLevel("player") or 1
+                    if SLG.UI and SLG.UI.Refresh then SLG.UI:Refresh() end
+                    return
+                end
+            end
+        end
+    end)
+end
+
+SLG.VERSION = "1.5.4"
 
 -- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
 _G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Sharpie's Leveling Guide — Horde_AoE_Mage_44-52.lua
--- Open-World Max-Speed AoE Alternative to ZF Solo GY:
+-- Open-world AoE:
 -- Searing Gorge -> Azshara Horde Overhaul -> Un'Goro -> WPL Bulwark Prep!
 -- Copyright (c) 2026 SuperSharpie. All Rights Reserved.
 -- ============================================================================

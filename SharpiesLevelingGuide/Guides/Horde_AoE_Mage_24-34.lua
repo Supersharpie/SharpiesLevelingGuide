@@ -18,7 +18,7 @@ SLG:RegisterGuide({
     group = "Sharpie's Forever AoE Mage",
     subgroup = "24-34 Max-Speed Horde AoE Mage",
     nextGuide = "28-30 Hillsbrad Murloc Coast AoE",
-    minLevel = 24, maxLevel = 27,
+    minLevel = 24, maxLevel = 28,
     steps = {
         { notes = { "Hearth straight back to Tarren Mill (or fly from Undercity to Tarren Mill)!" }, actions = { { type = "hs", dest = "Tarren Mill", text = "Hearth to Tarren Mill" } } },
         { target = "Stanley", notes = { "Head west to the house at 32.6, 35.5 just north of Hillsbrad Fields and feed the Elixir of Pain to |cSLG_NPC_Stanley|r (+2,900 FREE XP!)." }, waypoints = { { zone = "Hillsbrad Foothills", x = 32.6, y = 35.5 } }, actions = { { type = "turnin", qid = 502, text = "Turn in Elixir of Pain" } } },

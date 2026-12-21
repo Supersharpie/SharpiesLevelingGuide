@@ -18,7 +18,7 @@ SLG:RegisterGuide({
     nextGuide = "55-57 WPL Gahrron's & Winterspring AoE",
     minLevel = 52, maxLevel = 55,
     steps = {
-        { target = "Gryth Thurden", notes = { "|cSLG_WARN_52-60 AoE MECCA LAUNCH!|r Fly from Ironforge to Southshore, Hillsbrad Foothills (works seamlessly whether you came from Open-World 44-52 or ZF Solo GY!)." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "fly", dest = "Southshore", text = "Fly to Southshore" } } },
+        { target = "Gryth Thurden", notes = { "|cSLG_WARN_52-60 AoE MECCA LAUNCH!|r Fly from Ironforge to Southshore, Hillsbrad Foothills." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "fly", dest = "Southshore", text = "Fly to Southshore" } } },
         { target = "Innkeeper Anderson", notes = { "Set your Hearthstone in Southshore with |cSLG_NPC_Innkeeper Anderson|r (instant 40-second flight back up to Chillwind Camp!)." }, waypoints = { { zone = "Hillsbrad Foothills", x = 51.2, y = 58.9 } }, actions = { { type = "home", location = "Southshore", text = "Set Hearthstone to Southshore" } } },
         { path = { { zone = "Alterac Mountains", x = 80.5, y = 44.0, radius = 50, label = "Chillwind Pass North" } }, target = "Bibilfaz Featherwhistle", notes = { "Mount north through Alterac into Western Plaguelands -> Chillwind Camp and unlock the flight path at |cSLG_NPC_Bibilfaz Featherwhistle|r!" }, waypoints = { { zone = "Western Plaguelands", x = 42.9, y = 85.1 } }, actions = { { type = "fp", node = "Chillwind Camp", text = "Get the Chillwind Camp flight path" } } },
         { target = "Commander Ashlam Valorfist", notes = { "Talk to |cSLG_NPC_Commander Ashlam Valorfist|r at Chillwind Camp (+5,100 XP right on Sorrow Hill Graveyard!)." }, waypoints = { { zone = "Western Plaguelands", x = 42.7, y = 84.0 } }, actions = { { type = "accept", qid = 5092, text = "Accept Clear the Way" } } },
@@ -105,7 +105,7 @@ SLG:RegisterGuide({
 })
 
 -- ============================================================================
--- OPTIONAL CHAPTER: 48-60 Pre-BiS Gear Checklist (For ZF Solo GY Skippers & 60s)
+-- OPTIONAL CHAPTER: 48-60 Pre-BiS Gear Checklist
 -- Standalone & Unchained! Grab the biggest solo/duo pre-raid Mage upgrades!
 -- ============================================================================
 SLG:RegisterGuide({

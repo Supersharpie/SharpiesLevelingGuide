@@ -1452,6 +1452,22 @@ function Nav:Update(wp)
             self:Plan(wp)
         end
     end
+    -- back inside a building after its door dropped off the route: plan again, so the line leads out through
+    -- the door instead of straight through the wall
+    if pts[R.idx][3] then self.doorPlan = nil end
+    if curD > 6 and not pts[R.idx][3] and not self.job and GetTime() - (self.lastPlan or 0) > REPLAN_GAP
+        and IsIndoors and IsIndoors()
+    then
+        local P = self.doorPlan
+        if not P or (P[1] - px) ^ 2 + (P[2] - py) ^ 2 > 8 * 8 then
+            local e = DoorHere(pCont, px, py)
+            local m = e and not e.hall and e.pts[1]
+            if m and (m[1] - px) ^ 2 + (m[2] - py) ^ 2 > 6 * 6 then
+                self.doorPlan = { px, py }
+                self:Plan(wp)
+            end
+        end
+    end
     return R, px, py
 end
 

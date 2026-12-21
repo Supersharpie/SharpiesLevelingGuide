@@ -42,8 +42,8 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Tailoring", maxRank = 75, text = "Learn Apprentice Tailoring" } },
         } },
 
-        { kind = "bracket", fromSkill = 1, toSkill = 45, charLvl = { 1, 12 },
-          headerNote = "|cSLG_WARN_1-45 (LINEN BOLTS OR GEAR FROM BOLTS):|r",
+        { kind = "bracket", fromSkill = 1, toSkill = 50, charLvl = { 1, 12 },
+          headerNote = "|cSLG_WARN_1-50 (LINEN BOLTS OR GEAR FROM BOLTS):|r",
           milestone = "Linen Bag (6-slot, Skill 45) & Heavy Linen Gloves (Skill 35) — turn looted Linen into Bolts, or craft gear directly if you already have Linen Bolts!",
           recipes = {
               { kind = "drop", name = "Pattern: Red Linen Bag", skill = 50, itemId = 5771, source = "World Drop L5-15", note = "6-slot bag" },
@@ -62,10 +62,10 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           options = {
-              { name = "Bolt of Linen Cloth", crafts = 55, tip = "Turn raw Linen Cloth into Bolts and save them for 45-75!",
+              { name = "Bolt of Linen Cloth", crafts = 61, tip = "Turn raw Linen Cloth into Bolts and save them for 50-75!",
                 produces = { itemId = 2996, perCraft = 1 },
                 mats = { { itemId = 2589, name = "Linen Cloth", perCraft = 2 } } },
-              { name = "Linen Cloak (15) -> Brown Linen Robe (30) -> Heavy Linen Gloves (35)", crafts = 38, tip = "Uses Bolts of Linen Cloth ALREADY in your bags — no extra Linen needed! Equip or vendor/disenchant extras.",
+              { name = "Linen Cloak (15) -> Brown Linen Robe (30) -> Heavy Linen Gloves (35)", crafts = 42, tip = "Uses Bolts of Linen Cloth ALREADY in your bags — no extra Linen needed! Equip or vendor/disenchant extras.",
                 mats = {
                     { itemId = 2996, name = "Bolt of Linen Cloth", perCraft = 2 },
                     { itemId = 2320, name = "Coarse Thread", perCraft = 1, vendorCost = 10 },
@@ -97,8 +97,8 @@ SLG.Professions:RegisterDynamicGuide({
             actions = { { type = "skill", prof = "Tailoring", maxRank = 150, text = "Train Journeyman Tailoring" } },
         } },
 
-        { kind = "bracket", fromSkill = 45, toSkill = 70, charLvl = { 10, 16 },
-          headerNote = "|cSLG_WARN_45-70 (LINEN CRAFTS):|r",
+        { kind = "bracket", fromSkill = 50, toSkill = 70, charLvl = { 10, 16 },
+          headerNote = "|cSLG_WARN_50-70 (LINEN CRAFTS):|r",
           milestone = "Linen Bags (6-slot) for extra bag space & Heavy Linen Gloves / Reinforced Linen Cape (Barbaric Linen Vest is trainable at the trainer!).",
           recipes = {
               { kind = "vendor", faction = "Alliance", name = "Pattern: Blue Linen Robe", skill = 45, itemId = 6272, npc = "Drake Lindgren", zone = "Elwynn Forest", x = 83.1, y = 66.5, limited = true, note = "also Elynna, Darnassus" },
@@ -118,12 +118,12 @@ SLG.Professions:RegisterDynamicGuide({
               },
           },
           options = {
-              { name = "Heavy Linen Gloves / Linen Belt (45-60) -> Reinforced Linen Cape (60-70)", crafts = 30, tip = "Stays orange/yellow straight to 70 on WoW Forever! Disenchant green crafts if you have Enchanting.",
+              { name = "Heavy Linen Gloves / Linen Belt (50-60) -> Reinforced Linen Cape (60-70)", crafts = 25, tip = "Stays orange/yellow straight to 70 on WoW Forever! Disenchant green crafts if you have Enchanting.",
                 mats = {
                     { itemId = 2996, name = "Bolt of Linen Cloth", perCraft = 2 },
                     { itemId = 2320, name = "Coarse Thread", perCraft = 1, vendorCost = 10 },
                 } },
-              { name = "Linen Bag (45-60) -> Reinforced Linen Cape (60-70)", crafts = 30, tip = "Linen Bag turns grey at 65 on Forever — switch to Reinforced Linen Cape at 60!",
+              { name = "Linen Bag (50-60) -> Reinforced Linen Cape (60-70)", crafts = 25, tip = "Linen Bag turns grey at 65 on Forever — switch to Reinforced Linen Cape at 60!",
                 mats = {
                     { itemId = 2996, name = "Bolt of Linen Cloth", perCraft = 3 },
                     { itemId = 2320, name = "Coarse Thread", perCraft = 3, vendorCost = 10 },
@@ -274,7 +274,7 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Arathi Highlands", x = 26.0, y = 62.0, radius = 55, short = "Stromgarde", note = "Stromgarde Syndicate (L31-36) — dense Silk + early Mageweave (or SM Library/Armory!)!" },
               { zone = "Stranglethorn Vale", x = 35.0, y = 24.0, radius = 55, short = "Kurzen/Trolls", note = "Kurzen Rebels & Bloodscalp Trolls (L30-35) — fast Silk!" },
               { zone = "Badlands", x = 42.0, y = 26.0, radius = 55, short = "Shadowforge", note = "Angor Fortress Shadowforge Dwarves (L38-42, EK) — Silk + Mageweave!" },
-              { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, short = "Wastewanders", note = "Wastewander Bandits (L40-44 melee) — fast Mageweave + gold (or Zul'Farrak AoE!)!" },
+              { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, short = "Wastewanders", note = "Wastewander Bandits (L40-44 melee) — fast Mageweave + gold!" },
               { zone = "Desolace", x = 71.0, y = 75.1, radius = 55, short = "Centaur", note = "Magram / Gelkis Centaur (L32-36, Kalimdor) — Silk + early Mageweave!" },
               { zone = "Feralas", x = 72.0, y = 56.0, radius = 55, short = "Woodpaw Gnolls", note = "Woodpaw Gnolls (L41-45, Kalimdor) — pure melee Mageweave!" },
           },
@@ -298,7 +298,7 @@ SLG.Professions:RegisterDynamicGuide({
               { zone = "Western Plaguelands", x = 50.5, y = 78.5, radius = 60, short = "Sorrow Hill", note = "Sorrow Hill Undead (L51-55, EK) — fast Runecloth + gold!" },
               { zone = "Felwood", x = 40.0, y = 56.0, radius = 55, short = "Jadefire Satyrs", note = "Jadefire Satyrs (L50-55, Kalimdor) — Runecloth + Felcloth!" },
               { zone = "The Hinterlands", x = 62.0, y = 65.0, radius = 55, short = "Vilebranch Trolls", note = "Vilebranch Trolls (L45-50, EK) — Mageweave + early Runecloth!" },
-              { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, short = "Wastewanders", note = "Wastewander Bandits (L40-44 melee) — fast Mageweave (or Zul'Farrak AoE!)!" },
+              { zone = "Tanaris", x = 62.5, y = 34.5, radius = 60, short = "Wastewanders", note = "Wastewander Bandits (L40-44 melee) — fast Mageweave!" },
               { zone = "Feralas", x = 72.0, y = 56.0, radius = 55, short = "Woodpaw Gnolls", note = "Woodpaw Gnolls (L41-45, Kalimdor) — pure melee Mageweave!" },
           },
           options = {
@@ -316,12 +316,14 @@ SLG.Professions:RegisterDynamicGuide({
             target = "Timothy Worthington",
             notes = { "|cSLG_WARN_ARTISAN TAILORING (L35+):|r Travel to Theramore Isle, Dustwallow Marsh and train |cSLG_WARN_Artisan Tailoring (cap 300)|r from |cSLG_NPC_Timothy Worthington|r!" },
             waypoints = { { zone = "Dustwallow Marsh", x = 66.2, y = 51.8 } },
+            trainGoal = "Train |cSLG_WARN_Artisan Tailoring (cap 300)|r (level 35+).",
             actions = { { type = "skill", prof = "Tailoring", maxRank = 300, text = "Train Artisan Tailoring (cap 300)" } },
         } },
         { kind = "step", faction = "Horde", step = {
             target = "Daryl Stack",
             notes = { "|cSLG_WARN_ARTISAN TAILORING (L35+):|r Travel to Tarren Mill, Hillsbrad Foothills and train |cSLG_WARN_Artisan Tailoring (cap 300)|r from |cSLG_NPC_Daryl Stack|r!" },
             waypoints = { { zone = "Hillsbrad Foothills", x = 63.8, y = 20.8 } },
+            trainGoal = "Train |cSLG_WARN_Artisan Tailoring (cap 300)|r (level 35+).",
             actions = { { type = "skill", prof = "Tailoring", maxRank = 300, text = "Train Artisan Tailoring (cap 300)" } },
         } },
 
@@ -403,7 +405,7 @@ SLG.Professions:RegisterDynamicGuide({
           step = {
             target = "Lucan Cordell",
             trainGoal = "Learn |cSLG_WARN_Apprentice Enchanting|r.",
-            notes = { "Talk to |cSLG_NPC_Lucan Cordell|r in Stormwind Mage Quarter (or |cSLG_NPC_Gimble Thistlefuzz|r in Ironforge 59.8, 45.5) to learn |cSLG_WARN_Apprentice Enchanting|r.", "Buy a |cSLG_LOOT_Copper Rod|r right next to the trainer and craft |cSLG_OBJ_Runed Copper Rod|r first!" },
+            notes = { "Talk to |cSLG_NPC_Lucan Cordell|r in Stormwind Mage Quarter (or |cSLG_NPC_Gimble Thistlefuzz|r in Ironforge 59.8, 45.5) to learn |cSLG_WARN_Apprentice Enchanting|r.", "Buy a |cSLG_LOOT_Copper Rod|r from an Enchanting or trade goods vendor and craft |cSLG_OBJ_Runed Copper Rod|r first!" },
             waypoints = { { zone = "Stormwind City", x = 52.9, y = 74.5 } },
             actions = { { type = "skill", prof = "Enchanting", maxRank = 75, text = "Learn Apprentice Enchanting" } },
         } },
@@ -415,7 +417,7 @@ SLG.Professions:RegisterDynamicGuide({
           step = {
             target = "Godan",
             trainGoal = "Learn |cSLG_WARN_Apprentice Enchanting|r.",
-            notes = { "Talk to |cSLG_NPC_Godan|r in Orgrimmar The Drag (or |cSLG_NPC_Lavinia Crowe|r in Undercity 62.5, 61.8) to learn |cSLG_WARN_Apprentice Enchanting|r.", "Buy a |cSLG_LOOT_Copper Rod|r right next to the trainer and craft |cSLG_OBJ_Runed Copper Rod|r first!" },
+            notes = { "Talk to |cSLG_NPC_Godan|r in Orgrimmar The Drag (or |cSLG_NPC_Lavinia Crowe|r in Undercity 62.5, 61.8) to learn |cSLG_WARN_Apprentice Enchanting|r.", "Buy a |cSLG_LOOT_Copper Rod|r from an Enchanting or trade goods vendor and craft |cSLG_OBJ_Runed Copper Rod|r first!" },
             waypoints = { { zone = "Orgrimmar", x = 53.9, y = 38.7 } },
             actions = { { type = "skill", prof = "Enchanting", maxRank = 75, text = "Learn Apprentice Enchanting" } },
         } },
@@ -894,12 +896,14 @@ SLG.Professions:RegisterDynamicGuide({
             target = "Kylanna Windwhisper",
             notes = { "|cSLG_WARN_ARTISAN ALCHEMY (L35+):|r Travel to Feathermoon Stronghold, Feralas and train |cSLG_WARN_Artisan Alchemy (cap 300)|r from |cSLG_NPC_Kylanna Windwhisper|r!" },
             waypoints = { { zone = "Feralas", x = 32.6, y = 43.8 } },
+            trainGoal = "Train |cSLG_WARN_Artisan Alchemy (cap 300)|r (level 35+).",
             actions = { { type = "skill", prof = "Alchemy", maxRank = 300, text = "Train Artisan Alchemy (cap 300)" } },
         } },
         { kind = "step", faction = "Horde", step = {
             target = "Rogvar",
             notes = { "|cSLG_WARN_ARTISAN ALCHEMY (L35+):|r Travel to Stonard, Swamp of Sorrows and train |cSLG_WARN_Artisan Alchemy (cap 300)|r from |cSLG_NPC_Rogvar|r!" },
             waypoints = { { zone = "Swamp of Sorrows", x = 48.5, y = 55.9 } },
+            trainGoal = "Train |cSLG_WARN_Artisan Alchemy (cap 300)|r (level 35+).",
             actions = { { type = "skill", prof = "Alchemy", maxRank = 300, text = "Train Artisan Alchemy (cap 300)" } },
         } },
 

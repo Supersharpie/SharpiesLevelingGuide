@@ -360,13 +360,16 @@ function MapData:SelectBestWaypoint(guideId, stepIdx, step)
         for i = 1, count do visited[i] = nil end
     end
 
-    -- Pick the NEAREST unvisited camp in real time!
+    -- Pick the NEAREST unvisited camp, but keep the one you're heading to until you reach it,
+    -- unless another is much closer (walking around a camp used to flip the arrow between camps)
     local bestIdx, bestDist = nil, 1e9
+    local cur, curDist = visited.cur, nil
     for i = 1, count do
         if not visited[i] then
             local wp = wps[i]
             local dist, _, sameCont = self:GetVectorToWaypoint(wp.zone, wp.x, wp.y)
             if sameCont and dist then
+                if i == cur then curDist = dist end
                 if dist < bestDist then
                     bestDist = dist
                     bestIdx = i
@@ -377,6 +380,10 @@ function MapData:SelectBestWaypoint(guideId, stepIdx, step)
         end
     end
 
+    if curDist and bestIdx ~= cur and not (bestDist + 40 < curDist and bestDist < curDist * 0.6) then
+        bestIdx = cur
+    end
     bestIdx = bestIdx or 1
+    visited.cur = bestIdx
     return wps[bestIdx], bestIdx, count, unvisitedCount, nil
 end

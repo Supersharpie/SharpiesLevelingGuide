@@ -163,8 +163,8 @@ function Engine:LoadBestGuideForLevel(lvl)
         if not best then
             for _, g in ipairs(SLG.Guides) do
                 if g.pack == "leveling" and SLG:IsGuideEligible(g) and not g.optional then
-                    best = g
-                    break
+                    best = g -- the last chapter at 60
+                    if lvl < (g.minLevel or 1) then break end
                 end
             end
         end
@@ -233,6 +233,7 @@ function Engine:LoadGuide(guideId, keepStep)
         guide._dirty = nil
         guide._labelPos = nil
     end
+    if SLG.Professions and SLG.Professions.PointTrainers then SLG.Professions:PointTrainers(guide) end
     self._lastPinKey = nil
     self.currentGuide = guide
     SLG_CharDB.currentGuideId = guide.id
@@ -1044,6 +1045,8 @@ function Engine:SelectStepLocation(stepIdx, loc)
     local st = g.steps and g.steps[stepIdx]
     if not st then return end
     st.target = loc.npc
+    if loc.trainerKey and SLG.Professions then SLG.Professions.trainerPick[loc.trainerKey] = loc.npc .. ":" .. loc.zone end
+    if loc.note1 and st.notes then st.notes[1] = loc.note1 end    -- the HUD names the trainer you picked
     if loc.route then
         st.waypoints = loc.route
         if SLG_CharDB.visitedCamps and SLG_CharDB.visitedCamps[g.id] then
@@ -1317,7 +1320,10 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
                 SLG.Professions:RefreshAll(false)
                 return
             end
+        elseif SLG.Professions and SLG.Professions:PointTrainers(self.currentGuide) then
+            self._lastPinKey = nil
         end
+        if SLG.UI and SLG.UI.Refresh then SLG.UI:Refresh() end -- weapon master tip follows the city you are in
     elseif event == "PLAYER_EQUIPMENT_CHANGED" or event == "UNIT_MAXPOWER" or event == "UNIT_MAXHEALTH"
         or event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_TALENT_UPDATE" or event == "TRAIT_CONFIG_UPDATED" then
         if (event == "UNIT_MAXPOWER" or event == "UNIT_MAXHEALTH") and arg1 and arg1 ~= "player" then
@@ -1787,7 +1793,7 @@ function SLG:EvaluateAoEReadiness(step, guide)
         end
     end
 
-    -- 5. Mount check for L40+ mount-gather camps & Zul'Farrak Solo Graveyard
+    -- 5. Mount check for L40+ mount-gather camps
     if step.aoeMount then
         local hasMount = HasMountOrRiding()
         if not hasMount then

@@ -182,7 +182,7 @@ SLG.Professions:RegisterDynamicGuide({
         } },
 
         { kind = "bracket", fromSkill = 135, toSkill = 185, charLvl = { 26, 38 },
-          headerNote = "|cSLG_WARN_135-185 (HEAVY LEATHER / CURED HEAVY HIDE & BARBARIC / GUARDIAN!):|r",
+          headerNote = "|cSLG_WARN_135-200 (HEAVY LEATHER / CURED HEAVY HIDE & BARBARIC / GUARDIAN!):|r",
           milestone = "Cured Heavy Hide (yel 135, grey 145) -> Heavy Armor Kit (yel 145) -> Barbaric Shoulders (yel 170) -> Guardian Gloves (yel 185)!",
           farm = {
               { zone = "Stranglethorn Vale", x = 34.0, y = 18.0, radius = 60, short = "Panthers/Raptors", note = "Northern STV Tigers, Panthers & Raptors (L30-38, EK) — best Heavy Leather!" },
@@ -221,17 +221,19 @@ SLG.Professions:RegisterDynamicGuide({
             target = "Drakk Stonehand",
             notes = { "|cSLG_WARN_ARTISAN LEATHERWORKING (L35+):|r Travel to Aerie Peak, The Hinterlands and train |cSLG_WARN_Artisan Leatherworking (cap 300)|r from |cSLG_NPC_Drakk Stonehand|r!" },
             waypoints = { { zone = "The Hinterlands", x = 13.4, y = 43.5 } },
+            trainGoal = "Train |cSLG_WARN_Artisan Leatherworking (cap 300)|r (level 35+).",
             actions = { { type = "skill", prof = "Leatherworking", maxRank = 300, text = "Train Artisan Leatherworking (cap 300)" } },
         } },
         { kind = "step", faction = "Horde", step = {
             target = "Hahrana Ironhide",
             notes = { "|cSLG_WARN_ARTISAN LEATHERWORKING (L35+):|r Travel to Camp Mojache, Feralas and train |cSLG_WARN_Artisan Leatherworking (cap 300)|r from |cSLG_NPC_Hahrana Ironhide|r!" },
             waypoints = { { zone = "Feralas", x = 74.4, y = 43.1 } },
+            trainGoal = "Train |cSLG_WARN_Artisan Leatherworking (cap 300)|r (level 35+).",
             actions = { { type = "skill", prof = "Leatherworking", maxRank = 300, text = "Train Artisan Leatherworking (cap 300)" } },
         } },
 
         { kind = "bracket", fromSkill = 185, toSkill = 235, charLvl = { 36, 48 },
-          headerNote = "|cSLG_WARN_185-235 (THICK ARMOR KIT & NIGHTSCAPE SET!):|r",
+          headerNote = "|cSLG_WARN_200-235 (THICK ARMOR KIT & NIGHTSCAPE SET!):|r",
           milestone = "Thick Armor Kit (yel 195) -> Nightscape Headband/Tunic (yel 200) -> Nightscape Pants/Boots (yel 225-230, trainable!) & Wolfshead Helm (Tribal LW Trainer)!",
           farm = {
               { zone = "Feralas", x = 54.0, y = 54.0, radius = 60, short = "Yetis/Bears", note = "Feralas Yeti Cave & Bears (L42-46, Kalimdor) — nonstop Thick Leather!" },
@@ -421,7 +423,7 @@ SLG.Professions:RegisterDynamicGuide({
         } },
 
         { kind = "bracket", fromSkill = 125, toSkill = 185, charLvl = { 24, 38 },
-          headerNote = "|cSLG_WARN_125-185 (PATTERNED BRONZE, GREEN IRON & SOLID GRINDING STONES!):|r",
+          headerNote = "|cSLG_WARN_125-200 (PATTERNED BRONZE, GREEN IRON & SOLID GRINDING STONES!):|r",
           milestone = "Green Iron Helm/Hauberk (trainable on Forever!), Green Iron Bracers (yel 165), Solid Grinding Stone (yel 175), & Golden Scale Bracers (yel 185)!",
           farm = {
               { zone = "Arathi Highlands", x = 48.0, y = 44.0, radius = 60, short = "Iron Veins", note = "Arathi perimeter Iron & Heavy Stone loop (EK)!" },
@@ -454,11 +456,12 @@ SLG.Professions:RegisterDynamicGuide({
             target = "Brikk Keencraft",
             notes = { "|cSLG_WARN_ARTISAN BLACKSMITHING (L35+):|r Travel to Booty Bay, Stranglethorn Vale and train |cSLG_WARN_Artisan Blacksmithing (cap 300)|r from |cSLG_NPC_Brikk Keencraft|r!" },
             waypoints = { { zone = "Stranglethorn Vale", x = 29.0, y = 75.6 } },
+            trainGoal = "Train |cSLG_WARN_Artisan Blacksmithing (cap 300)|r (level 35+).",
             actions = { { type = "skill", prof = "Blacksmithing", maxRank = 300, text = "Train Artisan Blacksmithing (cap 300)" } },
         } },
 
         { kind = "bracket", fromSkill = 185, toSkill = 240, charLvl = { 36, 48 },
-          headerNote = "|cSLG_WARN_185-240 (MITHRIL GEAR, SPURS & DENSE GRINDING STONES!):|r",
+          headerNote = "|cSLG_WARN_200-240 (MITHRIL GEAR, SPURS & DENSE GRINDING STONES!):|r",
           milestone = "Mithril Spurs (sk 210, +4% mount speed!), Heavy Mithril Boots (trainable on Forever!), & Dense Grinding/Sharpening Stones (yel 230)!",
           farm = {
               { zone = "Badlands", x = 52.0, y = 44.0, radius = 60, short = "Mithril Loop", note = "Badlands outer ring — fastest Mithril + Solid Stone loop in EK!" },
@@ -692,6 +695,7 @@ SLG.Professions:RegisterDynamicGuide({
             target = "Buzzek Bracketswing",
             notes = { "|cSLG_WARN_ARTISAN ENGINEERING (L35+):|r Travel to Gadgetzan, Tanaris and train |cSLG_WARN_Artisan Engineering (cap 300)|r from |cSLG_NPC_Buzzek Bracketswing|r! (Also check |cSLG_NPC_Oglethorpe Obnoticus|r in Booty Bay for specialization quests.)" },
             waypoints = { { zone = "Tanaris", x = 52.3, y = 27.7 } },
+            trainGoal = "Train |cSLG_WARN_Artisan Engineering (cap 300)|r (level 35+).",
             actions = { { type = "skill", prof = "Engineering", maxRank = 300, text = "Train Artisan Engineering (cap 300)" } },
         } },
 

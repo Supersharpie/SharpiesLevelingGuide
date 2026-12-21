@@ -1,5 +1,31 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.5.4
+
+### Changed
+- **Mage water at inns:** at an innkeeper, mages see which bought drink to get when it beats their conjured water (levels 5-9, 15-19, 25-29, 35-39 and 45-49).
+- **Weapon masters:** in a capital city, the guide tells you which weapon master there can teach you a weapon skill you don't have yet, where they stand, and the cost. It stops once you've visited them, and comes back at level 20 if Polearms open up.
+- **Profession trainers:** the profession guides now know the trainers in towns and out in the zones, not only the capitals. In Elwynn Forest, Tailoring sends you to Eldrin at the Eastvale mill. Each step picks the nearest trainer who teaches that rank, shows up to two others you can click, and picks again when you change zones.
+- **Route Setup (`/slg setup`):** new look to match Sharpie's Gear Judge, with your portrait and class colors on top and a bigger card for each route. The dungeon choice only shows for the questing route.
+
+### Removed
+- **Zul'Farrak solo graveyard chapter (AoE Mage, Alliance and Horde):** it was based on old Classic numbers. In Forever, Frost Nova breaks when Blizzard hits, the slow is weaker, you can enter a dungeon only 5 times an hour, and players report very little XP from the zombies. If you were on that chapter, the guide moves you to the open-world chapter for your level.
+
+### Fixed
+- **Jasperlode Mine:** the step is now two: kill Geomancers at the camps outside, then walk into the mine to scout it. The arrow used to stop at the entrance.
+- **Arrow on steps with more than one camp:** the arrow now stays on the camp you're heading to until you reach it. Walking around a camp used to flip it to the other camp.
+- **Comprehend Scroll (Mages):** the Mage guides now tell you to learn Comprehend Scroll at the trainer from level 6, and the AoE Mage guides train it for you.
+- **Goldshire and Stormwind order (Human AoE Mage):** after you hearth to the inn, the guide sends you to William Pestle first, since you land next to him. He used to come after Marshal Dughan. In Stormwind, you no longer walk back to the gryphon roost: the Dungar Longdrink quest is turned in when you next fly to Westfall, right where you pick up Return to Lewis.
+- **Profession trainer steps:** the guide no longer sends you to the trainer before you can learn the next rank. Tailoring now crafts to 50 before Journeyman, and Leatherworking and Blacksmithing craft to 200 before Artisan.
+- **Ironforge to Menethil (Human AoE Mage):** instead of flying back to Thelsamar for the Dun Algaz tunnel, the guide now walks you over the mountain north of Brewnall Village and has you jump into Wetlands, so you respawn at Menethil Harbor. The tunnel stays as a backup.
+- **Snowbound:** the snow is at the South Gate Pass tunnel, not near Norric. The Human AoE Mage guide now goes to Thelsamar for its quests and flight path before the troggs, then fills the jar at the tunnel on the way back to the guard post. The Alliance 12-26 guide also sends you to the tunnel.
+- **Hogger (Human AoE Mage):** the guide no longer sends you to kill Hogger at level 10. He is an elite and too hard to solo at that level.
+- **Human AoE Mage water:** Conjure Water is now trained at level 4 in Northshire, not at level 10.
+- **Fargodeep Mine:** the mine step now says the Picture Book only drops from Nimsy, so you kill her when you see her.
+- **Expert Tailoring and Alchemy:** the guide could send you to a trainer who doesn't teach Expert.
+- **Route line indoors:** if you step out of a building and go back in, the line leads you out through the door again. It used to go straight through the wall.
+- **AoE Mage at level 60:** the guide now opens on the Mount Hyjal chapter. It used to pick the level 1 chapter. Horde Mages at level 27 had the same problem and now stay in Hillsbrad Fields.
+
 ## v1.5.3
 
 ### Added

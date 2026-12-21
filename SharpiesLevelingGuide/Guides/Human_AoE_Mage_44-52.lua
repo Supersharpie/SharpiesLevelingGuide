@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Sharpie's Leveling Guide — Human_AoE_Mage_44-52.lua
--- Open-World Max-Speed AoE Alternative to ZF Solo GY:
+-- Open-world AoE:
 -- Searing Gorge -> Azshara Forever Overhaul (+48 SP Staff!) -> Un'Goro -> WPL Prep
 -- Copyright (c) 2026 SuperSharpie. All Rights Reserved.
 -- ============================================================================
@@ -18,7 +18,7 @@ SLG:RegisterGuide({
     nextGuide = "47-50 Azshara Forever Overhaul (+48 SP Staff!)",
     minLevel = 45, maxLevel = 47,
     steps = {
-        { notes = { "|cSLG_WARN_OPEN-WORLD 45-52 LAUNCH:|r Cast |cSLG_WARN_Teleport: Ironforge|r to fly straight to Loch Modan -> Searing Gorge (all 6 Thorium Point L45 quests unlock immediately at L45 — or jump into |cSLG_WARN_OPT 42-54 Zul'Farrak Solo GY|r if you prefer dungeon AoE!)." }, actions = { { type = "cast", spellId = 3562, dest = "Ironforge", text = "Cast Teleport: Ironforge" } } },
+        { notes = { "|cSLG_WARN_OPEN-WORLD 45-52 LAUNCH:|r Cast |cSLG_WARN_Teleport: Ironforge|r to fly straight to Loch Modan -> Searing Gorge (all 6 Thorium Point L45 quests unlock immediately at L45!)." }, actions = { { type = "cast", spellId = 3562, dest = "Ironforge", text = "Cast Teleport: Ironforge" } } },
         { target = "Gryth Thurden", notes = { "Fly from Ironforge to Thelsamar, Loch Modan." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "fly", dest = "Thelsamar", text = "Fly to Thelsamar" } } },
         { path = { { zone = "Loch Modan", x = 48.0, y = 85.0, radius = 50, label = "Badlands Road South" }, { zone = "Badlands", x = 5.0, y = 61.0, radius = 45, label = "Searing Gorge Pass" } }, target = "Lanie Reed", notes = { "Mount south through Badlands -> west pass into Searing Gorge -> Thorium Point and unlock the flight path at |cSLG_NPC_Lanie Reed|r!" }, waypoints = { { zone = "Searing Gorge", x = 37.9, y = 30.9 } }, actions = { { type = "fp", node = "Thorium Point", text = "Get the Thorium Point flight path" } } },
         { notes = { "Click the |cSLG_OBJ_Wanted/Missing/Lost & Found|r board at Thorium Point — 7728 rewards |cSLG_LOOT_Everwarm Handwraps|r (+10 Int, +4 Mp5 BiS Hands!!)." }, waypoints = { { zone = "Searing Gorge", x = 37.6, y = 26.5 } }, actions = { { type = "accept", qid = 7728, text = "Accept STOLEN: Smithing Tuyere and Lookout's Spyglass" }, { type = "accept", qid = 7729, text = "Accept JOB OPPORTUNITY: Culling the Competition" } } },

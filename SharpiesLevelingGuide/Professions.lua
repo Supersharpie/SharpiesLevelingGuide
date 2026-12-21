@@ -382,6 +382,7 @@ function Prof:PickClosestLocation(spec, faction)
                 score = 50000 + i
             end
         end
+        score = score + (cand.penalty or 0)
         scored[i] = { cand = cand, score = score, idx = i }
         if score < bestScore then
             bestScore = score
@@ -400,6 +401,102 @@ function Prof:PickClosestLocation(spec, faction)
         table.insert(alts, scored[i].cand)
     end
     return best, alts
+end
+
+-- ----------------------------------------------------------------------------
+-- Profession trainers (ProfTrainers.lua): the nearest one that really teaches the rank, town and zone trainers included
+-- ----------------------------------------------------------------------------
+local RANK_OF_CAP = { [75] = 1, [150] = 2, [225] = 3, [300] = 4 }
+local RANK_NAME = { "Apprentice", "Journeyman", "Expert", "Artisan" }
+local TRAIN_MIN_SKILL = { [150] = 50, [225] = 125, [300] = 200 }    -- skill a trainer wants before the next rank
+local MAX_TRAINER_PINS = 3
+local trainerList = {}
+Prof.trainerPick = {}            -- [prof:rank] = the trainer the player clicked, kept until the rank is learned
+
+local function TrainersOf(prof)
+    local list = trainerList[prof]
+    if list then return list end
+    list = {}
+    trainerList[prof] = list
+    for line in string.gmatch(SLG.ProfTrainers and SLG.ProfTrainers[prof] or "", "[^\n]+") do
+        local npc, f, top, zone, x, y, low, note = strsplit("|", line)
+        list[#list + 1] = { npc = npc, A = f:find("A") ~= nil, H = f:find("H") ~= nil, top = tonumber(top), zone = zone,
+            x = tonumber(x), y = tonumber(y), low = tonumber(low), note = (note and note ~= "") and note or nil }
+    end
+    return list
+end
+
+-- the step as it should look from where you stand (a copy), or the step itself when it isn't a trainer stop
+function Prof:WithNearestTrainer(st, faction)
+    local act = st.actions and #st.actions == 1 and st.actions[1]
+    if not (act and act.type == "skill" and act.maxRank and act.prof) then return st end
+    local rank = RANK_OF_CAP[act.maxRank]
+    if not rank or not (SLG.MapData and SLG.MapData.GetPlayerWorldPos and SLG.MapData:GetPlayerWorldPos()) then return st end
+    local lvl = UnitLevel and UnitLevel("player") or 60
+    local key = (faction == "Horde") and "H" or "A"
+    local cands = {}
+    for _, t in ipairs(TrainersOf(act.prof)) do
+        if t[key] and t.top >= rank then
+            -- a zone well above you only when nothing else on this continent teaches it
+            t.penalty = ((lvl < t.low - 2) and 20000 or 0) - t.top * 5
+            cands[#cands + 1] = t
+        end
+    end
+    if #cands == 0 then return st end    -- learned from a book or a quest
+    local best, others = self:PickClosestLocation(cands)
+    local pickKey = act.prof .. ":" .. rank
+    local pick = self.trainerPick[pickKey]
+    local list, zones = { best }, { [best.zone] = true }
+    for _, t in ipairs(others or {}) do
+        if #list >= MAX_TRAINER_PINS then break end
+        if not zones[t.zone] then zones[t.zone] = true; list[#list + 1] = t end
+    end
+    local sel = best
+    for _, t in ipairs(list) do if pick == t.npc .. ":" .. t.zone then sel = t end end
+    local c = {}
+    for k, v in pairs(st) do c[k] = v end
+    c.target = sel.npc
+    c.waypoints = { { zone = sel.zone, x = sel.x, y = sel.y } }
+    local goal = st.trainGoal or string.format("%s |cSLG_WARN_%s %s%s|r.", rank == 1 and "Learn" or "Train", RANK_NAME[rank],
+        act.prof, rank > 1 and string.format(" (cap %d)", act.maxRank) or "")
+    local function Note(t)
+        return string.format("%s: |cSLG_NPC_%s|r in %s%s (%.1f, %.1f). %s", t == best and "Nearest trainer" or "Trainer",
+            t.npc, t.zone, t.note and (", " .. t.note) or "", t.x, t.y, goal)
+    end
+    if not (#cands == 1 and sel.npc == st.target) then    -- the only trainer, already named: keep the hand-written text
+        c.notes = {}
+        for i, n in ipairs(st.notes or {}) do c.notes[i] = n end
+        c.notes[1] = Note(sel)
+    end
+    if #list > 1 then
+        c.altLocations = {}
+        for i, t in ipairs(list) do
+            c.altLocations[i] = { npc = t.npc, zone = t.zone, x = t.x, y = t.y, label = t.zone .. " · " .. t.npc,
+                isDefault = (i == 1) or nil, trainerKey = pickKey, note1 = Note(t) }
+        end
+        c._selectedLocKey = sel.npc .. ":" .. sel.zone
+    end
+    return c
+end
+
+-- Gathering and First Aid chapters have fixed steps: point their trainer stops at the nearest trainer too
+function Prof:PointTrainers(guide)
+    if not (guide and guide.pack == "professions" and not guide.isDynamicProf and guide.steps) then return false end
+    local faction = SLG:GetPlayerFaction()
+    guide._trainerSteps = guide._trainerSteps or {}
+    local any = false
+    for i, st in ipairs(guide.steps) do
+        local orig = guide._trainerSteps[i] or st
+        if not orig.faction or orig.faction == faction then
+            local new = self:WithNearestTrainer(orig, faction)
+            if new ~= orig then
+                guide._trainerSteps[i] = orig
+                guide.steps[i] = new
+                any = true
+            end
+        end
+    end
+    return any
 end
 
 function Prof:GetAHPriceBucket(create)
@@ -651,12 +748,33 @@ function Prof:CompileGuide(def)
     local totalEstCost = 0
     local liveSource = nil
 
-    for _, entry in ipairs(def.entries or {}) do
+    -- a bracket that stops short of the skill the next rank needs runs on to that skill, so the trainer step never comes too early
+    local bracketEnd = {}
+    local entries = def.entries or {}
+    for i, e in ipairs(entries) do
+        if e.kind == "bracket" then
+            local toS = e.toSkill or 75
+            for j = i + 1, #entries do
+                local n = entries[j]
+                if n.kind ~= "step" then break end
+                for _, a in ipairs(n.step and n.step.actions or {}) do
+                    local need = a.type == "skill" and a.maxRank and TRAIN_MIN_SKILL[a.maxRank]
+                    if need and need > toS then toS = need end
+                end
+            end
+            bracketEnd[e] = toS
+        end
+    end
+
+    for _, entry in ipairs(entries) do
         if entry.kind == "step" then
             -- Static step (trainers, books, Artisan unlock quests) — auto-pick closest capital trainer if entry.locs provided!
             if not entry.faction or entry.faction == faction then
                 local st = entry.step
-                if entry.locs then
+                local near = self:WithNearestTrainer(st, faction)
+                if near ~= st then
+                    st = near
+                elseif entry.locs then
                     local bestLoc, altLocs = self:PickClosestLocation(entry.locs, faction)
                     if bestLoc then
                         local clone = {}
@@ -693,7 +811,7 @@ function Prof:CompileGuide(def)
             end
         elseif entry.kind == "bracket" then
             local fromS = entry.fromSkill or 1
-            local toS = entry.toSkill or 75
+            local toS = bracketEnd[entry] or entry.toSkill or 75
             local scored = {}
             for idx, opt in ipairs(entry.options or {}) do
                 local res = self:EvaluateOption(opt, fromS, toS, curSkill, faction)
