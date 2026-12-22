@@ -133,7 +133,7 @@ do
     end)
 end
 
-SLG.VERSION = "1.5.4"
+SLG.VERSION = "1.5.5"
 
 -- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
 _G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"
@@ -665,6 +665,15 @@ function SLG:GetProfessionSkill(profName)
     return 0, 0
 end
 
+-- Another race's start chapter stays open once a character is well into it (a Gnome Mage in Elwynn)
+local function StartedChapter(guide)
+    local db = SLG_CharDB
+    if not db then return false end
+    return (db.stepByGuide and db.stepByGuide[guide.id] or 1) > 10
+        or ((guide.minLevel or 1) > 1 and (db.currentGuideId == guide.id or db.lastQuestGuideId == guide.id
+            or (db.lastGuideByPack and db.lastGuideByPack[guide.pack] == guide.id)))
+end
+
 function SLG:IsGuideEligible(guide)
     if not guide then return false end
     if guide.faction and guide.faction ~= self:GetPlayerFaction() then
@@ -675,6 +684,10 @@ function SLG:IsGuideEligible(guide)
         if pBit ~= 0 and not SLG.HasBitOverlap(guide.classMask, pBit) then
             return false
         end
+    end
+    if guide.raceMask and guide.raceMask ~= 0 and not SLG.HasBitOverlap(guide.raceMask, self:GetPlayerRaceBit())
+        and not StartedChapter(guide) then
+        return false
     end
     return true
 end

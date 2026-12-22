@@ -9,7 +9,7 @@ SLG:RegisterDeferredPack("Alliance", function()
 SLG:RegisterGuide({
     name = "24-27 Wetlands AoE (Raptors & Cursed Marines)",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "24-34 Max-Speed Human AoE Mage",
+    subgroup = "24-34 Max-Speed Alliance AoE Mage",
     nextGuide = "27-29 Duskwood & Eastern Wetlands AoE",
     minLevel = 24, maxLevel = 27,
     steps = {
@@ -62,7 +62,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "27-29 Duskwood & Eastern Wetlands AoE",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "24-34 Max-Speed Human AoE Mage",
+    subgroup = "24-34 Max-Speed Alliance AoE Mage",
     nextGuide = "29-32 Hillsbrad Foothills AoE (Murlocs, Naga & Cave Yetis)",
     minLevel = 27, maxLevel = 29,
     steps = {
@@ -105,7 +105,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "29-32 Hillsbrad Foothills AoE (Murlocs, Naga & Cave Yetis)",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "24-34 Max-Speed Human AoE Mage",
+    subgroup = "24-34 Max-Speed Alliance AoE Mage",
     nextGuide = "32-34 Arathi Highlands & Alterac AoE -> Dustwallow Prep",
     minLevel = 29, maxLevel = 32,
     steps = {
@@ -142,7 +142,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "32-34 Arathi Highlands & Alterac AoE -> Dustwallow Prep",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "24-34 Max-Speed Human AoE Mage",
+    subgroup = "24-34 Max-Speed Alliance AoE Mage",
     nextGuide = "34-37 Dustwallow Marsh AoE (Mirefin Murlocs)",
     minLevel = 32, maxLevel = 34,
     steps = {

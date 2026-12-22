@@ -14,7 +14,7 @@ SLG:RegisterDeferredPack("Alliance", function()
 SLG:RegisterGuide({
     name = "44-47 Searing Gorge AoE & BiS Hands",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "44-52 Max-Speed Human AoE Mage",
+    subgroup = "44-52 Max-Speed Alliance AoE Mage",
     nextGuide = "47-50 Azshara Forever Overhaul (+48 SP Staff!)",
     minLevel = 45, maxLevel = 47,
     steps = {
@@ -49,7 +49,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "47-50 Azshara Forever Overhaul (+48 SP Staff!)",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "44-52 Max-Speed Human AoE Mage",
+    subgroup = "44-52 Max-Speed Alliance AoE Mage",
     nextGuide = "50-52 Un'Goro Crater AoE -> WPL Prep",
     minLevel = 47, maxLevel = 50,
     steps = {
@@ -87,7 +87,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "50-52 Un'Goro Crater AoE -> WPL Prep",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "44-52 Max-Speed Human AoE Mage",
+    subgroup = "44-52 Max-Speed Alliance AoE Mage",
     nextGuide = "52-55 WPL AoE (Sorrow Hill & Dalson's Tears)",
     minLevel = 50, maxLevel = 52,
     steps = {

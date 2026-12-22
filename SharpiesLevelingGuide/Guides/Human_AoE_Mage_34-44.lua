@@ -9,7 +9,7 @@ SLG:RegisterDeferredPack("Alliance", function()
 SLG:RegisterGuide({
     name = "34-37 Dustwallow Marsh AoE (Mirefin Murlocs)",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "34-44 Max-Speed Human AoE Mage",
+    subgroup = "34-44 Max-Speed Alliance AoE Mage",
     nextGuide = "37-40 Dustwallow 2 & Swamp of Sorrows AoE -> L40 Mount!",
     minLevel = 34, maxLevel = 37,
     steps = {
@@ -41,7 +41,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "37-40 Dustwallow 2 & Swamp of Sorrows AoE -> L40 Mount!",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "34-44 Max-Speed Human AoE Mage",
+    subgroup = "34-44 Max-Speed Alliance AoE Mage",
     nextGuide = "40-42 Mounted Ride to Tanaris & Wastewander AoE",
     minLevel = 37, maxLevel = 40,
     steps = {
@@ -83,7 +83,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "40-42 Mounted Ride to Tanaris & Wastewander AoE",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "34-44 Max-Speed Human AoE Mage",
+    subgroup = "34-44 Max-Speed Alliance AoE Mage",
     nextGuide = "42-44 Tanaris Southsea Pirates AoE",
     minLevel = 40, maxLevel = 42,
     steps = {
@@ -114,7 +114,7 @@ SLG:RegisterGuide({
     id = "42-44 Tanaris Southsea Pirates AoE (90k+ XP/hr!!)", -- released name: keeps a saved chapter
     name = "42-44 Tanaris Southsea Pirates AoE",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "34-44 Max-Speed Human AoE Mage",
+    subgroup = "34-44 Max-Speed Alliance AoE Mage",
     nextGuide = "44-47 Searing Gorge AoE & BiS Hands",
     minLevel = 42, maxLevel = 45,
     steps = {

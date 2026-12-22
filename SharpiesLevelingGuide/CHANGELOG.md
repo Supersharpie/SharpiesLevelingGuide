@@ -1,5 +1,45 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.5.5
+
+### Added
+- **Early class quests with a reward:** the guide now takes in more class quests that sit close to the route:
+  - Warrior: the weapon quests (Human, Dwarf, Gnome, Night Elf, Undead, Orc, Troll, Tauren).
+  - Priest: the level 5 robe quest (Human, Dwarf, Gnome, Night Elf, Undead, Troll).
+  - Mage: the level 10 quest (Human, Undead, Orc, Troll, Alliance Skyborne).
+  - Rogue: the level 10 quests (Human, Night Elf, Undead), The Deathstalkers (Undead) and the Horde chain that teaches Thistle Tea.
+- **Follow-up quests on the way:** the guide used to skip the next part of some quests, even when it passes the NPC anyway. It now takes in 16 more:
+  - Horde: Betrayal from Within, The Hunt Completed, The Troll Witchdoctor, Revenge Exacted, both payments to Jediga, and Glyphed Oaken Branch (if you do dungeons).
+  - Alliance: Sunken Treasure, Malin's Request (not for Shamans), Return to Chromie and Of Love and Family.
+  - Both: Rise of the Silithid, The Cover of Darkness and A Revenge Now Bitter.
+  - AoE Mage: Good Natured Emma (Alliance), The Jeremiah Blues and Revenge Exacted (Horde).
+
+### Changed
+- **Quests that start from a drop:** they no longer hold up the route. The guide tells you which mob to watch for, gives you a short stop to look for it, and moves on. The rest of the quest only shows up if you get the item.
+- **Quests that want crafted goods:** the guide tells you early what to buy, and only shows the quest if you have all of them with you.
+- **Shorter trips:** less backtracking in Darkshore, Mulgore, Badlands, Azshara, Felwood and Winterspring.
+- **The Warsong Reports (Horde):** you now hand out the reports while you quest in Ashenvale. The guide says who stands where, and that you must right-click the bundle first to split it. The AoE Mage route skips this quest, because it never goes there.
+- **Call of Water (Shaman):** the steps are now spread over the 20-29 route, so you do each one when you are already nearby.
+- **Hearts of the Pure and Hearts of the Lovers (Undead Warlock):** you now collect the hearts on the way to Hillsbrad, in Wetlands and in Ratchet instead of in one long loop.
+- **Heartswood and What Is Love? (Alliance Warlock):** both are done in one trip to Ashenvale.
+- **Cure Poison and Aquatic Form (Night Elf and Tauren Druid):** both quests now share the same trips to Moonglade.
+- **Loch Modan before Darkshore (Alliance):** Humans, Dwarves, Gnomes and Skyborne now do the low-level Loch Modan quests and get the Thelsamar flight path first, fly back to Ironforge, and take the mountain skip to Menethil Harbor for the boat. This replaces the long run through Loch Modan and Wetlands.
+
+### Fixed
+- **Names with quotes:** NPC and quest names like "Swamp Eye" Jarl no longer show stray backslashes.
+- **Undead Paladin start:** the guide no longer sends you to Brill at level 4 to turn in Continue Your Training and then straight back to Deathknell. You now turn it in to Shari Stilwell when the route reaches Brill.
+- **Call of Fire (Horde Shaman):** the guide now takes you through the whole quest chain, up to your Searing Totem. It used to stop halfway. Tauren no longer run from Mulgore to the Barrens and back at level 10, and Orcs and Trolls start it in Razor Hill instead of Orgrimmar. The steps are done while you quest nearby.
+- **Call of Fire (Dwarf Shaman):** the Reagent Pouch step sent you to the wrong place. It drops from the Stonesplinter Seers in southern Loch Modan, not in the mine. The quest is also spread over the 15-19 route now, so you do each part when you are already nearby instead of one long loop through Ironforge, Dun Morogh and Loch Modan.
+- **Class quests that stopped halfway:** the guide now has the last steps for Training the Beast (Hunter), Call of Earth and Call of Water (Horde Shaman), and Cure Poison and Cat Form (Druid).
+- **The Hammer May Fall (Horde AoE Mage):** you now pick it up from Tallow in Tarren Mill and kill the ogres on the way to Hammerfall. The guide used to send you to the wrong NPC.
+- **Wrong spots:** Nami is in Everlook, not Mount Hyjal. Halea is in Gelkis Village in Desolace. The quest list also had wrong spots for some Shaman and Warlock quests.
+- **Valuable Vantages (Horde):** added the third spot, above the Yeti cave in Alterac.
+- **Tome of the Cabal (Warlock):** the guide now also takes you to the Tattered Manuscript, in Splithoof Hold in Thousand Needles. It only had the spot for the Moldy Tome, so you could not finish the quest from its directions. It also names the mobs that drop the Rods of Channeling.
+- **AoE Mage start by race:** Gnomes now start in Dun Morogh, Orcs and Trolls in Durotar, and Skyborne on Zephras Isle, then join the AoE Mage route. Gnomes and Alliance Skyborne used to be sent to Northshire, and Orcs, Trolls and Horde Skyborne to Tirisfal.
+- **Mountain skip to Wetlands (Alliance AoE Mage):** the arrow now leads you up the mountain spot by spot, to the place where you jump. It used to stop at Brewnall Village.
+- **Ledger from Tanaris:** the guide now says that Goodsteel's Balanced Flameberge drops from Jarquia in the Swamp of Sorrows, and points you there.
+- **Message to Freewind Post (Horde):** removed, because the guide's route had already made it unavailable.
+
 ## v1.5.4
 
 ### Changed

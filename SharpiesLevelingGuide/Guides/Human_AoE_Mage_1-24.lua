@@ -8,8 +8,9 @@ SLG:RegisterDeferredPack("Alliance", function()
 
 SLG:RegisterGuide({
     name = "01-06 Northshire Abbey",
+    raceMask = 13, -- not Gnome or Skyborne: they start at home (below)
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "1-24 Max-Speed Human AoE Mage",
+    subgroup = "1-24 Max-Speed Alliance AoE Mage",
     nextGuide = "06-11 Elwynn Forest",
     minLevel = 1, maxLevel = 6,
     steps = {
@@ -51,8 +52,9 @@ SLG:RegisterGuide({
 
 SLG:RegisterGuide({
     name = "06-11 Elwynn Forest",
+    raceMask = 13, -- not Gnome or Skyborne: they start at home (below)
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "1-24 Max-Speed Human AoE Mage",
+    subgroup = "1-24 Max-Speed Alliance AoE Mage",
     nextGuide = "11-13 Dun Morogh & Loch Modan",
     minLevel = 6, maxLevel = 11,
     steps = {
@@ -127,30 +129,44 @@ SLG:RegisterGuide({
     },
 })
 
+-- Gnome and Skyborne Mages start at home with the normal route's chapter, then join the AoE route
+local function HomeStart(srcId, t)
+    local src = SLG.GuidesById[srcId]
+    if not src then return end
+    t.steps = src.steps
+    t.group = "Sharpie's Forever AoE Mage"
+    t.subgroup = "1-24 Max-Speed Alliance AoE Mage"
+    t.nextGuide = "11-13 Dun Morogh & Loch Modan"
+    SLG:RegisterGuide(t)
+end
+HomeStart("ally_01_12_dun_morogh", { id = "aoe_01_11_dun_morogh", name = "01-11 Dun Morogh (Gnome AoE Mage)", raceMask = 64, minLevel = 1, maxLevel = 11 })
+HomeStart("ally_01_12_zephras", { id = "aoe_01_13_zephras", name = "01-13 Zephras Isle (Skyborne AoE Mage)", raceMask = 4294967296, minLevel = 1, maxLevel = 13 })
+
 SLG:RegisterGuide({
     name = "11-13 Dun Morogh & Loch Modan",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "1-24 Max-Speed Human AoE Mage",
+    subgroup = "1-24 Max-Speed Alliance AoE Mage",
     nextGuide = "13-15 Darkshore 1",
     minLevel = 11, maxLevel = 13,
     steps = {
-        { target = "Gryth Thurden", notes = { "Unlock Ironforge Flight Path at |cSLG_NPC_Gryth Thurden|r." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "fp", node = "Ironforge", text = "Get the Ironforge flight path" } } },
+        { raceMask = 4294967360, stickyUntil = "next", notes = { "|cSLG_WARN_TALENT (L10-11):|r put your first two points in |cSLG_NPC_Improved Frostbolt|r." } },
+        { target = "Gryth Thurden", notes = { "Unlock Ironforge Flight Path at |cSLG_NPC_Gryth Thurden|r. From Stormwind, take the |cSLG_OBJ_Deeprun Tram|r." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "fp", node = "Ironforge", text = "Get the Ironforge flight path" } } },
         { target = "Innkeeper Firebrew", notes = { "Set your Hearthstone in The Commons with |cSLG_NPC_Innkeeper Firebrew|r." }, waypoints = { { zone = "Ironforge", x = 18.1, y = 51.5 } }, actions = { { type = "home", location = "Ironforge", text = "Set your Hearthstone to Ironforge" } } },
-        { target = "Beldin Steelgrill", notes = { "Leave Ironforge and talk to |cSLG_NPC_Beldin Steelgrill|r east of Kharanos." }, waypoints = { { zone = "Dun Morogh", x = 50.4, y = 49.1 } }, actions = { { type = "accept", qid = 96408, text = "Accept A Visitor to Dun Morogh" } } },
-        { target = "Rudra Amberstill", notes = { "Run east to Amberstill Ranch and talk to |cSLG_NPC_Rudra Amberstill|r." }, waypoints = { { zone = "Dun Morogh", x = 63.1, y = 49.9 } }, actions = { { type = "accept", qid = 314, text = "Accept Protecting the Herd" } } },
-        { notes = { "Slay |cSLG_MOB_Vagash|r on the ridge north of the ranch." }, waypoints = { { zone = "Dun Morogh", x = 62.6, y = 46.0 } }, actions = { { type = "complete", qid = 314, idx = 1, text = "Fang of Vagash (1)" } } },
-        { target = "Rudra Amberstill", notes = { "Turn in to |cSLG_NPC_Rudra Amberstill|r." }, waypoints = { { zone = "Dun Morogh", x = 63.1, y = 49.9 } }, actions = { { type = "turnin", qid = 314, text = "Turn in Protecting the Herd" } } },
-        { target = "Earthseer Farsen", notes = { "At the campsite above Gol'Bolar Quarry, talk to |cSLG_NPC_Earthseer Farsen|r." }, waypoints = { { zone = "Dun Morogh", x = 64.9, y = 58.5 } }, actions = { { type = "turnin", qid = 96408, text = "Turn in A Visitor to Dun Morogh" }, { type = "accept", qid = 96392, text = "Accept Farsen's Watch" }, { type = "complete", qid = 96392, idx = 1, text = "Speak with Earthseer Farsen" }, { type = "turnin", qid = 96392, text = "Turn in Farsen's Watch" }, { type = "accept", qid = 96390, text = "Accept Nip 'Em in the Bud" } } },
-        { target = "Senator Mehr Stonehallow", notes = { "Talk to |cSLG_NPC_Senator Mehr Stonehallow|r." }, waypoints = { { zone = "Dun Morogh", x = 68.7, y = 56.0 } }, actions = { { type = "accept", qid = 433, text = "Accept The Public Servant" } } },
-        { target = "Foreman Stonebrow", notes = { "Talk to |cSLG_NPC_Foreman Stonebrow|r." }, waypoints = { { zone = "Dun Morogh", x = 69.1, y = 56.3 } }, actions = { { type = "accept", qid = 432, text = "Accept Those Blasted Troggs!" } } },
-        { notes = { "Clear the Rockjaw troggs in Gol'Bolar Quarry." }, waypoints = { { zone = "Dun Morogh", x = 71.0, y = 55.5, radius = 35 } }, actions = { { type = "complete", qid = 432, idx = 1, text = "Rockjaw Skullthumper slain (6)" }, { type = "complete", qid = 433, idx = 1, text = "Rockjaw Bonesnapper slain (10)" } } },
-        { target = "Senator Mehr Stonehallow", notes = { "Talk to |cSLG_NPC_Senator Mehr Stonehallow|r." }, waypoints = { { zone = "Dun Morogh", x = 68.7, y = 56.0 } }, actions = { { type = "turnin", qid = 433, text = "Turn in The Public Servant" } } },
-        { target = "Foreman Stonebrow", notes = { "Talk to |cSLG_NPC_Foreman Stonebrow|r." }, waypoints = { { zone = "Dun Morogh", x = 69.1, y = 56.3 } }, actions = { { type = "turnin", qid = 432, text = "Turn in Those Blasted Troggs!" } } },
-        { notes = { "East of the quarry, slay 10 |cSLG_MOB_Dark Iron Spies|r." }, waypoints = { { zone = "Dun Morogh", x = 77.0, y = 61.5, radius = 35 }, { zone = "Dun Morogh", x = 79.2, y = 58.5, radius = 35 }, { zone = "Dun Morogh", x = 75.5, y = 64.0, radius = 35 } }, actions = { { type = "complete", qid = 96390, idx = 1, text = "Dark Iron Spy slain (10)" } } },
-        { target = "Earthseer Farsen", notes = { "Turn in to |cSLG_NPC_Earthseer Farsen|r." }, waypoints = { { zone = "Dun Morogh", x = 64.9, y = 58.5 } }, actions = { { type = "turnin", qid = 96390, text = "Turn in Nip 'Em in the Bud" } } },
-        { target = "Pilot Hammerfoot", notes = { "Run northeast to |cSLG_NPC_Pilot Hammerfoot|r." }, waypoints = { { zone = "Dun Morogh", x = 83.9, y = 39.2 } }, actions = { { type = "accept", qid = 419, text = "Accept The Lost Pilot" } } },
-        { notes = { "Click |cSLG_OBJ_A Dwarven Corpse|r northwest of Hammerfoot, then slay |cSLG_MOB_Mangeclaw|r right nearby." }, waypoints = { { zone = "Dun Morogh", x = 79.7, y = 36.2 } }, actions = { { type = "turnin", qid = 419, text = "Turn in The Lost Pilot" }, { type = "accept", qid = 417, text = "Accept A Pilot's Revenge" }, { type = "complete", qid = 417, idx = 1, text = "Mangy Claw (1)" } } },
-        { target = "Pilot Hammerfoot", notes = { "Turn in to |cSLG_NPC_Pilot Hammerfoot|r." }, waypoints = { { zone = "Dun Morogh", x = 83.9, y = 39.2 } }, actions = { { type = "turnin", qid = 417, text = "Turn in A Pilot's Revenge" } } },
+        { raceMask = 77, target = "Beldin Steelgrill", notes = { "Leave Ironforge and talk to |cSLG_NPC_Beldin Steelgrill|r east of Kharanos." }, waypoints = { { zone = "Dun Morogh", x = 50.4, y = 49.1 } }, actions = { { type = "accept", qid = 96408, text = "Accept A Visitor to Dun Morogh" } } },
+        { raceMask = 77, target = "Rudra Amberstill", notes = { "Run east to Amberstill Ranch and talk to |cSLG_NPC_Rudra Amberstill|r." }, waypoints = { { zone = "Dun Morogh", x = 63.1, y = 49.9 } }, actions = { { type = "accept", qid = 314, text = "Accept Protecting the Herd" } } },
+        { raceMask = 77, notes = { "Slay |cSLG_MOB_Vagash|r on the ridge north of the ranch." }, waypoints = { { zone = "Dun Morogh", x = 62.6, y = 46.0 } }, actions = { { type = "complete", qid = 314, idx = 1, text = "Fang of Vagash (1)" } } },
+        { raceMask = 77, target = "Rudra Amberstill", notes = { "Turn in to |cSLG_NPC_Rudra Amberstill|r." }, waypoints = { { zone = "Dun Morogh", x = 63.1, y = 49.9 } }, actions = { { type = "turnin", qid = 314, text = "Turn in Protecting the Herd" } } },
+        { raceMask = 77, target = "Earthseer Farsen", notes = { "At the campsite above Gol'Bolar Quarry, talk to |cSLG_NPC_Earthseer Farsen|r." }, waypoints = { { zone = "Dun Morogh", x = 64.9, y = 58.5 } }, actions = { { type = "turnin", qid = 96408, text = "Turn in A Visitor to Dun Morogh" }, { type = "accept", qid = 96392, text = "Accept Farsen's Watch" }, { type = "complete", qid = 96392, idx = 1, text = "Speak with Earthseer Farsen" }, { type = "turnin", qid = 96392, text = "Turn in Farsen's Watch" }, { type = "accept", qid = 96390, text = "Accept Nip 'Em in the Bud" } } },
+        { raceMask = 77, target = "Senator Mehr Stonehallow", notes = { "Talk to |cSLG_NPC_Senator Mehr Stonehallow|r." }, waypoints = { { zone = "Dun Morogh", x = 68.7, y = 56.0 } }, actions = { { type = "accept", qid = 433, text = "Accept The Public Servant" } } },
+        { raceMask = 77, target = "Foreman Stonebrow", notes = { "Talk to |cSLG_NPC_Foreman Stonebrow|r." }, waypoints = { { zone = "Dun Morogh", x = 69.1, y = 56.3 } }, actions = { { type = "accept", qid = 432, text = "Accept Those Blasted Troggs!" } } },
+        { raceMask = 77, notes = { "Clear the Rockjaw troggs in Gol'Bolar Quarry." }, waypoints = { { zone = "Dun Morogh", x = 71.0, y = 55.5, radius = 35 } }, actions = { { type = "complete", qid = 432, idx = 1, text = "Rockjaw Skullthumper slain (6)" }, { type = "complete", qid = 433, idx = 1, text = "Rockjaw Bonesnapper slain (10)" } } },
+        { raceMask = 77, target = "Senator Mehr Stonehallow", notes = { "Talk to |cSLG_NPC_Senator Mehr Stonehallow|r." }, waypoints = { { zone = "Dun Morogh", x = 68.7, y = 56.0 } }, actions = { { type = "turnin", qid = 433, text = "Turn in The Public Servant" } } },
+        { raceMask = 77, target = "Foreman Stonebrow", notes = { "Talk to |cSLG_NPC_Foreman Stonebrow|r." }, waypoints = { { zone = "Dun Morogh", x = 69.1, y = 56.3 } }, actions = { { type = "turnin", qid = 432, text = "Turn in Those Blasted Troggs!" } } },
+        { raceMask = 77, notes = { "East of the quarry, slay 10 |cSLG_MOB_Dark Iron Spies|r." }, waypoints = { { zone = "Dun Morogh", x = 77.0, y = 61.5, radius = 35 }, { zone = "Dun Morogh", x = 79.2, y = 58.5, radius = 35 }, { zone = "Dun Morogh", x = 75.5, y = 64.0, radius = 35 } }, actions = { { type = "complete", qid = 96390, idx = 1, text = "Dark Iron Spy slain (10)" } } },
+        { raceMask = 77, target = "Earthseer Farsen", notes = { "Turn in to |cSLG_NPC_Earthseer Farsen|r." }, waypoints = { { zone = "Dun Morogh", x = 64.9, y = 58.5 } }, actions = { { type = "turnin", qid = 96390, text = "Turn in Nip 'Em in the Bud" } } },
+        { raceMask = 77, target = "Pilot Hammerfoot", notes = { "Run northeast to |cSLG_NPC_Pilot Hammerfoot|r." }, waypoints = { { zone = "Dun Morogh", x = 83.9, y = 39.2 } }, actions = { { type = "accept", qid = 419, text = "Accept The Lost Pilot" } } },
+        { raceMask = 77, notes = { "Click |cSLG_OBJ_A Dwarven Corpse|r northwest of Hammerfoot, then slay |cSLG_MOB_Mangeclaw|r right nearby." }, waypoints = { { zone = "Dun Morogh", x = 79.7, y = 36.2 } }, actions = { { type = "turnin", qid = 419, text = "Turn in The Lost Pilot" }, { type = "accept", qid = 417, text = "Accept A Pilot's Revenge" }, { type = "complete", qid = 417, idx = 1, text = "Mangy Claw (1)" } } },
+        { raceMask = 77, target = "Pilot Hammerfoot", notes = { "Turn in to |cSLG_NPC_Pilot Hammerfoot|r." }, waypoints = { { zone = "Dun Morogh", x = 83.9, y = 39.2 } }, actions = { { type = "turnin", qid = 417, text = "Turn in A Pilot's Revenge" } } },
         { path = { { zone = "Dun Morogh", x = 85.0, y = 51.0, radius = 45, label = "South Gate Pass Tunnel" } }, target = "Mountaineer Cobbleflint", notes = { "Run through South Gate Pass tunnel into Loch Modan and talk to |cSLG_NPC_Mountaineer Cobbleflint|r at the guard post." }, waypoints = { { zone = "Loch Modan", x = 22.1, y = 73.1 } }, actions = { { type = "accept", qid = 224, text = "Accept In Defense of the King's Lands" } } },
         { target = "Captain Rugelfuss", notes = { "Talk to |cSLG_NPC_Captain Rugelfuss|r." }, waypoints = { { zone = "Loch Modan", x = 23.2, y = 73.7 } }, actions = { { type = "accept", qid = 267, text = "Accept The Trogg Threat" } } },
         { target = "Mountaineer Kadrell", notes = { "Skip the troggs for now: run north to Thelsamar and talk to |cSLG_NPC_Mountaineer Kadrell|r along the road." }, waypoints = { { zone = "Loch Modan", x = 32.6, y = 49.7 } }, actions = { { type = "accept", qid = 416, text = "Accept Rat Catching" }, { type = "accept", qid = 1339, text = "Accept Mountaineer Stormpike's Task" } } },
@@ -164,7 +180,8 @@ SLG:RegisterGuide({
         { target = "Mountaineer Cobbleflint", notes = { "Talk to |cSLG_NPC_Mountaineer Cobbleflint|r." }, waypoints = { { zone = "Loch Modan", x = 22.1, y = 73.1 } }, actions = { { type = "turnin", qid = 224, text = "Turn in In Defense of the King's Lands" } } },
         { target = "Captain Rugelfuss", notes = { "Talk to |cSLG_NPC_Captain Rugelfuss|r." }, waypoints = { { zone = "Loch Modan", x = 23.2, y = 73.7 } }, actions = { { type = "turnin", qid = 267, text = "Turn in The Trogg Threat" } } },
         { stickyUntil = "LochNorthDone", notes = { "Kill Bears, Boars, and Spiders along the western Loch shore for Thelsamar Blood Sausages." }, actions = { { type = "complete", qid = 418, idx = 1, text = "Bear Meat (3)" }, { type = "complete", qid = 418, idx = 2, text = "Boar Intestines (3)" }, { type = "complete", qid = 418, idx = 3, text = "Spider Ichor (3)" } } },
-        { target = "Mountaineer Stormpike", notes = { "Run north to Algaz Station and talk to |cSLG_NPC_Mountaineer Stormpike|r." }, waypoints = { { zone = "Loch Modan", x = 24.8, y = 18.4 } }, actions = { { type = "turnin", qid = 353, text = "Turn in Stormpike's Delivery" }, { type = "turnin", qid = 1339, text = "Turn in Mountaineer Stormpike's Task" }, { type = "accept", qid = 1338, text = "Accept Stormpike's Order" }, { type = "accept", qid = 307, text = "Accept Filthy Paws" } } },
+        { ifQuest = 353, target = "Mountaineer Stormpike", notes = { "Run north to Algaz Station and talk to |cSLG_NPC_Mountaineer Stormpike|r." }, waypoints = { { zone = "Loch Modan", x = 24.8, y = 18.4 } }, actions = { { type = "turnin", qid = 353, text = "Turn in Stormpike's Delivery" } } },
+        { target = "Mountaineer Stormpike", notes = { "Run north to Algaz Station and talk to |cSLG_NPC_Mountaineer Stormpike|r." }, waypoints = { { zone = "Loch Modan", x = 24.8, y = 18.4 } }, actions = { { type = "turnin", qid = 1339, text = "Turn in Mountaineer Stormpike's Task" }, { type = "accept", qid = 1338, text = "Accept Stormpike's Order" }, { type = "accept", qid = 307, text = "Accept Filthy Paws" } } },
         { notes = { "Clear Silver Stream Mine for 12 Tunnel Rat Ears and 4 Miners' Gear crates." }, waypoints = { { zone = "Loch Modan", x = 35.5, y = 24.5, radius = 35 } }, actions = { { type = "complete", qid = 416, idx = 1, text = "Tunnel Rat Ear (12)" }, { type = "complete", qid = 307, idx = 1, text = "Miners' Gear (4)" } } },
         { target = "Norric Lochthane", notes = { "Turn in Snowbound to |cSLG_NPC_Norric Lochthane|r at his house on the northwest shore." }, waypoints = { { zone = "Loch Modan", x = 41.8, y = 19.1 } }, actions = { { type = "turnin", qid = 86667, text = "Turn in Snowbound" } } },
         { target = "Mountaineer Stormpike", notes = { "Turn in Filthy Paws to |cSLG_NPC_Mountaineer Stormpike|r." }, waypoints = { { zone = "Loch Modan", x = 24.8, y = 18.4 } }, actions = { { type = "turnin", qid = 307, text = "Turn in Filthy Paws" } } },
@@ -175,7 +192,7 @@ SLG:RegisterGuide({
         { raceMask = 68, target = "Golnir Bouldertoe", notes = { "Turn in to |cSLG_NPC_Golnir Bouldertoe|r." }, waypoints = { { zone = "Ironforge", x = 51.5, y = 26.3 } }, actions = { { type = "turnin", qid = 6391, text = "Turn in Ride to Ironforge" }, { type = "accept", qid = 6388, text = "Accept Gryth Thurden" } } },
         { raceMask = 68, target = "Gryth Thurden", notes = { "Turn in to |cSLG_NPC_Gryth Thurden|r." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "turnin", qid = 6388, text = "Turn in Gryth Thurden" }, { type = "accept", qid = 6392, text = "Accept Return to Brock" } } },
         { target = "Bink", notes = { "Train ONLY Conjure Food with |cSLG_NPC_Bink|r (save silver!).", "|cSLG_WARN_TALENT (L12-13):|r |cSLG_NPC_Improved Frostbolt 3/5|r at L12, |cSLG_NPC_Precision 1/3|r at L13." }, waypoints = { { zone = "Ironforge", x = 27.2, y = 8.3 } }, actions = { { type = "train", spellId = 587, text = "Train Conjure Food" }, { type = "train", spellId = 597, text = "Train Conjure Food (Rank 2)" } } },
-        { notes = { "|cSLG_WARN_MOUNTAIN DEATH-SKIP:|r Leave Ironforge and run west to |cSLG_OBJ_Brewnall Village|r. From the village, face straight north and climb the snowy slope over the mountains. When your zone text changes to |cSLG_WARN_Wetlands|r, jump off the cliff: the fall kills you and you Spirit Res at |cSLG_NPC_Menethil Harbor|r.", "Don't have Slow Fall on. If the climb doesn't work, fly to Thelsamar and take the Dun Algaz tunnel north into Wetlands instead." }, waypoints = { { zone = "Dun Morogh", x = 30.5, y = 44.0 } }, actions = { { type = "deathskip", dest = "Menethil Harbor", text = "Die in Wetlands & respawn at Menethil Harbor" } } },
+        { path = { { zone = "Dun Morogh", x = 30.5, y = 34.7, radius = 15, label = "Mountain climb" }, { zone = "Dun Morogh", x = 31.0, y = 32.5, radius = 15, label = "Mountain climb" }, { zone = "Dun Morogh", x = 31.4, y = 32.8, radius = 15, label = "Mountain climb" }, { zone = "Dun Morogh", x = 31.6, y = 31.5, radius = 15, label = "Mountain climb" }, { zone = "Dun Morogh", x = 31.6, y = 29.7, radius = 15, label = "Mountain climb" }, { zone = "Dun Morogh", x = 32.0, y = 28.1, radius = 15, label = "Mountain climb" }, { zone = "Dun Morogh", x = 32.5, y = 27.3, radius = 15, label = "Mountain climb" }, { zone = "Dun Morogh", x = 32.4, y = 26.2, radius = 15, label = "Mountain climb" } }, notes = { "|cSLG_WARN_MOUNTAIN DEATH-SKIP:|r Leave Ironforge and run west to the foot of the mountains, just north of |cSLG_OBJ_Brewnall Village|r. Follow the arrow up the slope, one spot at a time. At the last spot, keep going north and jump off the cliff. The fall kills you.", "Release your spirit and talk to the |cSLG_NPC_Spirit Healer|r at |cSLG_OBJ_Baradin Bay|r, just north of Menethil Harbor.", "Don't use Slow Fall or your racial glide. You get a few minutes of Resurrection Sickness, so let it wear off before you fight. If the climb doesn't work, fly to Thelsamar and take the Dun Algaz tunnel north into Wetlands instead." }, waypoints = { { zone = "Dun Morogh", x = 33.1, y = 24.6, radius = 15 } }, actions = { { type = "deathskip", dest = "Menethil Harbor", text = "Jump off the cliff & respawn at Baradin Bay" } } },
         { target = "Shellei Brondir", notes = { "Grab the Menethil Harbor Flight Path from |cSLG_NPC_Shellei Brondir|r." }, waypoints = { { zone = "Wetlands", x = 9.5, y = 59.7 } }, actions = { { type = "fp", node = "Menethil Harbor", text = "Get the Menethil Harbor flight path" } } },
         { notes = { "Take the northern dock boat straight to |cSLG_WARN_Auberdine, Darkshore|r!" }, waypoints = { { zone = "Wetlands", x = 4.7, y = 57.2 } }, actions = { { type = "zone", dest = "Darkshore", text = "Take the boat to Darkshore" } } },
     },
@@ -184,7 +201,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "13-15 Darkshore 1",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "1-24 Max-Speed Human AoE Mage",
+    subgroup = "1-24 Max-Speed Alliance AoE Mage",
     nextGuide = "15-17 Westfall & Stormwind",
     minLevel = 13, maxLevel = 15,
     steps = {
@@ -246,16 +263,23 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "15-17 Westfall & Stormwind",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "1-24 Max-Speed Human AoE Mage",
+    subgroup = "1-24 Max-Speed Alliance AoE Mage",
     nextGuide = "17-20 Darkshore 2 & Loch Modan",
     minLevel = 15, maxLevel = 17,
     steps = {
         { target = "Bink", notes = { "Train your Level 14 spells with |cSLG_NPC_Bink|r in Ironforge." }, waypoints = { { zone = "Ironforge", x = 27.2, y = 8.3 } }, actions = { { type = "train", spellId = 1449, text = "Train Arcane Explosion" }, { type = "train", spellId = 1460, text = "Train Arcane Intellect (Rank 2)" }, { type = "train", spellId = 2137, text = "Train Fire Blast (Rank 2)" }, { type = "train", spellId = 837, text = "Train Frostbolt (Rank 3)" } } },
-        { target = "Gryth Thurden", notes = { "Fly from Ironforge to Stormwind City." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "fly", dest = "Stormwind", text = "Fly to Stormwind" } } },
-        { target = "Dungar Longdrink", notes = { "Right at the flight roost, turn in |cSLG_OBJ_Dungar Longdrink|r to |cSLG_NPC_Dungar Longdrink|r and grab Return to Lewis." }, waypoints = { { zone = "Stormwind City", x = 71.3, y = 72.2 } }, actions = { { type = "turnin", qid = 6261, text = "Turn in Dungar Longdrink" }, { type = "accept", qid = 6285, text = "Accept Return to Lewis" } } },
-        { target = "Furen Longbeard", notes = { "Drop off Stormpike's Order with |cSLG_NPC_Furen Longbeard|r in the Dwarven District." }, waypoints = { { zone = "Stormwind City", x = 64.6, y = 37.2 } }, actions = { { type = "turnin", qid = 1338, text = "Turn in Stormpike's Order" } } },
-        { target = "Dungar Longdrink", notes = { "Fly from Stormwind to Sentinel Hill, Westfall." }, waypoints = { { zone = "Stormwind City", x = 71.3, y = 72.2 } }, actions = { { type = "fly", dest = "Sentinel Hill", text = "Fly to Sentinel Hill" } } },
-        { target = "Quartermaster Lewis", notes = { "Talk to |cSLG_NPC_Quartermaster Lewis|r." }, waypoints = { { zone = "Westfall", x = 57.0, y = 47.2 } }, actions = { { type = "turnin", qid = 6285, text = "Turn in Return to Lewis" } } },
+        { raceMask = 13, target = "Gryth Thurden", notes = { "Fly from Ironforge to Stormwind City." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "fly", dest = "Stormwind", text = "Fly to Stormwind" } } },
+        { raceMask = 4294967360, target = "Dungar Longdrink", notes = { "Take the |cSLG_OBJ_Deeprun Tram|r to Stormwind and unlock the flight path at |cSLG_NPC_Dungar Longdrink|r." }, waypoints = { { zone = "Stormwind City", x = 71.3, y = 72.2 } }, actions = { { type = "fp", node = "Stormwind", text = "Get the Stormwind flight path" } } },
+        { ifQuest = 6261, target = "Dungar Longdrink", notes = { "Right at the flight roost, turn in |cSLG_OBJ_Dungar Longdrink|r to |cSLG_NPC_Dungar Longdrink|r and grab Return to Lewis." }, waypoints = { { zone = "Stormwind City", x = 71.3, y = 72.2 } }, actions = { { type = "turnin", qid = 6261, text = "Turn in Dungar Longdrink" }, { type = "accept", qid = 6285, text = "Accept Return to Lewis" } } },
+        { ifQuest = 1338, target = "Furen Longbeard", notes = { "Drop off Stormpike's Order with |cSLG_NPC_Furen Longbeard|r in the Dwarven District." }, waypoints = { { zone = "Stormwind City", x = 64.6, y = 37.2 } }, actions = { { type = "turnin", qid = 1338, text = "Turn in Stormpike's Order" } } },
+        { raceMask = 13, target = "Dungar Longdrink", notes = { "Fly from Stormwind to Sentinel Hill, Westfall." }, waypoints = { { zone = "Stormwind City", x = 71.3, y = 72.2 } }, actions = { { type = "fly", dest = "Sentinel Hill", text = "Fly to Sentinel Hill" } } },
+        { raceMask = 4294967360, path = { { zone = "Elwynn Forest", x = 21.5, y = 79.5, radius = 45, label = "Westfall Bridge" } }, target = "Farmer Furlbrow", notes = { "Cross the bridge west into Westfall and talk to |cSLG_NPC_Farmer Furlbrow|r by his wagon." }, waypoints = { { zone = "Westfall", x = 60.0, y = 19.4 } }, actions = { { type = "accept", qid = 64, text = "Accept The Forgotten Heirloom" }, { type = "accept", qid = 109, text = "Accept Report to Gryan Stoutmantle" } } },
+        { raceMask = 4294967360, target = "Verna Furlbrow", notes = { "Talk to |cSLG_NPC_Verna Furlbrow|r." }, waypoints = { { zone = "Westfall", x = 59.9, y = 19.4 } }, actions = { { type = "accept", qid = 36, text = "Accept Westfall Stew" }, { type = "accept", qid = 151, text = "Accept Poor Old Blanchy" } } },
+        { raceMask = 4294967360, target = "Salma Saldean", notes = { "Talk to |cSLG_NPC_Salma Saldean|r." }, waypoints = { { zone = "Westfall", x = 56.4, y = 30.5 } }, actions = { { type = "turnin", qid = 36, text = "Turn in Westfall Stew" }, { type = "accept", qid = 38, text = "Accept Westfall Stew" }, { type = "accept", qid = 22, text = "Accept Goretusk Liver Pie" } } },
+        { raceMask = 4294967360, target = "Farmer Saldean", notes = { "Talk to |cSLG_NPC_Farmer Saldean|r." }, waypoints = { { zone = "Westfall", x = 56.0, y = 31.2 } }, actions = { { type = "accept", qid = 9, text = "Accept The Killing Fields" } } },
+        { raceMask = 4294967360, target = "Gryan Stoutmantle", notes = { "Inside Sentinel Hill Tower (ground floor), talk to |cSLG_NPC_Gryan Stoutmantle|r." }, waypoints = { { zone = "Westfall", x = 56.3, y = 47.5 } }, actions = { { type = "turnin", qid = 109, text = "Turn in Report to Gryan Stoutmantle" }, { type = "accept", qid = 12, text = "Accept The People's Militia" } } },
+        { raceMask = 4294967360, target = "Thor", notes = { "Unlock the Sentinel Hill flight path at |cSLG_NPC_Thor|r." }, waypoints = { { zone = "Westfall", x = 56.5, y = 52.6 } }, actions = { { type = "fp", node = "Sentinel Hill", text = "Get the Sentinel Hill flight path" } } },
+        { ifQuest = 6285, target = "Quartermaster Lewis", notes = { "Talk to |cSLG_NPC_Quartermaster Lewis|r." }, waypoints = { { zone = "Westfall", x = 57.0, y = 47.2 } }, actions = { { type = "turnin", qid = 6285, text = "Turn in Return to Lewis" } } },
         { target = "Captain Danuvin", notes = { "Talk to |cSLG_NPC_Captain Danuvin|r." }, waypoints = { { zone = "Westfall", x = 56.4, y = 47.6 } }, actions = { { type = "accept", qid = 102, text = "Accept Patrolling Westfall" } } },
         { target = "Scout Galiaan", notes = { "Talk to |cSLG_NPC_Scout Galiaan|r at the Sentinel Hill camp." }, waypoints = { { zone = "Westfall", x = 54.0, y = 53.0 } }, actions = { { type = "accept", qid = 153, text = "Accept Red Leather Bandanas" } } },
         { target = "Alba Fairmoon", notes = { "Talk to |cSLG_NPC_Alba Fairmoon|r just west of Scout Galiaan." }, waypoints = { { zone = "Westfall", x = 52.5, y = 53.0 } }, actions = { { type = "accept", qid = 92742, text = "Accept Testing the Wells" }, { type = "accept", qid = 92744, text = "Accept Murloc Gills" } } },
@@ -285,12 +309,12 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "17-20 Darkshore 2 & Loch Modan",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "1-24 Max-Speed Human AoE Mage",
+    subgroup = "1-24 Max-Speed Alliance AoE Mage",
     nextGuide = "20-22 Redridge Mountains (Blizzard AoE)",
     minLevel = 17, maxLevel = 20,
     steps = {
         { target = "Gryth Thurden", notes = { "Fly from Ironforge to Thelsamar, Loch Modan." }, waypoints = { { zone = "Ironforge", x = 55.5, y = 47.7 } }, actions = { { type = "fly", dest = "Thelsamar", text = "Fly to Thelsamar" } } },
-        { raceMask = 68, target = "Brock Stoneseeker", notes = { "Talk to |cSLG_NPC_Brock Stoneseeker|r." }, waypoints = { { zone = "Loch Modan", x = 37.0, y = 47.8 } }, actions = { { type = "turnin", qid = 6392, text = "Turn in Return to Brock" } } },
+        { ifQuest = 6392, raceMask = 68, target = "Brock Stoneseeker", notes = { "Talk to |cSLG_NPC_Brock Stoneseeker|r." }, waypoints = { { zone = "Loch Modan", x = 37.0, y = 47.8 } }, actions = { { type = "turnin", qid = 6392, text = "Turn in Return to Brock" } } },
         { target = "Jern Hornhelm", notes = { "Talk to |cSLG_NPC_Jern Hornhelm|r." }, waypoints = { { zone = "Loch Modan", x = 37.2, y = 47.4 } }, actions = { { type = "accept", qid = 436, text = "Accept Ironband's Excavation" } } },
         { notes = { "Swim out to the small Loch island and click the |cSLG_OBJ_Discarded Fishing Toolbox|r for Silver of the Waves." }, waypoints = { { zone = "Loch Modan", x = 45.7, y = 43.3 } }, actions = { { type = "accept", qid = 86614, text = "Accept Silver of the Waves" } } },
         { target = "Khara Deepwater", notes = { "Turn in Silver of the Waves to |cSLG_NPC_Khara Deepwater|r on the west shore.", "|cSLG_WARN_GEAR UPGRADE:|r Equip |cSLG_LOOT_Repurposed Hair Band|r (+2 Int, +2 Spi Wrists)!" }, waypoints = { { zone = "Loch Modan", x = 40.3, y = 39.3 } }, actions = { { type = "turnin", qid = 86614, text = "Turn in Silver of the Waves" } } },
@@ -346,7 +370,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "20-22 Redridge Mountains (Blizzard AoE)",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "1-24 Max-Speed Human AoE Mage",
+    subgroup = "1-24 Max-Speed Alliance AoE Mage",
     nextGuide = "22-24 Wetlands & Duskwood (Blizzard AoE)",
     minLevel = 20, maxLevel = 21,
     steps = {
@@ -382,7 +406,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "22-24 Wetlands & Duskwood (Blizzard AoE)",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "1-24 Max-Speed Human AoE Mage",
+    subgroup = "1-24 Max-Speed Alliance AoE Mage",
     nextGuide = "24-27 Wetlands AoE (Raptors & Cursed Marines)",
     minLevel = 21, maxLevel = 24,
     steps = {

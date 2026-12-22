@@ -31,6 +31,7 @@ Engine.activeStickies = {}   -- currently active #completewith background steps
 Engine.castSeen = {}         -- [stepIdx] = true when cast/hs observed
 Engine.deathSeen = {}        -- [stepIdx] = true when deathskip observed
 Engine.boundSeen = {}        -- [stepIdx] = true when HEARTHSTONE_BOUND observed in target zone
+Engine.lookSeen = {}         -- [stepIdx] = true once the player has had a look around a "look" step's spot
 Engine.manualBrowse = false  -- true when user stepped back with < so events don't snap forward
 Engine.browseStepWasDone = false
 Engine.lastXP = 0
@@ -241,6 +242,8 @@ function Engine:LoadGuide(guideId, keepStep)
     self.castSeen = {}
     self.deathSeen = {}
     self.boundSeen = {}
+    self.lookSeen = {}
+    self._lookStep, self._lookSecs = nil, nil
     self.manualBrowse = false
     self.browseStepWasDone = false
 
@@ -301,6 +304,8 @@ function Engine:ResetCurrentGuide()
     self.castSeen = {}
     self.deathSeen = {}
     self.boundSeen = {}
+    self.lookSeen = {}
+    self._lookStep, self._lookSecs = nil, nil
     self.manualBrowse = false
     self.browseStepWasDone = false
     self:Evaluate(true)
@@ -502,6 +507,11 @@ function Engine:EvalActionRaw(act, stepIdx)
             end
         end
         return done, label
+    elseif t == "look" then
+        -- a rare or roaming mob: done once the player has looked around there, has its item, or has the quest
+        local done = self.lookSeen[stepIdx] or (act.itemId and (SLG.GetItemCount(act.itemId) or 0) > 0)
+            or (act.qid and (SLG:IsOnQuest(act.qid) or SLG.IsQuestCompleted(act.qid)))
+        return done and true or false, act.text or "Look around here"
     elseif t == "deathskip" then
         local done = self.deathSeen[stepIdx] and true or false
         if not done and act.dest then
@@ -596,15 +606,28 @@ function Engine:IsStepEligible(step)
             return false
         end
     end
+    -- needQuest: on top of the rule below, this quest (or each in the list) must be finished first
+    if type(step.needQuest) == "table" then
+        for _, q in ipairs(step.needQuest) do
+            if not SLG.IsQuestCompleted(q) then return false end
+        end
+    elseif step.needQuest and not SLG.IsQuestCompleted(step.needQuest) then return false end
     -- Item-started side chains: shown only once the item has dropped (ifItem) or the quest
     -- they hang off is in the log or done (ifQuest), so a rare drop never blocks the route.
-    if step.ifItem or step.ifQuest then
+    -- ifItems = { {id, count}, ... }: all of them, in full (quests that ask for bought goods).
+    if step.ifItem or step.ifItems or step.ifQuest then
         local held = false
         if step.ifQuest and (SLG:IsOnQuest(step.ifQuest) or SLG.IsQuestCompleted(step.ifQuest)) then
             held = true
         end
         if not held and step.ifItem and (SLG.GetItemCount(step.ifItem) or 0) > 0 then
             held = true
+        end
+        if not held and step.ifItems then
+            held = true
+            for _, it in ipairs(step.ifItems) do
+                if (SLG.GetItemCount(it[1]) or 0) < it[2] then held = false; break end
+            end
         end
         if not held then
             for _, act in ipairs(step.actions or {}) do
@@ -738,6 +761,44 @@ function Engine:ComputeStickies()
     end
     self.activeStickies = stickies
     return stickies
+end
+
+-- "look" steps: checked once a second, and only while one is the current step. Done after a short stay at
+-- the spot (time in combat doesn't count, so there is time to kill and loot), or when the player leaves it.
+local LOOK_NEAR, LOOK_AREA, LOOK_SECS = 40, 150, 45 -- yards to arrive, yards to stay, seconds
+function Engine:CheckLookStep()
+    local idx = self.stepIdx
+    local step = self.currentGuide and self.currentGuide.steps[idx]
+    local act = step and step.actions and step.actions[1]
+    if not act or act.type ~= "look" or self.lookSeen[idx] then return end
+    local wp = step.waypoints and step.waypoints[1]
+    if not wp or (UnitOnTaxi and UnitOnTaxi("player")) or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return end
+    local dist, _, sameCont = SLG.MapData:GetVectorToWaypoint(wp.zone, wp.x, wp.y)
+    if not dist then return end
+    if self._lookStep ~= step then self._lookStep, self._lookSecs = step, nil end
+    local here = sameCont and dist <= LOOK_AREA
+    if not self._lookSecs then
+        if sameCont and dist <= LOOK_NEAR then self._lookSecs = 0 end
+        return
+    end
+    if here and not (UnitAffectingCombat and UnitAffectingCombat("player")) then self._lookSecs = self._lookSecs + 1 end
+    if not here or self._lookSecs >= LOOK_SECS then
+        self._lookStep, self._lookSecs = nil, nil
+        self.lookSeen[idx] = true
+        self:ScheduleEventEvaluate()
+    end
+end
+
+function Engine:WatchLookStep()
+    local step = self.currentGuide and self.currentGuide.steps[self.stepIdx]
+    local act = step and step.actions and step.actions[1]
+    local want = act and act.type == "look" and not self.lookSeen[self.stepIdx]
+    if want and not self._lookTicker and C_Timer and C_Timer.NewTicker then
+        self._lookTicker = C_Timer.NewTicker(1, function() self:CheckLookStep() end)
+    elseif not want and self._lookTicker then
+        self._lookTicker:Cancel()
+        self._lookTicker = nil
+    end
 end
 
 -- Check if the NEXT 1-click object/turnin step is already within proximityAlertYd!
@@ -903,6 +964,7 @@ function Engine:Evaluate(autoAdvance)
     end
 
     self:ComputeStickies()
+    self:WatchLookStep()
     self:RefreshDynamicWaypoint()
     if SLG.Pins then
         local ghostTag = (UnitIsGhost and UnitIsGhost("player")) and ":G" or ""

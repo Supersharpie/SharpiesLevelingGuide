@@ -14,7 +14,7 @@ SLG:RegisterDeferredPack("Alliance", function()
 SLG:RegisterGuide({
     name = "52-55 WPL AoE (Sorrow Hill & Dalson's Tears)",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "52-60 Max-Speed Human AoE Mage",
+    subgroup = "52-60 Max-Speed Alliance AoE Mage",
     nextGuide = "55-57 WPL Gahrron's & Winterspring AoE",
     minLevel = 52, maxLevel = 55,
     steps = {
@@ -32,6 +32,8 @@ SLG:RegisterGuide({
         { mobMinLvl = 52, mobMaxLvl = 54, aoeMount = true, notes = { "|cSLG_WARN_AoE CAMP #38 — DALSON'S TEARS (L52-54 PURE MELEE ZOMBIES, 47 SPAWNS!):|r Mount-pull 6 |cSLG_MOB_Blighted Zombies|r (sized for Forever L46+ +25% HP/+20% dmg) & |cSLG_MOB_Rotting Cadavers|r (zero casters!), Ice Barrier R3 -> Nova -> |cSLG_WARN_Blizzard R5|r -> Cone of Cold R4! Slay |cSLG_MOB_Cauldron Lord Malvinious|r (46.1,52.6), click the Cauldron, and grind straight to Level 54!", "|cSLG_WARN_TALENT (L54):|r |cSLG_NPC_Arcane Concentration 2/5|r!" }, waypoints = { { zone = "Western Plaguelands", x = 46.7, y = 51.7, radius = 40 }, { zone = "Western Plaguelands", x = 46.3, y = 52.0, radius = 40 }, { zone = "Western Plaguelands", x = 46.2, y = 51.9, radius = 35 } }, actions = { { type = "complete", qid = 5219, idx = 1, text = "Dalson's Tears Cauldron Key (1)" }, { type = "turnin", qid = 5219, text = "Turn in Target: Dalson's Tears" }, { type = "accept", qid = 5220, text = "Accept Return to Chillwind Camp" }, { type = "xp", level = 54, text = "AoE Dalson's Tears until Level 54!" } } },
         { notes = { "DING LEVEL 54! Cast |cSLG_WARN_Teleport: Stormwind|r to turn in Better Late Than Never (+2,550 FREE XP!) and train |cSLG_WARN_Arcane Explosion (Rank 6)|r!" }, actions = { { type = "cast", spellId = 3561, dest = "Stormwind", text = "Cast Teleport: Stormwind" } } },
         { target = "Royal Factor Bathrilor", notes = { "Inside Stormwind City Hall (Cathedral Square), turn in to |cSLG_NPC_Royal Factor Bathrilor|r (+2,550 XP!)." }, waypoints = { { zone = "Stormwind City", x = 57.2, y = 48.1 } }, actions = { { type = "turnin", qid = 5022, text = "Turn in Better Late Than Never" } } },
+        { target = "Royal Factor Bathrilor", notes = { "Talk to |cSLG_NPC_Royal Factor Bathrilor|r again." }, waypoints = { { zone = "Stormwind City", x = 57.2, y = 48.1 } }, actions = { { type = "accept", qid = 5048, text = "Accept Good Natured Emma" } } },
+        { target = "Ol' Emma", notes = { "Turn in to |cSLG_NPC_Ol' Emma|r (+5,100 XP). She walks around this part of the city." }, waypoints = { { zone = "Stormwind City", x = 60.2, y = 57 } }, actions = { { type = "turnin", qid = 5048, text = "Turn in Good Natured Emma" } } },
         { target = "Jennea Cannon", notes = { "In the Mage Quarter tower, train |cSLG_WARN_Arcane Explosion (Rank 6)|r with |cSLG_NPC_Jennea Cannon|r!" }, waypoints = { { zone = "Stormwind City", x = 49.6, y = 85.8 } }, actions = { { type = "train", spellId = 10202, text = "Train Arcane Explosion (Rank 6)" } } },
         { notes = { "Hearth straight back to Southshore!" }, actions = { { type = "hs", dest = "Southshore", text = "Hearth to Southshore" } } },
         { target = "Darla Harris", notes = { "Fly from Southshore straight up to Chillwind Camp." }, waypoints = { { zone = "Hillsbrad Foothills", x = 49.3, y = 52.3 } }, actions = { { type = "fly", dest = "Chillwind Camp", text = "Fly to Chillwind Camp" } } },
@@ -51,7 +53,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "55-57 WPL Gahrron's & Winterspring AoE",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "52-60 Max-Speed Human AoE Mage",
+    subgroup = "52-60 Max-Speed Alliance AoE Mage",
     nextGuide = "57-60 Mount Hyjal (Forever Endgame!) & Ding 60!",
     minLevel = 55, maxLevel = 57,
     steps = {
@@ -80,7 +82,7 @@ SLG:RegisterGuide({
 SLG:RegisterGuide({
     name = "57-60 Mount Hyjal (Forever Endgame!) & Ding 60!",
     group = "Sharpie's Forever AoE Mage",
-    subgroup = "52-60 Max-Speed Human AoE Mage",
+    subgroup = "52-60 Max-Speed Alliance AoE Mage",
     minLevel = 57, maxLevel = 60,
     steps = {
         { path = { { zone = "Winterspring", x = 59.0, y = 78.0, radius = 55, label = "Darkwhisper Gorge -> Hyjal Path" } }, target = "Ketharas", notes = { "|cSLG_WARN_WELCOME TO WOW FOREVER'S MOUNT HYJAL (L56-60)!|r Ride south from Everlook through Darkwhisper Gorge up into Mount Hyjal and talk to |cSLG_NPC_Ketharas|r (+10,150 XP!)." }, waypoints = { { zone = "Mount Hyjal", x = 73.3, y = 81.9 } }, actions = { { type = "accept", qid = 95568, text = "Accept Seeds for a New Season" }, { type = "accept", qid = 95569, text = "Accept Hope for Hatchlings" } } },
