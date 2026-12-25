@@ -639,6 +639,24 @@ function Engine:IsStepEligible(step)
         end
         if not held then return false end
     end
+    -- ifSkill = { 356, 1 }: a quest that needs a profession rank (skill line ID, rank), shown only with that rank
+    -- (or once its quest is in the log or done), so a character without it never stalls there.
+    -- The ID works in every client language; a name ("Fishing") is still read the old way.
+    if step.ifSkill then
+        local want, cur = step.ifSkill[1], 0
+        if type(want) == "number" then
+            cur = SLG.GetProfessionSkillByLine and SLG:GetProfessionSkillByLine(want) or 0
+        else
+            cur = SLG.GetProfessionSkill and SLG:GetProfessionSkill(want) or 0
+        end
+        if (cur or 0) < (step.ifSkill[2] or 1) then
+            local holding = false
+            for _, act in ipairs(step.actions or {}) do
+                if act.qid and (SLG:IsOnQuest(act.qid) or SLG.IsQuestCompleted(act.qid)) then holding = true; break end
+            end
+            if not holding then return false end
+        end
+    end
     if step.dungeon then
         if not (SLG.IncludeDungeons and SLG:IncludeDungeons()) then
             -- Never hide a dungeon objective/turn-in if the player already accepted that quest!
@@ -870,7 +888,7 @@ function Engine:RefreshDynamicWaypoint()
     else
         wp, cIdx, cTotal, _, viaLabel = SLG.MapData:SelectBestWaypoint(g.id, self.stepIdx, step)
     end
-    local label = viaLabel or step.target or openLabel or (step.actions and step.actions[1] and step.actions[1].text)
+    local label = viaLabel or (openAct and openAct.at and openLabel) or step.target or openLabel or (step.actions and step.actions[1] and step.actions[1].text)
         or (wp and wp.zone) or ""
     local prox = self:CheckNearbyUpcomingStep()
     if SLG.Arrow then
@@ -1368,6 +1386,7 @@ function Engine:OnEvent(event, arg1, arg2, arg3)
                 return
             end
         end
+        self._lastPinKey = nil    -- ifSkill steps may have just opened: redraw the next-step pins
         if SLG.UI and SLG.UI.menu and SLG.UI.menu:IsShown() and SLG:GetActivePack() == "professions" then
             SLG.UI:RebuildChapterList()
         end

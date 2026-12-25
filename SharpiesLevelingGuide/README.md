@@ -2,7 +2,7 @@
 
 A 1-60 leveling guide for **WoW Forever**, with its own walking routes.
 
-**Version 1.5.5** · WoW Forever only · English
+**Version 1.5.6** · WoW Forever only · English
 
 ## What it does
 

@@ -518,6 +518,7 @@ function Options:BuildDisplayPanel(p)
             SLG_DB.hudScale = v
             if SLG.UI and SLG.UI.frame and not (InCombatLockdown and InCombatLockdown()) then
                 SLG.UI.frame:SetScale(v)
+                if SLG.UI.menu and SLG.UI.menu:IsShown() then SLG.UI:RefreshChapterMenu() end  -- the open Chapters menu follows
             end
         end)
     y = self:AddSlider(p, y, "HUD Opacity", 0.20, 1.00, 0.05,

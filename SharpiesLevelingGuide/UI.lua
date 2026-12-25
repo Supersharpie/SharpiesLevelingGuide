@@ -1287,6 +1287,7 @@ function UI:RefreshChapterMenu()
     end
     menu:ClearAllPoints()
     local hud = self.frame
+    menu:SetScale(hud and hud:GetScale() or 1)  -- the same size as the guide window it opens beside (HUD Scale)
     local left = hud and hud:GetLeft()
     if hud and left and left * hud:GetEffectiveScale() < (menu:GetWidth() + 10) * menu:GetEffectiveScale() then
         menu:SetPoint("TOPLEFT", hud, "TOPRIGHT", 6, 0)

@@ -133,7 +133,7 @@ do
     end)
 end
 
-SLG.VERSION = "1.5.5"
+SLG.VERSION = "1.5.6"
 
 -- Native WoW Key Bindings labels (ESC -> Key Bindings -> Sharpie's Leveling Guide)
 _G.BINDING_HEADER_SLG = "Sharpie's Leveling Guide"
@@ -633,6 +633,21 @@ end
 function SLG.HasBitOverlap(mask, playerBit)
     if not mask or mask == 0 or not playerBit or playerBit == 0 then return true end
     return (math.floor(mask / playerBit) % 2) == 1
+end
+
+-- A profession's rank by its skill line ID (Fishing 356, Blacksmithing 164 ...): the same in every client language.
+-- Forever has GetProfessions/GetProfessionInfo (7th return = skill line); no skill-line API answers 0, 0.
+function SLG:GetProfessionSkillByLine(lineId)
+    if not lineId or not (GetProfessions and GetProfessionInfo) then return 0, 0 end
+    local ok, a, b, c, d, e, f = pcall(GetProfessions)
+    if not ok then return 0, 0 end
+    for _, idx in ipairs({ a or 0, b or 0, c or 0, d or 0, e or 0, f or 0 }) do
+        if idx > 0 then
+            local ok2, _, _, rank, maxRank, _, _, line = pcall(GetProfessionInfo, idx)
+            if ok2 and line == lineId then return rank or 0, maxRank or 0 end
+        end
+    end
+    return 0, 0
 end
 
 function SLG:GetProfessionSkill(profName)

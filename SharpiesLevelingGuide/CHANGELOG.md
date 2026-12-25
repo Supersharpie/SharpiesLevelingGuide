@@ -1,5 +1,26 @@
 # Sharpie's Leveling Guide - Version History
 
+## v1.5.6
+
+### Changed
+- **AoE Mage talents (Alliance and Horde):** every talent note follows the new Frost: AoE Leveling order. Use Arcane Missiles on single mobs until Blizzard at 22; the Horde guide now trains them too.
+- **For Love Eternal (Darkshore):** if you come in on the boat from Menethil, you now take this quest on the pier as you land, instead of running back for it later.
+
+### Fixed
+- **Auberdine:** the guide now sends you upstairs to Wizbang Cranktoggle and Sentinel Elissa Starbreeze, and no longer says Terenthis is upstairs.
+- **Upper floors:** the route now leads up the stairs to Khelden Bremen, Zaldimar Wefhellt, Wiley the Black, Janice Felstone and Stoley's Shipment. It used to stop on the floor below, and standing right under them no longer counts as arrived. On the way back down it no longer cuts through the floor.
+- **Docks and platforms:** the route now goes up the ramp to Gwennyth Bly'Leggonde and Caylais Moonfeather in Auberdine. Gemmil, Overseer Oilfist, Evonice Sootsmoker, Sos'mol and Sian'dur, who also stand on raised platforms, get better routes too. These routes used to lead through the side.
+- **Sunken ships and deep water:** the route now swims straight to stops in deep water, like the Silver Dawning and the Mist Veil in Darkshore. It used to go a long way round.
+- **Buzzbox 411 (Darkshore):** the guide now sends you to Threshers by the two shipwrecks, close to the buzzbox. The AoE Mage guide gets the eyes first, so you no longer turn back for them after the lockboxes.
+- **Steps with more than one stop (AoE Mage):** the arrow now moves on to the next NPC or object. It used to stay on the first one, for example on the Beached Sea Creature instead of Buzzbox 411 in Darkshore. Also fixed for the Tower of Althalaxx, the last beached turtles, Booty Bay and Marshal's Refuge.
+- **Laughing Sisters (Horde AoE Mage):** you now turn it in to Kil'hala at the Crossroads, not to Deino in Orgrimmar.
+- **Easy Strider Living (AoE Mage, Darkshore):** the step now says it needs Cooking 10. If you skip it, its other steps are left out too. The Goldshire inn step now tells you where to learn Cooking.
+- **Doors:** stops added in 1.5.5 that are inside buildings now get a route through the door.
+- **Winter Frontier Fishery (Azshara):** the guide now only sends you to this quest if you have Fishing. Without it, you could get stuck on the step.
+- **Back to the Grind (Mount Hyjal):** the quest needs Blacksmithing 225, and the guide now only shows it when you have that as well as the stones.
+- **Chapters menu size:** it now opens at the same size as the guide window, following the HUD Scale setting.
+- **Map pins for the next steps:** steps the guide leaves out for you (another class, a quest you don't have) no longer get a pin.
+
 ## v1.5.5
 
 ### Added

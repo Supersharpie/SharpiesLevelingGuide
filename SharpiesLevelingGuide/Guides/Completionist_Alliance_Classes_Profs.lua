@@ -862,8 +862,8 @@ SLG:RegisterCompletionistZone({
   subgroup = "Professions & Skills", category = "profession", zone = "Fishing",
   minLevel = 12, maxLevel = 45,
   quests = {
-    {1579,"Gaffer Jacks",12,1,{"Wizbang Cranktoggle","Darkshore",37.0,44.1},{"Wizbang Cranktoggle","Darkshore",37.0,44.1},nil,"Bring 8 Gaffer Jacks to Wizbang Cranktoggle in Auberdine.",{rl=10,rm=4294967373,oc=1}},
-    {1580,"Electropellers",12,2,{"Wizbang Cranktoggle","Darkshore",37.0,44.1},{"Wizbang Cranktoggle","Darkshore",37.0,44.1},nil,"Bring 12 Electropellers to Wizbang Cranktoggle in Auberdine.",{rl=10,rm=4294967373,oc=1}},
+    {1579,"Gaffer Jacks",12,1,{"Wizbang Cranktoggle","Darkshore",36.96,44.1},{"Wizbang Cranktoggle","Darkshore",36.96,44.1},nil,"Bring 8 Gaffer Jacks to Wizbang Cranktoggle in Auberdine.",{rl=10,rm=4294967373,oc=1}},
+    {1580,"Electropellers",12,2,{"Wizbang Cranktoggle","Darkshore",36.96,44.1},{"Wizbang Cranktoggle","Darkshore",36.96,44.1},nil,"Bring 12 Electropellers to Wizbang Cranktoggle in Auberdine.",{rl=10,rm=4294967373,oc=1}},
     {6607,"Nat Pagle, Angler Extreme",45,3,{"Nat Pagle","Dustwallow Marsh",58.6,60.1},{"Nat Pagle","Dustwallow Marsh",58.6,60.1},{{"Stranglethorn Vale",28.7,21.8},{"Stranglethorn Vale",27.0,39.7},{"Stranglethorn Vale",26.2,48.5},{"Stranglethorn Vale",26.3,67.8}},"Nat Pagle wants you to catch the following fish:; Misty Reed Mahi Mahi from the Misty Reed Strand in the Swamp of Sorrows.; A S...",{rl=35,oc=4}},
     {6609,"I Got Nothin' Left!",45,4,{"Grimnur Stonebrand","Ironforge",48.1,6.9},{"Nat Pagle","Dustwallow Marsh",58.6,60.1},nil,"Travel to Kalimdor, to the coastal city of Theramore. From there you must search for an island, south of the main town. Nat Pag...",{rl=35,rm=4294967373,ex={6607}}},
   },

@@ -779,7 +779,8 @@ local function Doors(cont)
         local v, n = {}, 0
         for num in string.gmatch(line, "%-?%d+") do n = n + 1; v[n] = tonumber(num) end
         -- z of the open ground, hall (1: a cavern street, always "indoors"), points before the door, then x, y steps (0.1 yd)
-        local e = { pts = {}, z = v[1] / 10, hall = v[2] == 1, nOut = v[3] }
+        -- the 2nd number also holds, times 2, the first point on the upper floor the spot is on (0: none)
+        local e = { pts = {}, z = v[1] / 10, hall = v[2] % 2 == 1, up = v[2] > 1 and floor(v[2] / 2) or nil, nOut = v[3] }
         local x, y = 0, 0
         for i = 4, n - 1, 2 do
             x, y = x + v[i], y + v[i + 1]
@@ -838,23 +839,26 @@ local function OnPath(pts, X, Y, from, to)
 end
 
 -- you are somewhere along this way in (inside = the game says you're indoors): where to join it
-local function JoinDoor(e, X, Y, inside)
+-- low: you haven't been up the stairs yet, so only the part below the upper floor counts
+local function JoinDoor(e, X, Y, inside, low)
     local n = #e.pts
     if n < 2 then return nil end
     local from, to, off = 1, n - 1, 3
     if not e.hall then
         if inside then from, off = max(1, e.nOut), 6 else to = min(n - 1, max(1, e.nOut)) end
     end
+    if low and e.up then to = min(to, e.up - 2) end
+    if from > to then return nil end
     local d, k, x, y = OnPath(e.pts, X, Y, from, to)
     if d and d <= off then return k, x, y, d end
 end
 
 -- the building you are in: the stored way that passes closest to you
-local function DoorHere(cont, X, Y)
+local function DoorHere(cont, X, Y, low)
     local best, bd, bk, bx, by
     for _, e in ipairs(Doors(cont)) do
         if X > e.x0 - 6 and X < e.x1 + 6 and Y > e.y0 - 6 and Y < e.y1 + 6 then
-            local k, x, y, d = JoinDoor(e, X, Y, true)
+            local k, x, y, d = JoinDoor(e, X, Y, true, low)
             if k and (not bd or d < bd) then best, bd, bk, bx, by = e, d, k, x, y end
         end
     end
@@ -868,7 +872,7 @@ local function ViaSpot(e, k, o)
     local pts = {}
     for i = 1, #o.pts do pts[i] = o.pts[i] end
     for i = #e.pts - 1, k + 1, -1 do pts[#pts + 1] = e.pts[i] end
-    return { pts = pts, z = o.z, hall = o.hall, nOut = o.nOut }
+    return { pts = pts, z = o.z, hall = o.hall, nOut = o.nOut, up = o.up }
 end
 
 local function Length(pts)
@@ -897,8 +901,8 @@ local function OneRoute(cont, sx, sy, tx, ty, sz, swimming, D, E, k, x, y)
         for i = k, 1, -1 do
             local p = E.pts[i]
             add(p[1], p[2])
-            if D then                  -- same building: over to the target's way as soon as they meet
-                local jk, jx, jy, jd = JoinDoor(D, p[1], p[2], i > E.nOut)
+            if D and (D.up or not E.up or i < E.up) then   -- same floor of the same building: over to the target's way as soon as they meet
+                local jk, jx, jy, jd = JoinDoor(D, p[1], p[2], i > E.nOut, not E.up)
                 if jk and jd <= 1 then return into(jk + 1, jx, jy) end
             end
         end
@@ -922,20 +926,35 @@ end
 -- inside: true / false from the game for you; nil for a leg between two guide spots
 -- The route in three parts: out of the building you're in, over the grid, in through the door of the target's.
 -- With more than one way in or out, the shortest of the likeliest few.
-local function FullRoute(cont, sx, sy, tx, ty, sz, swimming, inside)
+-- left: yards the route to this same spot still had. The game gives no height, so right under an upstairs NPC looks
+-- like being there: with the stairs still ahead on that route, you are on the floor below. -1: you are upstairs.
+local function FullRoute(cont, sx, sy, tx, ty, sz, swimming, inside, left)
     local D0 = DoorTo(cont, tx, ty)
     local Ds = D0 and D0.sib or { false }
+    local low = false
     if D0 and inside ~= nil then         -- already on a way in to the target
         local bD, bk, bx, by, bd
-        for _, D in ipairs(Ds) do
-            local k, x, y, d = JoinDoor(D, sx, sy, inside)
-            if k and (not bd or d < bd) then bD, bk, bx, by, bd = D, k, x, y, d end
+        local function join()
+            bD, bk, bx, by, bd = nil, nil, nil, nil, nil
+            for _, D in ipairs(Ds) do
+                local k, x, y, d = JoinDoor(D, sx, sy, inside, low)
+                if k and (not bd or d < bd) then bD, bk, bx, by, bd = D, k, x, y, d end
+            end
+        end
+        join()
+        if left == -1 and not D0.up then bD = nil end
+        if bD and bD.up and left and bk + 1 >= bD.up then
+            local rest = bd + math.sqrt((bD.pts[bk + 1][1] - bx) ^ 2 + (bD.pts[bk + 1][2] - by) ^ 2)
+            for i = bk + 2, #bD.pts do
+                rest = rest + math.sqrt((bD.pts[i][1] - bD.pts[i - 1][1]) ^ 2 + (bD.pts[i][2] - bD.pts[i - 1][2]) ^ 2)
+            end
+            if left > rest + 25 then low = true; join() end
         end
         if bD then return OneRoute(cont, sx, sy, tx, ty, sz, swimming, bD, nil, bk, bx, by) end
     end
     local Es = { { false } }
     if inside then
-        local e, k, x, y = DoorHere(cont, sx, sy)
+        local e, k, x, y = DoorHere(cont, sx, sy, low)
         if e then
             Es = { { e, k, x, y } }
             for _, o in ipairs(e.sib or EMPTY) do
@@ -987,10 +1006,10 @@ local function FullRoute(cont, sx, sy, tx, ty, sz, swimming, inside)
 end
 
 -- the work of one route, as a coroutine: points { {X, Y}, ... } from start to goal, or nil
-local function RouteJob(cont, sx, sy, tx, ty, sz, swimming, inside)
+local function RouteJob(cont, sx, sy, tx, ty, sz, swimming, inside, left)
     UseRoadCost()
     return coroutine.create(function()
-        return FullRoute(cont, sx, sy, tx, ty, sz, swimming, inside)
+        return FullRoute(cont, sx, sy, tx, ty, sz, swimming, inside, left)
     end)
 end
 
@@ -1087,10 +1106,10 @@ GridRoute = function(cont, sx, sy, tx, ty, sz, swimming, gz)
 end
 
 -- cb(points) with points = { {X, Y}, ... } from start to goal, or nil
-function Nav:Request(cont, sx, sy, tx, ty, cb, sz, swimming)
+function Nav:Request(cont, sx, sy, tx, ty, cb, sz, swimming, left)
     if not self:HasContinent(cont) then cb(nil); return end
     local inside = (IsIndoors and IsIndoors()) and true or false
-    self.job = { co = RouteJob(cont, sx, sy, tx, ty, sz, swimming, inside), cb = cb }
+    self.job = { co = RouteJob(cont, sx, sy, tx, ty, sz, swimming, inside, left), cb = cb }
     runner:Show()
 end
 
@@ -1176,7 +1195,7 @@ end
 local function SameWp(a, b)
     if a == b then return true end
     if not (a and b) then return false end
-    return a.zone == b.zone and math.abs((a.x or 0) - (b.x or 0)) < 0.05 and math.abs((a.y or 0) - (b.y or 0)) < 0.05
+    return a.zone == b.zone and math.abs((a.x or 0) - (b.x or 0)) < 0.02 and math.abs((a.y or 0) - (b.y or 0)) < 0.02
 end
 
 -- Fast splice: when you stray off a long route (>500 yd left), route only to the nearest
@@ -1259,6 +1278,14 @@ function Nav:Plan(wp)
     end
     -- a flight, boat or portal first when that beats walking: walk to where it leaves from
     self:DataLoaded()
+    local R0 = self.route
+    local left = R0 and not self.journey and R0.cont == pCont and SameWp(R0.wp, wp) and self:Remaining(R0, px, py) or nil
+    if R0 and not left and not self.journey and R0.cont == pCont then
+        -- you're still at the last spot: the next one may be right overhead, or on the floor below (-1)
+        local last = R0.pts[#R0.pts]
+        local e = (last[1] - px) ^ 2 + (last[2] - py) ^ 2 <= 15 * 15 and DoorTo(pCont, last[1], last[2])
+        if e then left = e.up and -1 or math.huge end
+    end
     self.journey = nil
     local gx, gy, gCont = tx, ty, tCont
     local allowTravel = not wp.isCorpse and not (UnitIsGhost and UnitIsGhost("player"))
@@ -1337,7 +1364,7 @@ function Nav:Plan(wp)
         end
         BumpRev()
         if SLG.Pins then SLG.Pins:Layout() end
-    end, pz, swimming)
+    end, pz, swimming, left)
 end
 
 -- called by the arrow ~20 times a second: moves along the route, replans when off it.

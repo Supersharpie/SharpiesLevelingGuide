@@ -163,7 +163,7 @@ function Pins:Rebuild()
     local i = sIdx + 1
     while shown < 2 and g.steps[i] do
         local st = g.steps[i]
-        if not st.stickyUntil then
+        if not st.stickyUntil and (not E.IsStepEligible or E:IsStepEligible(st)) then
             shown = shown + 1
             local wp = st.waypoints and st.waypoints[1]
             if wp then
